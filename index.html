@@ -1752,6 +1752,124 @@ document.querySelectorAll(
 
 options();
 render();
+  // PROGRE Ver.0.5.0 改良版
+
+const listBefore050a = list;
+
+list = function(el, a, editable = true){
+
+  listBefore050a(el, a, editable);
+
+  if(el !== $('today') && el !== $('previous'))return;
+  if(!a.length)return;
+
+  function copySet050a(l){
+
+    $('weight').value = l.w;
+    $('reps').value = l.r;
+
+    $('message').textContent =
+      '✓ ' + l.w + 'kg × ' + l.r +
+      '回を入力しました';
+
+    $('weight').scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
+
+  }
+
+  if(el === $('previous')){
+
+    el.querySelectorAll('button').forEach((b,i)=>{
+      if(!a[i])return;
+
+      b.onclick = () => copySet050a(a[i]);
+
+    });
+
+    return;
+
+  }
+
+  const walker = document.createTreeWalker(
+    el,
+    NodeFilter.SHOW_TEXT
+  );
+
+  const targets = [];
+  let node;
+
+  while(node = walker.nextNode()){
+
+    const value = node.textContent.trim();
+
+    const match = value.match(
+      /SET\s*(\d+)\s+([\d.]+)\s*kg\s*[×x]\s*(\d+)/
+    );
+
+    if(match){
+
+      targets.push({
+        node: node,
+        weight: Number(match[2]),
+        reps: Number(match[3])
+      });
+
+    }
+
+  }
+
+  targets.forEach(t => {
+
+    const b = document.createElement('button');
+
+    b.type = 'button';
+
+    b.textContent =
+      t.node.textContent.trim() + ' ⎘';
+
+    b.style.cssText =
+      'background:transparent;' +
+      'color:inherit;' +
+      'border:none;' +
+      'padding:8px 0;' +
+      'text-align:left;' +
+      'font:inherit;' +
+      'cursor:pointer;';
+
+    b.setAttribute(
+      'aria-label',
+      '重量と回数を入力欄に反映'
+    );
+
+    b.onclick = () => copySet050a({
+      w: t.weight,
+      r: t.reps
+    });
+
+    t.node.replaceWith(b);
+
+  });
+
+  if(targets.length){
+
+    const hint = document.createElement('div');
+
+    hint.textContent =
+      '⎘ 重量・回数をタップして入力';
+
+    hint.style.cssText =
+      'font-size:12px;opacity:.75;' +
+      'margin-bottom:10px;';
+
+    el.prepend(hint);
+
+  }
+
+};
+
+render();
 
 </script>
 </body>
