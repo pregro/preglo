@@ -815,6 +815,237 @@ $('metric').onchange=graph;
 
 options();
 render();
+// PROGRE Ver.0.3
+let customParts = read('pregloCustomParts', []);
+
+const oldOptions = options;
+const oldPersist = persist;
+
+persist = function(){
+  try {
+    localStorage.setItem(
+      'pregloCustomParts',
+      JSON.stringify(customParts)
+    );
+    return oldPersist();
+  } catch {
+    alert('保存できませんでした');
+    return false;
+  }
+};
+
+options = function(){
+  oldOptions();
+
+  const names = [...new Set([
+    ...customParts,
+    ...Object.values(parts)
+  ])].filter(p =>
+    typeof p === 'string' &&
+    p.trim() &&
+    !Object.keys(groups).includes(p) &&
+    p !== 'その他'
+  );
+
+  names.forEach(p => {
+    const b = document.createElement('button');
+    b.textContent = p;
+    b.className = p === part ? 'active' : '';
+    b.onclick = () => {
+      part = p;
+      options();
+      render();
+      $('message').textContent = '';
+    };
+    $('parts').append(b);
+  });
+};
+
+const addPartButton = document.createElement('button');
+addPartButton.textContent = '＋ オリジナル部位を追加';
+addPartButton.style.cssText =
+  'width:100%;margin-bottom:14px;color:var(--green)';
+
+addPartButton.onclick = () => {
+  let p = prompt('追加する部位名を入力');
+  if (!p || !p.trim()) return;
+  p = p.trim();
+
+  if (
+    !Object.keys(groups).includes(p) &&
+    p !== 'その他' &&
+    !customParts.includes(p)
+  ) {
+    customParts.push(p);
+  }
+
+  part = p;
+  persist();
+  options();
+  render();
+};
+
+$('parts').after(addPartButton);
+
+list = function(el, a, editable = true){
+  el.replaceChildren();
+
+  if (!a.length) {
+    el.textContent = '記録なし';
+    return;
+  }
+
+  const grouped = new Map();
+
+  a.forEach(l => {
+    if (!grouped.has(l.e)) grouped.set(l.e, []);
+    grouped.get(l.e).push(l);
+  });
+
+  let number = 0;
+
+  grouped.forEach((sets, name) => {
+    number++;
+
+    const block = document.createElement('div');
+    block.style.cssText =
+      'background:#182018;border-radius:12px;padding:12px;margin:12px 0';
+
+    const heading = document.createElement('div');
+    heading.style.cssText =
+      'display:flex;justify-content:space-between;gap:8px;align-items:center';
+
+    const title = document.createElement('strong');
+    title.textContent = number + '. ' + name;
+
+    const count = document.createElement('span');
+    count.textContent = sets.length + 'セット';
+    count.style.cssText =
+      'color:var(--green);white-space:nowrap;font-size:13px';
+
+    heading.append(title, count);
+    block.append(heading);
+
+    sets.forEach((l, i) => {
+      const row = document.createElement('div');
+      row.className = 'line';
+
+      const s = document.createElement('span');
+      s.textContent =
+        'SET ' + (i + 1) + '　' +
+        l.w + 'kg × ' + l.r + '回';
+
+      if (l.msg) {
+        const p = document.createElement('small');
+        p.className = 'pr';
+        p.textContent = l.msg;
+        s.append(p);
+      }
+
+      row.append(s);
+
+      if (editable) {
+        const eb = document.createElement('button');
+        eb.textContent = '編集';
+        eb.onclick = () => edit(l);
+
+        const db = document.createElement('button');
+        db.textContent = '削除';
+        db.onclick = () => {
+          if (confirm('このセットを削除しますか？')) {
+            logs = logs.filter(x => x !== l);
+            persist();
+            render();
+          }
+        };
+
+        row.append(eb, db);
+      }
+
+      block.append(row);
+    });
+
+    const total = document.createElement('small');
+    total.style.cssText =
+      'display:block;margin-top:10px';
+    total.textContent =
+      '総負荷量：' + vol(sets).toLocaleString() + ' kg';
+
+    block.append(total);
+    el.append(block);
+  });
+};
+
+backup = function(){
+  const blob = new Blob([
+    JSON.stringify({
+      logs, exercises, parts, memos, customParts
+    }, null, 2)
+  ], {type:'application/json'});
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'PROGRE-backup.json';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+};
+
+const oldRestore = $('restore').onchange;
+
+$('restore').onchange = async function(e){
+  const file = e.target.files[0];
+  if (!file) return;
+
+  let data;
+  try {
+    data = JSON.parse(await file.text());
+  } catch {
+    return oldRestore(e);
+  }
+
+  const originalConfirm = window.confirm;
+  let accepted = false;
+
+  window.confirm = function(message){
+    accepted = originalConfirm.call(window, message);
+    return accepted;
+  };
+
+  try {
+    await oldRestore(e);
+  } finally {
+    window.confirm = originalConfirm;
+  }
+
+  if (accepted && logs === data.logs) {
+    customParts = Array.isArray(data.customParts)
+      ? data.customParts.filter(p => typeof p === 'string')
+      : [];
+    persist();
+    options();
+    render();
+  } else if (accepted) {
+    customParts = Array.isArray(data.customParts)
+      ? data.customParts.filter(p => typeof p === 'string')
+      : [];
+    persist();
+    options();
+    render();
+  }
+};
+
+document.querySelectorAll('header small, #settings h2')
+  .forEach(el => {
+    el.textContent = el.textContent.replace(
+      'Ver.0.2', 'Ver.0.3'
+    );
+  });
+
+options();
+render();
 </script>
 </body>
 </html>
