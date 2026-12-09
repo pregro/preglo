@@ -1,37 +1,110 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101411">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>PREGLO</title>
+<meta name="apple-mobile-web-app-title" content="PROGRE">
+<link rel="apple-touch-icon" href="icon.png">
+<title>PROGRE</title>
 <style>
-:root{--green:#a5f56a;--bg:#101411;--panel:#202720}
+:root{
+--green:#a5f56a;
+--bg:#101411;
+--panel:#202720;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:white;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:20px 16px 40px}
-main{max-width:540px;margin:auto}
-header{text-align:center;margin-bottom:24px}
-h1{color:var(--green);letter-spacing:6px;margin:8px}
-h2{font-size:18px}
-small{color:#aab4aa}
-.panel{background:var(--panel);border-radius:16px;padding:16px;margin:12px 0}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.big{font-size:27px;color:var(--green);font-weight:800;margin-top:8px}
-label{display:block;color:#bdc7bd;font-size:13px;margin:10px 0 6px}
-input,select,button{font:inherit;border:0;border-radius:10px;padding:13px;width:100%}
-input,select{background:#303a30;color:white;font-size:16px}
-button{background:var(--green);color:#101411;font-weight:bold;cursor:pointer;margin-top:10px}
-.secondary{background:#303a30;color:white}
-.row{display:flex;gap:10px}
+body{
+background:var(--bg);
+color:#fff;
+font:16px -apple-system,BlinkMacSystemFont,sans-serif;
+margin:0;
+padding:calc(16px + env(safe-area-inset-top)) 14px calc(85px + env(safe-area-inset-bottom));
+}
+main{max-width:550px;margin:auto}
+header{text-align:center;color:var(--green);margin-bottom:20px}
+h1{letter-spacing:5px;margin:8px}
+small,label{color:#b9c5b9}
+article{
+background:var(--panel);
+border-radius:16px;
+padding:14px;
+margin:12px 0;
+}
+button,input,select,textarea{
+font:inherit;
+border:0;
+border-radius:9px;
+padding:12px;
+background:#303a30;
+color:white;
+min-width:0;
+}
+button{cursor:pointer}
+button.active,.primary{
+background:var(--green);
+color:var(--bg);
+font-weight:bold;
+}
+.primary,select,textarea{width:100%}
+textarea{min-height:70px}
+input{width:100%;font-size:16px}
+.row{display:flex;gap:8px;align-items:center}
 .row>*{flex:1;min-width:0}
-.entry{border-bottom:1px solid #394539;padding:14px 0}
-.entry:last-child{border:0}
-.pr{color:var(--green);font-weight:bold;font-size:13px}
-nav{display:flex;gap:8px;margin-bottom:15px}
-nav button{font-size:14px}
-.hidden{display:none}
+.row button{flex:0 0 auto}
+.stat{font-size:25px;color:var(--green);font-weight:bold}
+.line{
+display:flex;
+align-items:center;
+gap:8px;
+padding:12px 0;
+border-bottom:1px solid #394539;
+}
+.line span{flex:1}
+.line button{padding:8px;font-size:13px}
+nav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:var(--panel);
+padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+display:flex;
+gap:6px;
+}
+nav button{flex:1;font-size:14px}
+h2{font-size:18px;margin:8px 0 12px}
+.calendar{
+display:grid;
+grid-template-columns:repeat(7,1fr);
+gap:4px;
+text-align:center;
+}
+.calendar button{padding:10px 0}
+.calendar .trained{
+border:1px solid var(--green);
+color:var(--green);
+}
+.calendar .active{color:var(--bg)}
+#message,.pr{color:var(--green)}
+.pr{font-size:12px;display:block;margin-top:5px}
+svg{max-width:100%}
+[hidden]{display:none!important}
+.parts{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:6px;
+margin:10px 0;
+}
+.stepper{
+display:grid;
+grid-template-columns:36px minmax(0,1fr) 36px;
+gap:4px;
+margin-top:8px;
+}
+.stepper button{padding:10px 0}
+.stepper input{text-align:center;padding:10px 2px}
 </style>
 </head>
 <body>
@@ -42,176 +115,706 @@ nav button{font-size:14px}
 <path d="M48 40 L36 44 L24 38 L23 20 L30 15 L29 7 L15 9 L8 22 L10 49 Q14 61 31 62 L39 59 L43 82 L47 109 L73 109 L77 82 L81 59 L89 62 Q106 61 110 49 L112 22 L105 9 L91 7 L90 15 L97 20 L96 38 L84 44 L72 40 L60 46Z" fill="#a5f56a"/>
 <path d="M60 47 V78 M40 53 Q49 65 60 59 Q71 65 80 53 M46 73 L60 78 L74 73 M48 85 H72 M50 96 H70" stroke="#101411" stroke-width="3.5" fill="none"/>
 </svg>
-<h1>PREGLO</h1>
+<h1>PROGRE</h1>
 <small>昨日の自分を、超えていく。</small>
+<br>
+<small>Ver.0.2</small>
 </header>
 
-<nav>
-<button onclick="show('record')">記録</button>
-<button class="secondary" onclick="show('history')">履歴</button>
-<button class="secondary" onclick="show('growth')">成長</button>
-</nav>
-
 <section id="record">
-<div class="panel">
+<article>
+<label>トレーニング部位</label>
+<div id="parts" class="parts"></div>
 <label>トレーニング種目</label>
-<select id="exercise" onchange="render()"></select>
-<button class="secondary" onclick="addExercise()">＋ オリジナル種目</button>
-</div>
-<div class="stats">
-<div class="panel">
-<small>過去最高重量</small>
-<div class="big" id="best">--</div>
-</div>
-<div class="panel">
+<select id="exercise"></select>
+<button style="width:100%;margin-top:10px" onclick="addExercise()">＋ オリジナル種目</button>
+</article>
+
+<div class="row">
+<article>
+<small>最高重量</small>
+<div class="stat" id="best">--</div>
+</article>
+<article>
 <small>推定MAX</small>
-<div class="big" id="max">--</div>
+<div class="stat" id="max">--</div>
+</article>
 </div>
-</div>
-<div class="panel">
-<small>前回の記録</small>
-<h2 id="previous">記録なし</h2>
+
+<article>
+<h2>前回の全セット</h2>
+<div id="previous"></div>
+</article>
+
+<article>
 <div class="row">
 <div>
 <label>重量（kg）</label>
-<input id="weight" type="number" min="0" step="0.5" inputmode="decimal" value="60">
+<div class="stepper">
+<button onclick="adjust('weight',-2.5)">−</button>
+<input id="weight" type="number" min="0" step="any" inputmode="decimal" value="60">
+<button onclick="adjust('weight',2.5)">＋</button>
+</div>
 </div>
 <div>
 <label>レップ数</label>
-<input id="reps" type="number" min="1" step="1" inputmode="numeric" value="10">
+<div class="stepper">
+<button onclick="adjust('reps',-1)">−</button>
+<input id="reps" type="number" min="1" inputmode="numeric" value="10">
+<button onclick="adjust('reps',1)">＋</button>
 </div>
 </div>
-<button onclick="save()">✓ セットを記録する</button>
-<p class="pr" id="message"></p>
 </div>
-<div class="panel">
+<button class="primary" style="margin-top:12px" onclick="save()">✓ セットを記録する</button>
+<p id="message" role="status"></p>
+</article>
+
+<article>
+<h2>インターバルタイマー</h2>
+<div class="stat" id="clock" style="text-align:center;font-size:40px;margin:15px">02:00</div>
+<div class="row">
+<input id="seconds" type="number" min="1" max="3600" value="120" aria-label="秒">
+<button onclick="startTimer()">開始</button>
+<button onclick="stopTimer()">停止</button>
+</div>
+<small>秒数を設定・セット記録後に自動開始</small>
+</article>
+
+<article>
 <h2>今日のセット</h2>
 <div id="today"></div>
-</div>
+<p id="volume"></p>
+<p id="totalVolume" class="pr"></p>
+</article>
+
+<article>
+<h2>マシン設定メモ</h2>
+<textarea id="memo" placeholder="シート位置、負荷位置、グリップなど"></textarea>
+<button style="width:100%;margin-top:8px" onclick="saveMemo()">メモ保存</button>
+</article>
 </section>
 
-<section id="history" class="hidden">
-<div class="panel">
-<h2>トレーニング履歴</h2>
+<section id="history" hidden>
+<article>
+<div class="row">
+<button onclick="month(-1)">‹</button>
+<h2 id="monthTitle" style="text-align:center"></h2>
+<button onclick="month(1)">›</button>
+</div>
+<div class="calendar" id="calendar"></div>
+<h2 id="dayTitle"></h2>
 <div id="historyList"></div>
-</div>
+</article>
 </section>
 
-<section id="growth" class="hidden">
-<div class="panel">
+<section id="growth" hidden>
+<article>
 <h2>成長分析</h2>
-<div id="growthList"></div>
-</div>
+<label>種目</label>
+<select id="growthExercise"></select>
+<label>指標</label>
+<select id="metric">
+<option value="max">最高重量</option>
+<option value="rm">推定MAX</option>
+<option value="volume">総負荷量</option>
+</select>
+<div id="graph"></div>
+<small>推定MAXは目安です。総負荷量は種目ごとに集計。</small>
+</article>
+</section>
+
+<section id="settings" hidden>
+<article>
+<h2>データのバックアップ</h2>
+<button class="primary" onclick="backup()">バックアップを書き出す</button>
+<p>復元すると現在の記録・種目・メモを置き換えます。</p>
+<input type="file" id="restore" accept=".json,application/json">
+<p><small>記録は端末内に保存されています。定期的にバックアップしてください。</small></p>
+</article>
+<article>
+<h2>PROGRE Ver.0.2</h2>
+<small>PROGRESSIVE OVERLOAD</small>
+<p>昨日の自分を、超えていく。</p>
+</article>
 </section>
 </main>
 
+<nav>
+<button class="active" onclick="show('record',this)">記録</button>
+<button onclick="show('history',this)">履歴</button>
+<button onclick="show('growth',this)">成長</button>
+<button onclick="show('settings',this)">設定</button>
+</nav>
+
 <script>
 const $=id=>document.getElementById(id);
-let logs=JSON.parse(localStorage.getItem('pregloLogs')||'[]');
-let exercises=JSON.parse(localStorage.getItem('pregloExercises')||'null')||[
-'ベンチプレス','インクラインプレス','チェストプレス',
-'ラットプルダウン','シーテッドロウ','デッドリフト',
-'スクワット','レッグプレス','レッグエクステンション',
-'レッグカール','ショルダープレス','サイドレイズ',
-'アームカール','トライセプスプレスダウン',
-'ヒップスラスト','アブダクション'
-];
-const date=()=>new Date().toLocaleDateString('ja-JP');
-const rm=l=>l.r===1?l.w:l.w*(1+l.r/30);
-const round=n=>Math.round(n*10)/10;
+
+const groups={
+胸:['ベンチプレス','インクラインプレス','チェストプレス','ペックフライ','ダンベルプレス'],
+背中:['ラットプルダウン','シーテッドロウ','デッドリフト','チンニング','ベントオーバーロウ'],
+肩:['ショルダープレス','サイドレイズ','リアレイズ','フロントレイズ'],
+腕:['アームカール','トライセプスプレスダウン','ハンマーカール','トライセプスエクステンション'],
+脚:['スクワット','レッグプレス','レッグエクステンション','レッグカール','ヒップスラスト','アブダクション','カーフレイズ'],
+腹筋:['クランチ','アブドミナル','アブローラー','レッグレイズ']
+};
+
+const read=(k,d)=>{
+try{
+return JSON.parse(localStorage.getItem(k))??d;
+}catch{
+return d;
+}
+};
+
+let logs=read('pregloLogs',[]);
+let exercises=read('pregloExercises',Object.values(groups).flat());
+let parts=read('pregloParts',{});
+let memos=read('pregloMemos',{});
+
+function mergeExercises(){
+Object.entries(groups).forEach(([p,es])=>{
+es.forEach(e=>{
+if(!parts[e])parts[e]=p;
+if(!exercises.includes(e))exercises.push(e);
+});
+});
+logs.forEach(l=>{
+if(!exercises.includes(l.e))exercises.push(l.e);
+});
+}
+
+mergeExercises();
+
+let part='胸';
+let selected=day();
+let cursor=new Date();
+let deadline=0;
+
+function day(d=new Date()){
+return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+}
+
+function dateNumber(s){
+const [y,m,d]=s.split('/').map(Number);
+return new Date(y,m-1,d).getTime();
+}
+
 function persist(){
+try{
 localStorage.setItem('pregloLogs',JSON.stringify(logs));
 localStorage.setItem('pregloExercises',JSON.stringify(exercises));
+localStorage.setItem('pregloParts',JSON.stringify(parts));
+localStorage.setItem('pregloMemos',JSON.stringify(memos));
+return true;
+}catch{
+alert('保存できません。バックアップしてください。');
+return false;
 }
+}
+
+const rm=l=>l.r===1?l.w:l.w*(1+l.r/30);
+const round=n=>Math.round(n*10)/10;
+const vol=a=>round(a.reduce((s,l)=>s+l.w*l.r,0));
+
+function fill(el,arr,old){
+el.replaceChildren();
+arr.forEach(e=>{
+el.add(new Option(e,e));
+});
+if(arr.includes(old))el.value=old;
+}
+
 function options(){
-$('exercise').replaceChildren();
-exercises.forEach(e=>{
-const o=document.createElement('option');
-o.value=e;o.textContent=e;
-$('exercise').append(o);
+let old=$('exercise').value;
+$('parts').replaceChildren();
+
+[...Object.keys(groups),'その他'].forEach(p=>{
+let b=document.createElement('button');
+b.textContent=p;
+b.className=p===part?'active':'';
+b.onclick=()=>{
+part=p;
+options();
+render();
+$('message').textContent='';
+};
+$('parts').append(b);
 });
+
+fill(
+$('exercise'),
+exercises.filter(e=>(parts[e]||'その他')===part),
+old
+);
+
+fill(
+$('growthExercise'),
+exercises,
+$('growthExercise').value
+);
+
+loadMemo();
 }
+
 function addExercise(){
-const e=prompt('種目名を入力してください');
+let e=prompt('オリジナル種目名を入力');
 if(!e||!e.trim())return;
-const name=e.trim();
-if(!exercises.includes(name))exercises.push(name);
-persist();options();$('exercise').value=name;render();
+e=e.trim();
+
+if(!exercises.includes(e)){
+exercises.push(e);
 }
-function show(id){
-['record','history','growth'].forEach(s=>{
-$(s).classList.toggle('hidden',s!==id);
-});
+parts[e]=part;
+persist();
+options();
+$('exercise').value=e;
+loadMemo();
 render();
 }
+
+function adjust(id,n){
+$(id).value=round(
+Math.max(
+id==='reps'?1:0,
+(Number($(id).value)||0)+n
+)
+);
+}
+
+function valid(w,r){
+return Number.isFinite(w)&&w>=0&&Number.isInteger(r)&&r>0;
+}
+
 function save(){
-const w=Number($('weight').value);
-const r=Number($('reps').value);
-if(!$('weight').value||!Number.isFinite(w)||w<0||!Number.isInteger(r)||r<1){
-alert('重量と回数を正しく入力してください');return;
+let e=$('exercise').value;
+let w=Number($('weight').value);
+let r=Number($('reps').value);
+
+if(!e||!$('weight').value||!valid(w,r)){
+alert('重量・回数・種目を確認してください');
+return;
 }
-const e=$('exercise').value;
-const old=logs.filter(l=>l.e===e);
+
+let a=logs.filter(l=>l.e===e);
+let same=a.filter(l=>l.w===w);
 let msg='セット記録完了！';
-if(!old.length)msg='初回記録達成！';
-else if(w>Math.max(...old.map(l=>l.w)))msg='🏆 最高重量更新！';
-else if(old.some(l=>l.w===w)&&r>Math.max(...old.filter(l=>l.w===w).map(l=>l.r)))msg='🏆 レップ数更新！';
-else if(rm({w,r})>Math.max(...old.map(rm)))msg='🏆 推定MAX更新！';
-logs.push({id:Date.now(),e,w,r,d:date(),msg});
-persist();render();$('message').textContent=msg;
+
+if(!a.length){
+msg='初回記録達成！';
+}else if(w>Math.max(...a.map(l=>l.w))){
+msg='🏆 最高重量更新！';
+}else if(same.length&&r>Math.max(...same.map(l=>l.r))){
+msg='🏆 レップ数更新！';
+}else if(rm({w,r})>Math.max(...a.map(rm))){
+msg='🏆 推定MAX更新！';
 }
-function removeLog(id){
-if(!confirm('この記録を削除しますか？'))return;
-logs=logs.filter(l=>l.id!==id);
-persist();render();
+
+let log={
+id:Date.now(),
+e,w,r,
+d:day(),
+msg
+};
+
+logs.push(log);
+
+if(!persist()){
+logs.pop();
+return;
 }
-function list(id,items){
-const el=$(id);el.replaceChildren();
-if(!items.length){el.textContent='まだ記録がありません';return;}
-items.forEach(l=>{
-const div=document.createElement('div');
-div.className='entry';
-const name=document.createElement('small');
-name.textContent=l.d+' / '+l.e;
-const result=document.createElement('h2');
-result.textContent=l.w+' kg × '+l.r+' 回';
-const msg=document.createElement('div');
-msg.className='pr';msg.textContent=l.msg;
-const btn=document.createElement('button');
-btn.className='secondary';btn.textContent='削除';
-btn.onclick=()=>removeLog(l.id);
-div.append(name,result,msg,btn);el.append(div);
+
+render();
+$('message').textContent=msg;
+startTimer();
+}
+
+function edit(l){
+let w=prompt('重量（kg）',l.w);
+if(w===null)return;
+let r=prompt('レップ数',l.r);
+if(r===null)return;
+
+if(!w.trim()||!valid(Number(w),Number(r))){
+alert('入力を確認してください');
+return;
+}
+
+l.w=Number(w);
+l.r=Number(r);
+l.msg='編集済み';
+persist();
+render();
+}
+
+function list(el,a,editable=true){
+el.replaceChildren();
+
+if(!a.length){
+el.textContent='記録なし';
+return;
+}
+
+a.forEach((l,i)=>{
+let row=document.createElement('div');
+row.className='line';
+
+let s=document.createElement('span');
+s.textContent=(i+1)+'. '+l.e+' '+l.w+'kg × '+l.r+'回';
+
+if(l.msg){
+let p=document.createElement('small');
+p.className='pr';
+p.textContent=l.msg;
+s.append(p);
+}
+
+row.append(s);
+
+if(editable){
+let editButton=document.createElement('button');
+editButton.textContent='編集';
+editButton.onclick=()=>edit(l);
+
+let deleteButton=document.createElement('button');
+deleteButton.textContent='削除';
+deleteButton.onclick=()=>{
+if(confirm('この記録を削除しますか？')){
+logs=logs.filter(x=>x!==l);
+persist();
+render();
+}
+};
+
+row.append(editButton,deleteButton);
+}
+
+el.append(row);
 });
 }
+
+function loadMemo(){
+$('memo').value=memos[$('exercise').value]||'';
+}
+
+function saveMemo(){
+if(!$('exercise').value)return;
+memos[$('exercise').value]=$('memo').value;
+if(persist())alert('メモを保存しました');
+}
+
 function render(){
-const e=$('exercise').value;
-const a=logs.filter(l=>l.e===e);
-const prev=a.filter(l=>l.d!==date()).slice(-1)[0];
-$('best').textContent=a.length?Math.max(...a.map(l=>l.w))+' kg':'--';
-$('max').textContent=a.length?round(Math.max(...a.map(rm)))+' kg':'--';
-$('previous').textContent=prev?prev.w+' kg × '+prev.r+' 回':'記録なし';
-list('today',a.filter(l=>l.d===date()));
-list('historyList',[...logs].reverse());
-const g=$('growthList');g.replaceChildren();
-exercises.forEach(name=>{
-const arr=logs.filter(l=>l.e===name);
-if(!arr.length)return;
-const first=rm(arr[0]);
-const best=Math.max(...arr.map(rm));
-const pct=first>0?round((best-first)/first*100):0;
-const div=document.createElement('div');
-div.className='entry';
-const title=document.createElement('h2');
-title.textContent=name;
-const result=document.createElement('div');
-result.className='pr';
-result.textContent='推定MAX '+round(first)+' → '+round(best)+' kg / +'+pct+'%';
-div.append(title,result);g.append(div);
-});
-if(!g.children.length)g.textContent='記録すると成長が表示されます';
+let a=logs.filter(l=>l.e===$('exercise').value);
+
+let prev=a.filter(l=>l.d!==day()).sort(
+(x,y)=>dateNumber(y.d)-dateNumber(x.d)
+)[0];
+
+$('best').textContent=a.length?
+Math.max(...a.map(l=>l.w))+' kg':'--';
+
+$('max').textContent=a.length?
+round(Math.max(...a.map(rm)))+' kg':'--';
+
+list(
+$('previous'),
+prev?a.filter(l=>l.d===prev.d):[],
+false
+);
+
+let today=a.filter(l=>l.d===day());
+
+list($('today'),today);
+
+$('volume').textContent=
+'選択種目の総負荷量：'+vol(today).toLocaleString()+' kg';
+
+$('totalVolume').textContent=
+'本日の全種目総負荷量：'+
+vol(logs.filter(l=>l.d===day())).toLocaleString()+' kg';
+
+calendar();
+graph();
 }
-options();render();
+
+function show(id,b){
+document.querySelectorAll('section').forEach(s=>{
+s.hidden=s.id!==id;
+});
+
+document.querySelectorAll('nav button').forEach(x=>{
+x.classList.toggle('active',x===b);
+});
+
+window.scrollTo(0,0);
+render();
+}
+
+function startTimer(){
+let n=Number($('seconds').value);
+
+if(!Number.isInteger(n)||n<1||n>3600){
+alert('1〜3600秒で設定してください');
+return;
+}
+
+deadline=Date.now()+n*1000;
+tick();
+}
+
+function stopTimer(){
+deadline=0;
+$('clock').textContent='停止';
+}
+
+function tick(){
+if(!deadline)return;
+
+let n=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+
+$('clock').textContent=
+String(Math.floor(n/60)).padStart(2,'0')+
+':'+
+String(n%60).padStart(2,'0');
+
+if(!n){
+deadline=0;
+$('clock').textContent='休憩終了！';
+}
+}
+
+setInterval(tick,250);
+
+function month(n){
+cursor=new Date(cursor.getFullYear(),cursor.getMonth()+n,1);
+selected=day(cursor);
+calendar();
+}
+
+function calendar(){
+let y=cursor.getFullYear();
+let m=cursor.getMonth();
+let c=$('calendar');
+
+$('monthTitle').textContent=y+'年 '+(m+1)+'月';
+c.replaceChildren();
+
+for(let s of ['日','月','火','水','木','金','土']){
+let x=document.createElement('small');
+x.textContent=s;
+c.append(x);
+}
+
+for(let i=0;i<new Date(y,m,1).getDay();i++){
+c.append(document.createElement('span'));
+}
+
+for(let i=1;i<=new Date(y,m+1,0).getDate();i++){
+let d=day(new Date(y,m,i));
+let b=document.createElement('button');
+
+b.textContent=i;
+b.className=
+(logs.some(l=>l.d===d)?'trained ':'')+
+(selected===d?'active':'');
+
+b.onclick=()=>{
+selected=d;
+calendar();
+};
+
+c.append(b);
+}
+
+$('dayTitle').textContent=selected;
+list($('historyList'),logs.filter(l=>l.d===selected));
+}
+
+function graph(){
+let a=logs.filter(l=>l.e===$('growthExercise').value);
+
+let ds=[...new Set(a.map(l=>l.d))].sort(
+(x,y)=>dateNumber(x)-dateNumber(y)
+);
+
+let g=$('graph');
+g.replaceChildren();
+
+if(!ds.length){
+g.textContent='記録するとグラフが表示されます';
+return;
+}
+
+let vals=ds.map(d=>{
+let b=a.filter(l=>l.d===d);
+
+if($('metric').value==='volume')return vol(b);
+
+return Math.max(
+...b.map($('metric').value==='rm'?rm:l=>l.w)
+);
+});
+
+let hi=Math.max(...vals,1);
+let lo=0;
+
+let pts=vals.map((v,i)=>[
+35+(ds.length===1?130:i*270/(ds.length-1)),
+160-(v-lo)*130/(hi-lo||1)
+]);
+
+let ns='http://www.w3.org/2000/svg';
+let svg=document.createElementNS(ns,'svg');
+svg.setAttribute('viewBox','0 0 330 195');
+
+function node(tag,attrs,t){
+let n=document.createElementNS(ns,tag);
+Object.entries(attrs).forEach(([k,v])=>{
+n.setAttribute(k,v);
+});
+if(t)n.textContent=t;
+svg.append(n);
+}
+
+for(let i=0;i<=4;i++){
+let y=30+i*32.5;
+node('line',{
+x1:35,y1:y,x2:305,y2:y,
+stroke:'#394539'
+});
+node('text',{
+x:2,y:y+4,
+fill:'#b9c5b9',
+'font-size':9
+},String(round(hi*(1-i/4))));
+}
+
+node('polyline',{
+points:pts.map(p=>p.join(',')).join(' '),
+fill:'none',
+stroke:'#a5f56a',
+'stroke-width':3
+});
+
+pts.forEach(([x,y])=>{
+node('circle',{
+cx:x,cy:y,r:4,fill:'#a5f56a'
+});
+});
+
+node('text',{
+x:35,y:185,fill:'white','font-size':10
+},ds[0]);
+
+if(ds.length>1){
+node('text',{
+x:305,y:185,
+fill:'white',
+'font-size':10,
+'text-anchor':'end'
+},ds.at(-1));
+}
+
+g.append(svg);
+
+let first=vals[0];
+let latest=vals.at(-1);
+let best=Math.max(...vals);
+let pct=first>0?round((best-first)/first*100):0;
+
+let p=document.createElement('p');
+p.className='pr';
+p.textContent=
+'初回 '+round(first)+' kg → 最新 '+round(latest)+' kg';
+
+let q=document.createElement('p');
+q.className='stat';
+q.textContent='最高記録 '+round(best)+' kg';
+
+let r=document.createElement('p');
+r.className='pr';
+r.textContent=first>0?
+'初回からの最高記録の伸び：+'+pct+'%':
+'成長率：算出不可';
+
+g.append(p,q,r);
+}
+
+function backup(){
+let blob=new Blob(
+[JSON.stringify({logs,exercises,parts,memos},null,2)],
+{type:'application/json'}
+);
+
+let url=URL.createObjectURL(blob);
+let a=document.createElement('a');
+
+a.href=url;
+a.download='PROGRE-backup.json';
+document.body.append(a);
+a.click();
+a.remove();
+
+setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+
+$('restore').onchange=async e=>{
+try{
+if(!e.target.files.length)return;
+
+let v=JSON.parse(await e.target.files[0].text());
+
+if(
+!Array.isArray(v.logs)||
+!v.logs.every(l=>
+l&&
+typeof l.e==='string'&&
+typeof l.d==='string'&&
+/^\d{4}\/\d{1,2}\/\d{1,2}$/.test(l.d)&&
+valid(l.w,l.r)
+)||
+!Array.isArray(v.exercises)||
+!v.exercises.every(x=>typeof x==='string')||
+!v.parts||
+typeof v.parts!=='object'||
+!v.memos||
+typeof v.memos!=='object'
+){
+throw Error();
+}
+
+if(!confirm('現在のデータを置き換えますか？'))return;
+
+logs=v.logs;
+exercises=v.exercises;
+parts=v.parts;
+memos=v.memos;
+
+mergeExercises();
+
+if(persist()){
+options();
+render();
+alert('復元完了！');
+}
+
+}catch{
+alert('バックアップ形式を確認してください');
+}finally{
+e.target.value='';
+}
+};
+
+$('exercise').onchange=()=>{
+loadMemo();
+render();
+$('message').textContent='';
+};
+
+$('growthExercise').onchange=graph;
+$('metric').onchange=graph;
+
+options();
+render();
 </script>
 </body>
 </html>
-
