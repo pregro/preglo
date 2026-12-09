@@ -1561,6 +1561,83 @@ document.querySelectorAll(
 
 options();
 render();
+  // PROGRE Ver.0.4.1
+
+renamePart04 = function(p){
+  if(standardParts.includes(p))return;
+
+  let name = prompt('新しい部位名', p);
+
+  if(name === null)return;
+
+  name = name.trim();
+
+  if(!name || name === p)return;
+
+  if(visibleParts().includes(name)){
+    alert('同じ名前の部位があります');
+    return;
+  }
+
+  changePart04(p, () => {
+
+    if(hiddenParts.includes(name)){
+
+      let archived =
+        '削除済み_' + name + '_' + Date.now();
+
+      while(
+        hiddenParts.includes(archived) ||
+        visibleParts().includes(archived)
+      ){
+        archived += '_';
+      }
+
+      Object.keys(parts).forEach(e => {
+        if(parts[e] === name){
+          parts[e] = archived;
+        }
+      });
+
+      customParts = customParts.filter(
+        x => x !== name
+      );
+
+      hiddenParts = hiddenParts.filter(
+        x => x !== name
+      );
+
+      hiddenParts.push(archived);
+    }
+
+    customParts = customParts.map(
+      x => x === p ? name : x
+    );
+
+    if(!customParts.includes(name)){
+      customParts.push(name);
+    }
+
+    Object.keys(parts).forEach(e => {
+      if(parts[e] === p){
+        parts[e] = name;
+      }
+    });
+
+    if(part === p)part = name;
+  });
+};
+
+document.querySelectorAll(
+  'header small, #settings h2'
+).forEach(el => {
+  el.textContent = el.textContent.replace(
+    'Ver.0.4', 'Ver.0.4.1'
+  );
+});
+
+options();
+render();
 </script>
 </body>
 </html>
