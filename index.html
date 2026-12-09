@@ -1046,6 +1046,521 @@ document.querySelectorAll('header small, #settings h2')
 
 options();
 render();
+// PROGRE Ver.0.4
+let hiddenParts = read('pregloHiddenParts', []);
+
+const standardParts = [
+  ...Object.keys(groups), 'その他'
+];
+
+const cleanNames = a => Array.isArray(a)
+  ? [...new Set(a.filter(x =>
+      typeof x === 'string' && x.trim()
+    ).map(x => x.trim()))]
+  : [];
+
+customParts = cleanNames(customParts);
+hiddenParts = cleanNames(hiddenParts)
+  .filter(p => !standardParts.includes(p));
+
+const style04 = document.createElement('style');
+
+style04.textContent = `
+#parts {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  grid-auto-rows: 46px;
+  max-height: 150px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  gap: 6px;
+  align-content: start;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+#parts button {
+  height: 46px;
+  padding: 6px;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.partHint {
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  margin: 5px 0 10px;
+  color: #b9c5b9;
+}
+.partOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0,0,0,.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.partMenu {
+  width: 100%;
+  max-width: 340px;
+  background: #202720;
+  border-radius: 20px;
+  padding: 20px;
+}
+.partMenu h2 {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.partMenu button {
+  width: 100%;
+  margin-top: 10px;
+}
+`;
+
+document.head.append(style04);
+
+const partHint = document.createElement('small');
+partHint.className = 'partHint';
+partHint.textContent =
+  '↕ 上下にスライド・長押しで部位管理';
+
+$('parts').after(partHint);
+
+const persist03 = persist;
+
+persist = function(){
+  try {
+    localStorage.setItem(
+      'pregloHiddenParts',
+      JSON.stringify(hiddenParts)
+    );
+    return persist03();
+  } catch {
+    alert('保存できませんでした');
+    return false;
+  }
+};
+
+function visibleParts(){
+  return [...new Set([
+    ...standardParts,
+    ...customParts,
+    ...Object.values(parts)
+  ])].filter(p =>
+    typeof p === 'string' &&
+    p.trim() &&
+    !hiddenParts.includes(p)
+  );
+}
+
+function refresh04(){
+  options();
+  render();
+  $('message').textContent = '';
+}
+
+function changePart04(p, action){
+  const beforeCustom = [...customParts];
+  const beforeHidden = [...hiddenParts];
+  const beforeParts = {...parts};
+  const beforePart = part;
+
+  action();
+
+  if(!persist()){
+    customParts = beforeCustom;
+    hiddenParts = beforeHidden;
+    parts = beforeParts;
+    part = beforePart;
+    refresh04();
+    return false;
+  }
+
+  refresh04();
+  return true;
+}
+
+function deletePart04(p){
+  if(standardParts.includes(p))return;
+
+  if(!confirm(
+    '「' + p + '」を削除しますか？\n' +
+    '所属種目は非表示になります。\n' +
+    '過去の記録と成長データは残ります。'
+  ))return;
+
+  changePart04(p, () => {
+    customParts = customParts.filter(x => x !== p);
+
+    if(!hiddenParts.includes(p)){
+      hiddenParts.push(p);
+    }
+
+    if(part === p)part = '胸';
+  });
+}
+
+function renamePart04(p){
+  if(standardParts.includes(p))return;
+
+  let name = prompt('新しい部位名', p);
+
+  if(name === null)return;
+
+  name = name.trim();
+
+  if(!name || name === p)return;
+
+  if(
+    visibleParts().includes(name) ||
+    hiddenParts.includes(name)
+  ){
+    alert('同じ名前の部位があります');
+    return;
+  }
+
+  changePart04(p, () => {
+    customParts = customParts.map(x =>
+      x === p ? name : x
+    );
+
+    if(!customParts.includes(name)){
+      customParts.push(name);
+    }
+
+    Object.keys(parts).forEach(e => {
+      if(parts[e] === p)parts[e] = name;
+    });
+
+    if(part === p)part = name;
+  });
+}
+
+function partMenu04(p){
+  if(standardParts.includes(p))return;
+
+  if(document.querySelector('.partOverlay'))return;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'partOverlay';
+
+  const menu = document.createElement('div');
+  menu.className = 'partMenu';
+
+  const title = document.createElement('h2');
+  title.textContent = p;
+
+  const rename = document.createElement('button');
+  rename.textContent = '名前を変更';
+  rename.style.color = '#a5f56a';
+
+  rename.onclick = () => {
+    overlay.remove();
+    renamePart04(p);
+  };
+
+  const del = document.createElement('button');
+  del.textContent = '部位を削除';
+  del.style.color = '#ff7777';
+
+  del.onclick = () => {
+    overlay.remove();
+    deletePart04(p);
+  };
+
+  const cancel = document.createElement('button');
+  cancel.textContent = 'キャンセル';
+
+  cancel.onclick = () => overlay.remove();
+
+  overlay.onclick = e => {
+    if(e.target === overlay)overlay.remove();
+  };
+
+  menu.append(title, rename, del, cancel);
+  overlay.append(menu);
+  document.body.append(overlay);
+}
+
+function bindPart04(b, p){
+  let timer = null;
+  let x = 0;
+  let y = 0;
+  let moved = false;
+  let held = false;
+
+  function clear(){
+    clearTimeout(timer);
+    timer = null;
+  }
+
+  b.addEventListener('pointerdown', e => {
+    if(!e.isPrimary || e.button !== 0)return;
+
+    clear();
+    x = e.clientX;
+    y = e.clientY;
+    moved = false;
+    held = false;
+
+    if(!standardParts.includes(p)){
+      timer = setTimeout(() => {
+        if(moved)return;
+        held = true;
+
+        if(navigator.vibrate){
+          navigator.vibrate(30);
+        }
+
+        partMenu04(p);
+      }, 600);
+    }
+  });
+
+  b.addEventListener('pointermove', e => {
+    if(
+      Math.abs(e.clientX - x) > 10 ||
+      Math.abs(e.clientY - y) > 10
+    ){
+      moved = true;
+      clear();
+    }
+  });
+
+  b.addEventListener('pointerup', clear);
+
+  b.addEventListener('pointercancel', () => {
+    moved = true;
+    clear();
+  });
+
+  b.addEventListener('pointerleave', clear);
+
+  b.addEventListener('contextmenu', e => {
+    e.preventDefault();
+  });
+
+  b.onclick = e => {
+    if(held || moved){
+      e.preventDefault();
+      held = false;
+      moved = false;
+      return;
+    }
+
+    part = p;
+    refresh04();
+  };
+}
+
+options = function(){
+  const container = $('parts');
+  const scroll = container.scrollTop;
+  const old = $('exercise').value;
+  const names = visibleParts();
+
+  if(!names.includes(part))part = '胸';
+
+  container.replaceChildren();
+
+  names.forEach(p => {
+    const b = document.createElement('button');
+
+    b.textContent = p;
+    b.title = p;
+    b.className = p === part ? 'active' : '';
+
+    bindPart04(b, p);
+
+    container.append(b);
+  });
+
+  fill(
+    $('exercise'),
+    exercises.filter(e =>
+      (parts[e] || 'その他') === part
+    ),
+    old
+  );
+
+  fill(
+    $('growthExercise'),
+    exercises,
+    $('growthExercise').value
+  );
+
+  loadMemo();
+
+  container.scrollTop = scroll;
+};
+
+addPartButton.onclick = () => {
+  let p = prompt('追加する部位名を入力');
+
+  if(!p || !p.trim())return;
+
+  p = p.trim();
+
+  if(hiddenParts.includes(p)){
+    if(!confirm(
+      '以前削除した部位です。\n' +
+      '所属種目と一緒に再表示しますか？'
+    ))return;
+  }
+
+  if(changePart04(p, () => {
+    hiddenParts = hiddenParts.filter(x => x !== p);
+
+    if(
+      !standardParts.includes(p) &&
+      !customParts.includes(p)
+    ){
+      customParts.push(p);
+    }
+
+    part = p;
+  })){
+    const active = $('parts').querySelector('.active');
+
+    if(active){
+      const box = $('parts');
+
+      box.scrollTop +=
+        active.getBoundingClientRect().top -
+        box.getBoundingClientRect().top;
+    }
+  }
+};
+
+backup = function(){
+  const data = {
+    logs,
+    exercises,
+    parts,
+    memos,
+    customParts,
+    hiddenParts
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(data,null,2)],
+    {type:'application/json'}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+
+  a.href = url;
+  a.download = 'PROGRE-backup.json';
+
+  document.body.append(a);
+  a.click();
+  a.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url),3000);
+};
+
+$('restore').onchange = async function(e){
+  const previous = {
+    logs, exercises, parts, memos,
+    customParts, hiddenParts, part
+  };
+
+  try {
+    const file = e.target.files[0];
+
+    if(!file)return;
+
+    const v = JSON.parse(await file.text());
+
+    const isMap = x =>
+      x && typeof x === 'object' &&
+      !Array.isArray(x) &&
+      Object.values(x).every(
+        y => typeof y === 'string'
+      );
+
+    if(
+      !v ||
+      !Array.isArray(v.logs) ||
+      !v.logs.every(l =>
+        l &&
+        typeof l.e === 'string' &&
+        typeof l.d === 'string' &&
+        /^\d{4}\/\d{1,2}\/\d{1,2}$/.test(l.d) &&
+        valid(l.w,l.r)
+      ) ||
+      !Array.isArray(v.exercises) ||
+      !v.exercises.every(x =>
+        typeof x === 'string'
+      ) ||
+      !isMap(v.parts) ||
+      !isMap(v.memos)
+    ){
+      throw Error();
+    }
+
+    if(!confirm(
+      '現在のデータを置き換えますか？'
+    ))return;
+
+    logs = v.logs;
+    exercises = v.exercises;
+    parts = Object.assign(
+      Object.create(null), v.parts
+    );
+    memos = Object.assign(
+      Object.create(null), v.memos
+    );
+
+    customParts = cleanNames(v.customParts);
+
+    hiddenParts = cleanNames(v.hiddenParts)
+      .filter(p => !standardParts.includes(p));
+
+    mergeExercises();
+
+    if(!persist()){
+      logs = previous.logs;
+      exercises = previous.exercises;
+      parts = previous.parts;
+      memos = previous.memos;
+      customParts = previous.customParts;
+      hiddenParts = previous.hiddenParts;
+      part = previous.part;
+
+      refresh04();
+      return;
+    }
+
+    refresh04();
+    alert('復元完了！');
+
+  } catch {
+    alert('バックアップ形式を確認してください');
+  } finally {
+    e.target.value = '';
+  }
+};
+
+document.querySelectorAll(
+  'header small, #settings h2'
+).forEach(el => {
+  el.textContent = el.textContent.replace(
+    /Ver\.0\.[23]/g, 'Ver.0.4'
+  );
+});
+
+options();
+render();
 </script>
 </body>
 </html>
