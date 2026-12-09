@@ -2122,6 +2122,62 @@ render();
   });
 
 })();
+  // PROGRE Ver.0.5.2
+(() => {
+  const settings = document.getElementById('settings');
+
+  if (!settings) return;
+
+  if (!document.getElementById('shop052')) {
+    const shop = document.createElement('article');
+    shop.id = 'shop052';
+
+    shop.innerHTML = `
+      <h2>公式ショップ</h2>
+
+      <h3 style="color:var(--green);">
+        PROGRE FITNESS
+      </h3>
+
+      <p>
+        トレーニングをもっと楽しく、効率的に。
+      </p>
+
+      <p style="font-size:13px;line-height:1.7;">
+        利用ガイドやフィットネス関連の
+        デジタル商品を販売しています。
+      </p>
+
+      <a href="https://progre-fitness.booth.pm/"
+         target="_blank"
+         rel="noopener noreferrer"
+         style="
+           display:block;
+           background:var(--green);
+           color:#101411;
+           padding:14px;
+           border-radius:12px;
+           text-align:center;
+           font-weight:bold;
+           text-decoration:none;
+           margin-top:14px;
+         ">
+        公式ショップを見る ↗
+      </a>
+    `;
+
+    settings.appendChild(shop);
+  }
+
+  document.querySelectorAll(
+    'header small, #settings h2'
+  ).forEach(el => {
+    el.textContent = el.textContent.replace(
+      /Ver\.0\.5\.1/g,
+      'Ver.0.5.2'
+    );
+  });
+})();
 
 </script>
 </body>
