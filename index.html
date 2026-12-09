@@ -1638,6 +1638,121 @@ document.querySelectorAll(
 
 options();
 render();
+  
+// PROGRE Ver.0.5.0
+
+// 前回記録のワンタップ入力
+const listBefore050 = list;
+
+list = function(el, a, editable = true) {
+
+  if(el !== $('previous') || !a.length){
+    return listBefore050(el, a, editable);
+  }
+
+  el.replaceChildren();
+
+  const hint = document.createElement('div');
+  hint.textContent = '↓ タップして重量・回数を入力';
+  hint.style.cssText =
+    'font-size:12px;opacity:.75;margin:8px 0;';
+  el.appendChild(hint);
+
+  const date = document.createElement('div');
+  date.textContent = a[0].d;
+  date.style.cssText =
+    'font-size:12px;opacity:.75;margin-bottom:8px;';
+  el.appendChild(date);
+
+  a.forEach((l, i) => {
+
+    const b = document.createElement('button');
+
+    b.type = 'button';
+
+    b.style.cssText =
+      'display:flex;align-items:center;' +
+      'justify-content:space-between;' +
+      'width:100%;margin:6px 0;' +
+      'padding:12px;min-height:46px;' +
+      'border-radius:10px;';
+
+    const number = document.createElement('span');
+    number.textContent = 'SET ' + (i + 1);
+
+    const value = document.createElement('span');
+    value.textContent = l.w + 'kg × ' + l.r + '回';
+
+    const arrow = document.createElement('span');
+    arrow.textContent = '↓';
+    arrow.style.color = 'var(--green)';
+
+    b.append(number, value, arrow);
+
+    b.onclick = function(){
+
+      $('weight').value = l.w;
+      $('reps').value = l.r;
+
+      $('message').textContent =
+        '前回のSET ' + (i + 1) +
+        ' を入力しました';
+
+      b.style.outline = '2px solid var(--green)';
+
+      setTimeout(() => {
+        b.style.outline = '';
+      }, 500);
+
+    };
+
+    el.appendChild(b);
+
+  });
+
+};
+
+
+// セット記録の二重登録防止
+const saveBefore050 = save;
+let saveLock050 = false;
+
+save = function(){
+
+  if(saveLock050)return;
+
+  saveLock050 = true;
+
+  try{
+
+    saveBefore050();
+
+  }finally{
+
+    setTimeout(() => {
+      saveLock050 = false;
+    }, 1000);
+
+  }
+
+};
+
+
+// バージョン表示更新
+document.querySelectorAll(
+  'header small, #settings h2'
+).forEach(el => {
+
+  el.textContent = el.textContent.replace(
+    /Ver\.0\.4\.1/g,
+    'Ver.0.5.0'
+  );
+
+});
+
+options();
+render();
+
 </script>
 </body>
 </html>
