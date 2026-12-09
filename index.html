@@ -2191,5 +2191,213 @@ document.querySelectorAll('header small, #settings h2').forEach(el => {
 });
 
 </script>
+  <script>
+// PROGRE Ver.0.5.4
+(() => {
+  const ID = 'G-79YN6QN6NK';
+  const KEY = 'progreAnalyticsConsent';
+
+  function getConsent() {
+    try {
+      return localStorage.getItem(KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  function startAnalytics() {
+    if (getConsent() !== 'yes') return;
+    if (document.getElementById('progreGA')) return;
+
+    window['ga-disable-' + ID] = false;
+    window.dataLayer = window.dataLayer || [];
+
+    window.gtag = function() {
+      window.dataLayer.push(arguments);
+    };
+
+    gtag('js', new Date());
+    gtag('config', ID, {
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      page_location: location.origin + location.pathname,
+      page_referrer: '',
+      cookie_expires: 15552000
+    });
+
+    const script = document.createElement('script');
+    script.id = 'progreGA';
+    script.async = true;
+    script.src =
+      'https://www.googletagmanager.com/gtag/js?id=' + ID;
+    document.head.appendChild(script);
+  }
+
+  function removeCookies() {
+    document.cookie.split(';').forEach(cookie => {
+      const name = cookie.split('=')[0].trim();
+      if (name === '_ga' || name.startsWith('_ga_')) {
+        ['', 'domain=' + location.hostname + ';'].forEach(domain => {
+          ['/', '/preglo/'].forEach(path => {
+            document.cookie = name +
+              '=; Max-Age=0; path=' + path + ';' + domain;
+          });
+        });
+      }
+    });
+  }
+
+  function setConsent(value) {
+    try {
+      localStorage.setItem(KEY, value);
+    } catch {
+      alert('設定を保存できませんでした。');
+      return;
+    }
+
+    if (value === 'no') {
+      window['ga-disable-' + ID] = true;
+      removeCookies();
+      location.reload();
+      return;
+    }
+
+    startAnalytics();
+    document.getElementById('consent054')?.remove();
+    updateStatus();
+  }
+
+  function updateStatus() {
+    const status = document.getElementById('status054');
+    if (!status) return;
+    const value = getConsent();
+    status.textContent =
+      value === 'yes' ? '現在：同意しています' :
+      value === 'no' ? '現在：拒否しています' :
+      '現在：未選択';
+  }
+
+  const buttonStyle =
+    'padding:12px;border-radius:10px;' +
+    'border:1px solid #a5f56a;font-weight:bold;' +
+    'font-size:14px;cursor:pointer;';
+
+  const yesStyle = buttonStyle +
+    'background:#a5f56a;color:#101411;';
+
+  const noStyle = buttonStyle +
+    'background:#202720;color:#ffffff;';
+
+  function bindButtons(root) {
+    root.querySelectorAll('[data-consent054]')
+      .forEach(button => {
+        button.addEventListener('click', () => {
+          setConsent(button.dataset.consent054);
+        });
+      });
+  }
+
+  const settings = document.getElementById('settings');
+
+  if (settings) {
+    const card = document.createElement('article');
+
+    card.innerHTML = `
+      <h2>プライバシー設定</h2>
+      <p style="font-size:13px;line-height:1.7;">
+        アクセス解析への同意はいつでも変更できます。
+        トレーニング記録やメモは送信しません。
+      </p>
+
+      <p id="status054"
+         style="color:var(--green);font-size:13px;">
+      </p>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button"
+          data-consent054="yes"
+          style="${yesStyle}">同意する</button>
+
+        <button type="button"
+          data-consent054="no"
+          style="${noStyle}">拒否する</button>
+      </div>
+
+      <a href="privacy.html"
+         style="display:block;color:var(--green);
+         margin-top:16px;">
+        プライバシーポリシー ↗
+      </a>
+
+      <a href="about.html"
+         style="display:block;color:var(--green);
+         margin-top:16px;">
+        PROGRE公式紹介サイト ↗
+      </a>
+    `;
+
+    settings.appendChild(card);
+    bindButtons(card);
+    updateStatus();
+  }
+
+  if (getConsent() === 'yes') {
+    startAnalytics();
+  } else if (getConsent() !== 'no') {
+    const banner = document.createElement('div');
+    banner.id = 'consent054';
+
+    banner.style.cssText =
+      'position:fixed;bottom:85px;left:12px;' +
+      'right:12px;max-width:500px;margin:auto;' +
+      'background:#202720;color:#ffffff;' +
+      'border:1px solid #a5f56a;' +
+      'border-radius:16px;padding:16px;' +
+      'z-index:9999;box-shadow:0 4px 20px #0008;';
+
+    banner.innerHTML = `
+      <strong style="color:#a5f56a;">
+        アクセス解析について
+      </strong>
+
+      <p style="font-size:13px;line-height:1.7;">
+        PROGREのサービス改善のため、
+        アクセス解析へのご協力をお願いします。
+        拒否してもすべての基本機能をご利用いただけます。
+      </p>
+
+      <a href="privacy.html"
+         style="color:#a5f56a;font-size:12px;">
+        プライバシーポリシー
+      </a>
+
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button type="button"
+          data-consent054="yes"
+          style="${yesStyle}flex:1;">
+          同意する
+        </button>
+
+        <button type="button"
+          data-consent054="no"
+          style="${noStyle}flex:1;">
+          拒否する
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(banner);
+    bindButtons(banner);
+  }
+
+  document.querySelectorAll('header small, #settings h2')
+    .forEach(el => {
+      el.textContent = el.textContent.replace(
+        /Ver\.0\.5\.3/g,
+        'Ver.0.5.4'
+      );
+    });
+})();
+</script>
 </body>
 </html>
