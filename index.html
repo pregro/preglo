@@ -2953,6 +2953,263 @@ document.querySelectorAll('header small, #settings h2').forEach(el => {
     });
   });
 })();
+  // PROGRE 0.5.8 ホイール改良
+(() => {
+  const picker = document.getElementById('picker058');
+  const wheel = document.getElementById('wheel058');
+  const manual = document.getElementById('manual058');
+  if (!picker || !wheel || !manual) return;
+
+  const style = document.createElement('style');
+  style.textContent = `
+    #wheelFrame058 {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+
+    #wheelFrame058::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 44px;
+      transform: translateY(-50%);
+      background: rgba(128,128,128,.12);
+      border-top: 1px solid var(--green);
+      border-bottom: 1px solid var(--green);
+      box-sizing: border-box;
+      pointer-events: none;
+    }
+
+    #wheel058 {
+      height: 220px;
+      padding: 0;
+      scroll-snap-type: y mandatory;
+    }
+
+    .wheelItem058 {
+      height: 44px;
+      min-height: 44px;
+      box-sizing: border-box;
+      scroll-snap-align: center;
+    }
+
+    .wheelItem058.selected058 {
+      background: transparent;
+    }
+
+    #manual058 {
+      font-size: 16px !important;
+    }
+
+    #picker058 {
+      max-height: 90dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const frame = document.createElement('div');
+  frame.id = 'wheelFrame058';
+  wheel.before(frame);
+  frame.appendChild(wheel);
+
+  const label = manual.previousElementSibling;
+  const direct = document.createElement('button');
+
+  direct.type = 'button';
+  direct.textContent = '⌨ 数値を直接入力';
+  direct.style.border = '1px solid var(--green)';
+  direct.style.color = 'var(--green)';
+
+  manual.before(direct);
+
+  const confirm =
+    document.getElementById('confirm058');
+
+  const cancel =
+    document.getElementById('cancel058');
+
+  const nativeShow = picker.showModal.bind(picker);
+
+  let currentInput = null;
+  let directMode = false;
+  let settleTimer;
+
+  function resetView() {
+    directMode = false;
+    frame.hidden = false;
+    direct.hidden = false;
+    manual.hidden = true;
+    if (label) label.hidden = true;
+    cancel.textContent = 'キャンセル';
+  }
+
+  resetView();
+  confirm.autofocus = true;
+
+  ['weight','reps'].forEach(id => {
+    const input = document.getElementById(id);
+    if (!input) return;
+
+    input.addEventListener('click', () => {
+      currentInput = input;
+    }, true);
+
+    input.addEventListener('keydown', () => {
+      currentInput = input;
+    }, true);
+  });
+
+  picker.showModal = function() {
+    resetView();
+    nativeShow();
+  };
+
+  function alignWheel() {
+    if (!picker.open || directMode) return;
+
+    const items = [
+      ...wheel.querySelectorAll('.wheelItem058')
+    ];
+
+    if (!items.length) return;
+
+    const index = Math.max(0,
+      Math.min(items.length - 1,
+        Math.round(wheel.scrollTop / 44)
+      )
+    );
+
+    wheel.scrollTop = index * 44;
+
+    items.forEach((item,i) => {
+      item.classList.toggle(
+        'selected058', i === index
+      );
+    });
+
+    manual.value = parseFloat(
+      items[index].textContent
+    );
+  }
+
+  function removeCustomValues() {
+    if (!picker.open || !currentInput) return;
+
+    const isReps = currentInput.id === 'reps';
+    const step = isReps ? 1 : 1.25;
+
+    const items = [
+      ...wheel.querySelectorAll('.wheelItem058')
+    ];
+
+    items.forEach(item => {
+      const n = parseFloat(item.textContent);
+
+      if (
+        !Number.isInteger(n / step) ||
+        n > (isReps ? 300 : 1000)
+      ) {
+        item.remove();
+      }
+    });
+
+    const remaining = [
+      ...wheel.querySelectorAll('.wheelItem058')
+    ];
+
+    remaining.forEach((item,index) => {
+      item.onclick = () => {
+        wheel.scrollTop = index * 44;
+        alignWheel();
+      };
+    });
+
+    const current = Number(currentInput.value);
+    const nearest = Math.round(current / step)
+      - (isReps ? 1 : 0);
+
+    const index = Math.max(0,
+      Math.min(remaining.length - 1, nearest)
+    );
+
+    wheel.scrollTop = index * 44;
+    alignWheel();
+  }
+
+  const observer = new MutationObserver(() => {
+    if (picker.open) {
+      removeCustomValues();
+    }
+  });
+
+  observer.observe(picker,{
+    attributes: true,
+    attributeFilter: ['open']
+  });
+
+  wheel.addEventListener('scroll', () => {
+    clearTimeout(settleTimer);
+
+    if (!directMode) {
+      settleTimer = setTimeout(alignWheel,150);
+    }
+  });
+
+  direct.onclick = () => {
+    directMode = true;
+    frame.hidden = true;
+    direct.hidden = true;
+    manual.hidden = false;
+
+    if (label) label.hidden = false;
+
+    manual.value = currentInput.value;
+    manual.focus();
+    cancel.textContent = '戻る';
+  };
+
+  cancel.onclick = () => {
+    if (directMode) {
+      manual.blur();
+      resetView();
+      alignWheel();
+    } else {
+      picker.close();
+    }
+  };
+
+  confirm.onclick = () => {
+    if (!currentInput) return;
+
+    if (!directMode) alignWheel();
+
+    const value = Number(manual.value);
+    const isReps = currentInput.id === 'reps';
+
+    if (
+      manual.value.trim() === '' ||
+      !Number.isFinite(value) ||
+      value < (isReps ? 1 : 0) ||
+      (isReps && !Number.isInteger(value))
+    ) {
+      alert('数値を確認してください');
+      return;
+    }
+
+    currentInput.value = value;
+    manual.blur();
+    picker.close();
+
+    currentInput.dispatchEvent(
+      new Event('change',{bubbles:true})
+    );
+  };
+})();
 </script>
 </body>
 </html>
