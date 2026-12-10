@@ -167,9 +167,9 @@ input, textarea, select {
 <div>
 <label>重量（kg）</label>
 <div class="stepper">
-<button onclick="adjust('weight',-2.5)">−</button>
+<button onclick="adjust('weight',-1.25)">−</button>
 <input id="weight" type="number" min="0" step="any" inputmode="decimal" value="60">
-<button onclick="adjust('weight',2.5)">＋</button>
+<button onclick="adjust('weight',1.25)">＋</button>
 </div>
 </div>
 <div>
@@ -389,12 +389,13 @@ render();
 }
 
 function adjust(id,n){
-$(id).value=round(
-Math.max(
-id==='reps'?1:0,
-(Number($(id).value)||0)+n
-)
-);
+  const value = Number($(id).value) || 0;
+  const min = id === 'reps' ? 1 : 0;
+  const next = Math.max(min,value+n);
+
+  $(id).value = id === 'reps'
+    ? Math.round(next)
+    : Number(next.toFixed(4));
 }
 
 function valid(w,r){
