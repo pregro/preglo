@@ -430,7 +430,8 @@ let log={
 id:Date.now(),
 e,w,r,
 d:day(),
-msg
+msg,
+mode:window.getWeightMode058()
 };
 
 logs.push(log);
@@ -476,7 +477,7 @@ let row=document.createElement('div');
 row.className='line';
 
 let s=document.createElement('span');
-s.textContent=(i+1)+'. '+l.e+' '+l.w+'kg × '+l.r+'回';
+s.textContent=(i+1)+'. '+l.e+' '+weightText058(l)+' × '+l.r+'回';
 
 if(l.msg){
 let p=document.createElement('small');
@@ -3210,6 +3211,147 @@ document.querySelectorAll('header small, #settings h2').forEach(el => {
     );
   };
 })();
+  // PROGRE 0.5.8 重量タイプ
+(() => {
+  const weight = document.getElementById('weight');
+  if (!weight) return;
+
+  const stepper = weight.closest('.stepper');
+  const field = stepper.parentElement;
+  const label = field.querySelector('label');
+  const article = weight.closest('article');
+
+  const style = document.createElement('style');
+  style.textContent = `
+    #weightTypes058 {
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 8px;
+      margin: 10px 0 18px;
+    }
+
+    #weightTypes058 button {
+      width: 100%;
+      font-size: 14px;
+      min-height: 44px;
+    }
+
+    #bwDisplay058 {
+      background: #303a30;
+      border-radius: 9px;
+      padding: 12px;
+      text-align: center;
+      color: var(--green);
+      font-weight: bold;
+      margin-top: 8px;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const selector = document.createElement('div');
+
+  selector.innerHTML = `
+    <label>重量タイプ</label>
+    <div id="weightTypes058">
+      <button type="button"
+        data-mode="normal"
+        class="active">通常重量</button>
+
+      <button type="button"
+        data-mode="bodyweight">自重（BW）</button>
+
+      <button type="button"
+        data-mode="weighted">自重＋加重</button>
+
+      <button type="button"
+        data-mode="assisted">アシスト</button>
+    </div>
+  `;
+
+  article.prepend(selector);
+
+  const bw = document.createElement('div');
+  bw.id = 'bwDisplay058';
+  bw.textContent = 'BW';
+  bw.hidden = true;
+
+  stepper.after(bw);
+
+  let mode = 'normal';
+
+  const stored = {
+    normal: weight.value,
+    bodyweight: '0',
+    weighted: '0',
+    assisted: '0'
+  };
+
+  const labels = {
+    normal: '重量（kg）',
+    bodyweight: '自重',
+    weighted: '加重（kg）',
+    assisted: '補助重量（kg）'
+  };
+
+  window.getWeightMode058 = () => mode;
+
+  selector.querySelectorAll('button')
+    .forEach(button => {
+      button.onclick = () => {
+        stored[mode] = weight.value;
+        mode = button.dataset.mode;
+
+        selector.querySelectorAll('button')
+          .forEach(b => {
+            b.classList.toggle(
+              'active',
+              b.dataset.mode === mode
+            );
+          });
+
+        label.textContent = labels[mode];
+
+        const isBW = mode === 'bodyweight';
+
+        stepper.hidden = isBW;
+        bw.hidden = !isBW;
+
+        weight.value = isBW
+          ? '0'
+          : stored[mode];
+      };
+    });
+})();
+  // PROGRE 0.5.8 重量タイプ管理
+
+function weightMode058(log) {
+  const modes = [
+    'normal',
+    'bodyweight',
+    'weighted',
+    'assisted'
+  ];
+
+  return modes.includes(log.mode)
+    ? log.mode
+    : 'normal';
+}
+
+function weightText058(log) {
+  switch (weightMode058(log)) {
+    case 'bodyweight':
+      return 'BW';
+
+    case 'weighted':
+      return 'BW＋' + log.w + 'kg';
+
+    case 'assisted':
+      return '補助 ' + log.w + 'kg';
+
+    default:
+      return log.w + 'kg';
+  }
+}
 </script>
 </body>
 </html>
