@@ -109,6 +109,18 @@ margin-top:8px;
 }
 .stepper button{padding:10px 0}
 .stepper input{text-align:center;padding:10px 2px}
+  /* PROGRE Ver.0.5.8 ズーム対策 */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+button, select, a, .stepper {
+  touch-action: manipulation;
+}
+
+input, textarea, select {
+  font-size: 16px !important;
+}
 </style>
 </head>
 <body>
