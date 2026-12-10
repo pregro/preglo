@@ -2566,5 +2566,98 @@ document.querySelectorAll('header small, #settings h2').forEach(el => {
     });
 })();
 </script>
+<script>
+// PROGRE Ver.0.5.7
+(() => {
+  const FORM_URL =
+    'https://docs.google.com/forms/d/e/1FAIpQLSfSveUEXaxv-Lcu31HfK20zo-zNCYkA_WqsLFFlXPfiFbbwzg/viewform';
+
+  const settings = document.getElementById('settings');
+
+  if (
+    settings &&
+    !document.getElementById('support057')
+  ) {
+    const card = document.createElement('article');
+    card.id = 'support057';
+
+    card.innerHTML = `
+      <h2>お問い合わせ・改善要望</h2>
+
+      <h3 style="color:var(--green);">
+        あなたの声で、もっと進化する。
+      </h3>
+
+      <p style="font-size:13px;line-height:1.8;">
+        PROGREをより使いやすいアプリにするため、
+        皆さまのご意見をお聞かせください。
+      </p>
+
+      <div style="
+        font-size:14px;
+        line-height:2.2;
+        margin:16px 0;
+      ">
+        <div>🔧 不具合の報告</div>
+        <div>💡 新機能のリクエスト</div>
+        <div>💬 ご意見・ご感想</div>
+        <div>✉️ その他のお問い合わせ</div>
+      </div>
+
+      <a href="${FORM_URL}"
+         target="_blank"
+         rel="noopener noreferrer"
+         style="
+           display:block;
+           background:var(--green);
+           color:#101411;
+           padding:14px;
+           border-radius:12px;
+           text-align:center;
+           font-weight:bold;
+           text-decoration:none;
+           margin-top:14px;
+         ">
+        ご意見・お問い合わせを送る ↗
+      </a>
+
+      <p style="
+        font-size:12px;
+        text-align:center;
+        opacity:0.8;
+        line-height:1.8;
+      ">
+        匿名回答可能・ログイン不要<br>
+        Googleフォームで受け付けています。<br>
+        個別の返信ができない場合があります。
+      </p>
+
+      <p style="text-align:center;">
+        <a href="privacy.html"
+           target="_blank"
+           rel="noopener noreferrer"
+           style="
+             color:var(--green);
+             font-size:13px;
+           ">
+          プライバシーポリシー ↗
+        </a>
+      </p>
+    `;
+
+    settings.appendChild(card);
+  }
+
+  // バージョン更新
+  document.querySelectorAll(
+    'header small, #settings h2'
+  ).forEach(el => {
+    el.textContent = el.textContent.replace(
+      /Ver\.0\.5\.6/g,
+      'Ver.0.5.7'
+    );
+  });
+})();
+</script>
 </body>
 </html>
