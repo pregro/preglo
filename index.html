@@ -2399,5 +2399,172 @@ document.querySelectorAll('header small, #settings h2').forEach(el => {
     });
 })();
 </script>
+  <script>
+// PROGRE Ver.0.5.6
+(() => {
+  const ID = 'G-Y3L93HZF22';
+  const KEY = 'progreAnalyticsConsent';
+  const URL = 'https://pregro.github.io/preglo/';
+
+  // 別タブからの同意撤回に対応
+  function syncPrivacy056() {
+    let consent = null;
+    try {
+      consent = localStorage.getItem(KEY);
+    } catch {}
+
+    if (consent !== 'yes') {
+      window['ga-disable-' + ID] = true;
+
+      if (document.getElementById('progreGA')) {
+        location.reload();
+        return;
+      }
+    }
+
+    const status = document.getElementById('status054');
+
+    if (status) {
+      status.textContent =
+        consent === 'yes' ? '現在：同意しています' :
+        consent === 'no' ? '現在：拒否しています' :
+        '現在：未選択';
+    }
+
+    if (consent === 'no') {
+      document.getElementById('consent054')?.remove();
+    }
+
+    if (
+      consent === 'yes' &&
+      !document.getElementById('progreGA')
+    ) {
+      const button = document.querySelector(
+        '[data-consent054="yes"]'
+      );
+      if (button) button.click();
+    }
+  }
+
+  window.addEventListener('storage', event => {
+    if (event.key === KEY || event.key === null) {
+      syncPrivacy056();
+    }
+  });
+
+  window.addEventListener('pageshow', syncPrivacy056);
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncPrivacy056();
+  });
+
+  // 友人への共有機能
+  const settings = document.getElementById('settings');
+
+  if (settings && !document.getElementById('share056')) {
+    const card = document.createElement('article');
+    card.id = 'share056';
+
+    card.innerHTML = `
+      <h2>PROGREを広めよう</h2>
+
+      <h3 style="color:var(--green);">
+        仲間と、もっと強く。
+      </h3>
+
+      <p style="font-size:13px;line-height:1.8;">
+        トレーニング仲間や友人にPROGREを紹介しよう！
+        完全無料・登録不要でご利用いただけます。
+      </p>
+
+      <button type="button" id="shareButton056"
+        style="
+          display:block;
+          width:100%;
+          background:var(--green);
+          color:#101411;
+          padding:14px;
+          border:0;
+          border-radius:12px;
+          font-weight:bold;
+          margin-top:14px;
+        ">
+        友人にPROGREを紹介する ↗
+      </button>
+
+      <button type="button" id="copyButton056"
+        style="
+          display:block;
+          width:100%;
+          background:transparent;
+          color:var(--green);
+          border:1px solid var(--green);
+          padding:14px;
+          border-radius:12px;
+          font-weight:bold;
+          margin-top:10px;
+        ">
+        アプリのURLをコピー
+      </button>
+
+      <p id="shareStatus056"
+         aria-live="polite"
+         style="
+           font-size:12px;
+           text-align:center;
+           color:var(--green);
+         ">
+      </p>
+    `;
+
+    settings.appendChild(card);
+
+    const status =
+      document.getElementById('shareStatus056');
+
+    async function copyURL() {
+      try {
+        await navigator.clipboard.writeText(URL);
+        status.textContent = 'URLをコピーしました！';
+      } catch {
+        window.prompt('URLをコピーしてください', URL);
+      }
+    }
+
+    document.getElementById('copyButton056')
+      .addEventListener('click', copyURL);
+
+    document.getElementById('shareButton056')
+      .addEventListener('click', async () => {
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: 'PROGRE',
+              text:
+                '昨日の自分を、超えていく。' +
+                '\n無料・登録不要の筋トレ記録アプリ！',
+              url: URL
+            });
+          } catch (error) {
+            if (error.name !== 'AbortError') {
+              await copyURL();
+            }
+          }
+        } else {
+          await copyURL();
+        }
+      });
+  }
+
+  // バージョン更新
+  document.querySelectorAll('header small, #settings h2')
+    .forEach(el => {
+      el.textContent = el.textContent.replace(
+        /Ver\.0\.5\.4/g,
+        'Ver.0.5.6'
+      );
+    });
+})();
+</script>
 </body>
 </html>
