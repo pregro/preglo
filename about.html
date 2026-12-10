@@ -229,6 +229,169 @@ footer{
   © 2026 PROGRE FITNESS<br>
   昨日の自分を、超えていく。
 </footer>
+  <section id="privacy055" style="
+  max-width:800px;
+  margin:20px auto;
+  padding:20px;
+  background:#202720;
+  color:#ffffff;
+  border-radius:16px;
+  text-align:center;
+">
+  <h2 style="color:#a5f56a;">
+    プライバシー設定
+  </h2>
+
+  <p style="font-size:14px;line-height:1.8;">
+    PROGREのサービス改善のため、
+    アクセス解析へのご協力をお願いします。
+    拒否しても無料でご利用いただけます。
+  </p>
+
+  <p id="privacyStatus055"
+     style="color:#a5f56a;font-size:14px;">
+  </p>
+
+  <div style="display:flex;gap:10px;justify-content:center;">
+    <button id="accept055" type="button" style="
+      background:#a5f56a;
+      color:#101411;
+      border:1px solid #a5f56a;
+      padding:14px;
+      border-radius:10px;
+      font-size:14px;
+      font-weight:bold;
+    ">同意する</button>
+
+    <button id="reject055" type="button" style="
+      background:#202720;
+      color:#ffffff;
+      border:1px solid #a5f56a;
+      padding:14px;
+      border-radius:10px;
+      font-size:14px;
+      font-weight:bold;
+    ">拒否する</button>
+  </div>
+
+  <p>
+    <a href="privacy.html"
+       style="color:#a5f56a;font-size:13px;">
+      プライバシーポリシー
+    </a>
+  </p>
+</section>
+
+<script>
+// PROGRE Ver.0.5.5 Official Website
+(() => {
+  const ID = 'G-Y3L93HZF22';
+  const KEY = 'progreAnalyticsConsent';
+
+  function getConsent() {
+    try {
+      return localStorage.getItem(KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  function startAnalytics() {
+    if (getConsent() !== 'yes') return;
+    if (document.getElementById('progreGA055')) return;
+
+    window['ga-disable-' + ID] = false;
+    window.dataLayer = window.dataLayer || [];
+
+    window.gtag = function() {
+      window.dataLayer.push(arguments);
+    };
+
+    gtag('js', new Date());
+
+    gtag('config', ID, {
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      page_location: location.origin + location.pathname,
+      cookie_expires: 15552000
+    });
+
+    const script = document.createElement('script');
+    script.id = 'progreGA055';
+    script.async = true;
+    script.src =
+      'https://www.googletagmanager.com/gtag/js?id=' + ID;
+
+    document.head.appendChild(script);
+  }
+
+  function updateStatus() {
+    const value = getConsent();
+
+    document.getElementById('privacyStatus055')
+      .textContent =
+        value === 'yes' ? '現在：同意しています' :
+        value === 'no' ? '現在：拒否しています' :
+        '現在：未選択';
+  }
+
+  function removeCookies() {
+    document.cookie.split(';').forEach(cookie => {
+      const name = cookie.split('=')[0].trim();
+
+      if (name === '_ga' || name.startsWith('_ga_')) {
+        ['', 'domain=' + location.hostname + ';']
+          .forEach(domain => {
+            ['/', '/preglo/'].forEach(path => {
+              document.cookie = name +
+                '=; Max-Age=0; path=' + path + ';' + domain;
+            });
+          });
+      }
+    });
+  }
+
+  function setConsent(value) {
+    try {
+      localStorage.setItem(KEY, value);
+    } catch {
+      alert('設定を保存できませんでした。');
+      return;
+    }
+
+    if (value === 'no') {
+      window['ga-disable-' + ID] = true;
+      removeCookies();
+      location.reload();
+      return;
+    }
+
+    updateStatus();
+    startAnalytics();
+  }
+
+  document.getElementById('accept055')
+    .addEventListener('click', () => setConsent('yes'));
+
+  document.getElementById('reject055')
+    .addEventListener('click', () => setConsent('no'));
+
+  window.addEventListener('storage', event => {
+    if (event.key === KEY) {
+      if (getConsent() !== 'yes') {
+        window['ga-disable-' + ID] = true;
+        location.reload();
+      } else {
+        updateStatus();
+        startAnalytics();
+      }
+    }
+  });
+
+  updateStatus();
+  startAnalytics();
+})();
+</script>
 
 </body>
 </html>
