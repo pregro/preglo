@@ -4073,6 +4073,55 @@ function weightText058(log) {
   render();
 
 })();
+  // PROGRE Ver.0.5.8 最終調整
+(() => {
+
+  function updateBWStats058(){
+
+    if(window.getWeightMode058() !== 'bodyweight'){
+      return;
+    }
+
+    const today = logs.filter(l =>
+      l.e === $('exercise').value &&
+      l.d === day() &&
+      weightMode058(l) === 'bodyweight'
+    );
+
+    $('max').previousElementSibling.textContent =
+      '本日の総レップ数';
+
+    $('max').textContent =
+      today.reduce((sum,l)=>sum+l.r,0) + ' 回';
+  }
+
+  const renderBeforeFinal058 = render;
+
+  render = function(){
+    renderBeforeFinal058();
+    updateBWStats058();
+  };
+
+  document.querySelectorAll(
+    '#weightTypes058 button'
+  ).forEach(button => {
+    button.addEventListener(
+      'click',updateBWStats058
+    );
+  });
+
+  document.querySelectorAll(
+    'header small, #settings h2'
+  ).forEach(el => {
+    el.textContent = el.textContent.replace(
+      /Ver\.0\.\d+(?:\.\d+)?/g,
+      'Ver.0.5.8'
+    );
+  });
+
+  render();
+
+})();
 </script>
 </body>
 </html>
