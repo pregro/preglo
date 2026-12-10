@@ -3352,6 +3352,727 @@ function weightText058(log) {
       return log.w + 'kg';
   }
 }
+  // PROGRE 0.5.8 重量タイプ統合
+(() => {
+
+  const modes = {
+    normal:'通常重量',
+    bodyweight:'自重（BW）',
+    weighted:'自重＋加重',
+    assisted:'アシスト'
+  };
+
+  const currentMode = () =>
+    window.getWeightMode058();
+
+  const sameMode = (a,m) =>
+    a.filter(l=>weightMode058(l)===m);
+
+  const normalVolume = a =>
+    vol(sameMode(a,'normal'));
+
+  const addedVolume = a =>
+    vol(sameMode(a,'weighted'));
+
+  function volumeText(a){
+    let text =
+      '通常重量の総負荷量：' +
+      normalVolume(a).toLocaleString() +
+      ' kg';
+
+    if(sameMode(a,'weighted').length){
+      text += ' ／ 加重分：' +
+        addedVolume(a).toLocaleString() +
+        ' kg';
+    }
+
+    return text;
+  }
+
+  // セット記録
+
+  let locked = false;
+
+  save = function(){
+
+    if(locked)return;
+
+    const e = $('exercise').value;
+    const mode = currentMode();
+
+    const w = mode==='bodyweight'
+      ? 0 : Number($('weight').value);
+
+    const r = Number($('reps').value);
+
+    if(!e ||
+      (mode!=='bodyweight' &&
+       !$('weight').value.trim()) ||
+      !valid(w,r)){
+      alert('重量・回数・種目を確認してください');
+      return;
+    }
+
+    locked = true;
+
+    try{
+
+      const a = sameMode(
+        logs.filter(l=>l.e===e),mode
+      );
+
+      const same = a.filter(l=>l.w===w);
+
+      const sameReps = a.filter(l=>l.r===r);
+
+      let msg = 'セット記録完了！';
+
+      if(!a.length){
+        msg = '初回記録達成！';
+
+      }else if(
+        mode==='assisted' &&
+        sameReps.length &&
+        w<Math.min(...sameReps.map(l=>l.w))
+      ){
+        msg = '🏆 同じ回数で補助重量更新！';
+
+      }else if(
+        (mode==='normal'||mode==='weighted') &&
+        w>Math.max(...a.map(l=>l.w))
+      ){
+        msg = mode==='weighted'
+          ? '🏆 最高加重更新！'
+          : '🏆 最高重量更新！';
+
+      }else if(
+        same.length &&
+        r>Math.max(...same.map(l=>l.r))
+      ){
+        msg = '🏆 レップ数更新！';
+
+      }else if(
+        mode==='normal' &&
+        rm({w,r})>Math.max(...a.map(rm))
+      ){
+        msg = '🏆 推定MAX更新！';
+      }
+
+      const log = {
+        id:Date.now(),
+        e,w,r,
+        d:day(),
+        msg,mode
+      };
+
+      logs.push(log);
+
+      if(!persist()){
+        logs.pop();
+        return;
+      }
+
+      render();
+
+      $('message').textContent = msg;
+
+      startTimer();
+
+    }finally{
+      setTimeout(()=>{
+        locked = false;
+      },1000);
+    }
+  };
+
+  // 記録の編集
+
+  edit = function(l){
+
+    const mode = weightMode058(l);
+
+    let w = '0';
+
+    if(mode!=='bodyweight'){
+
+      const label = {
+        normal:'重量（kg）',
+        weighted:'加重（kg）',
+        assisted:'補助重量（kg）'
+      }[mode];
+
+      w = prompt(label,l.w);
+
+      if(w===null)return;
+    }
+
+    const r = prompt('レップ数',l.r);
+
+    if(r===null)return;
+
+    if(!w.trim() || !r.trim() ||
+      !valid(Number(w),Number(r))){
+      alert('入力を確認してください');
+      return;
+    }
+
+    const old = {...l};
+
+    l.w = Number(w);
+    l.r = Number(r);
+    l.msg = '編集済み';
+
+    if(!persist()){
+      Object.assign(l,old);
+    }
+
+    render();
+  };
+
+  // セットのワンタップ入力
+
+  function copySet(l){
+
+    const mode = weightMode058(l);
+
+    const button = document.querySelector(
+      '#weightTypes058 [data-mode="'+mode+'"]'
+    );
+
+    if(button)button.click();
+
+    $('weight').value =
+      mode==='bodyweight'?0:l.w;
+
+    $('reps').value = l.r;
+
+    $('message').textContent =
+      '✓ '+weightText058(l)+
+      ' × '+l.r+'回を入力しました';
+
+    $('weightTypes058').scrollIntoView({
+      behavior:'smooth',
+      block:'center'
+    });
+  }
+
+  // 履歴・セット一覧
+
+  list = function(el,a,editable=true){
+
+    el.replaceChildren();
+
+    if(!a.length){
+      el.textContent = '記録なし';
+      return;
+    }
+
+    const copyable =
+      el===$('today') ||
+      el===$('previous');
+
+    if(copyable){
+
+      const hint = document.createElement('small');
+
+      hint.textContent =
+        '⎘ セットをタップして入力';
+
+      el.append(hint);
+    }
+
+    if(el===$('previous')){
+
+      const date = document.createElement('p');
+
+      date.textContent = a[0].d;
+
+      el.append(date);
+    }
+
+    const grouped = new Map();
+
+    a.forEach(l=>{
+      if(!grouped.has(l.e)){
+        grouped.set(l.e,[]);
+      }
+      grouped.get(l.e).push(l);
+    });
+
+    let number = 0;
+
+    grouped.forEach((sets,name)=>{
+
+      number++;
+
+      const block = document.createElement('div');
+
+      block.style.cssText =
+        'background:var(--bg);'+
+        'border-radius:12px;'+
+        'padding:12px;margin:12px 0';
+
+      const heading = document.createElement('strong');
+
+      heading.textContent =
+        number+'. '+name+
+        ' ／ '+sets.length+'セット';
+
+      block.append(heading);
+
+      sets.forEach((l,i)=>{
+
+        const row = document.createElement('div');
+        row.className = 'line';
+
+        const s = document.createElement('span');
+
+        const value = document.createElement(
+          copyable?'button':'span'
+        );
+
+        value.textContent =
+          'SET '+(i+1)+'　'+
+          weightText058(l)+' × '+l.r+'回';
+
+        if(copyable){
+          value.type = 'button';
+          value.textContent += ' ⎘';
+          value.style.cssText =
+            'background:transparent;'+
+            'text-align:left;padding:8px 0;'+
+            'color:inherit;font:inherit';
+
+          value.onclick = ()=>copySet(l);
+        }
+
+        s.append(value);
+
+        if(l.msg){
+
+          const p = document.createElement('small');
+
+          p.className = 'pr';
+          p.textContent = l.msg;
+          s.append(p);
+        }
+
+        row.append(s);
+
+        if(editable){
+
+          const eb = document.createElement('button');
+          eb.textContent = '編集';
+          eb.onclick = ()=>edit(l);
+
+          const db = document.createElement('button');
+          db.textContent = '削除';
+
+          db.onclick = ()=>{
+
+            if(!confirm(
+              'このセットを削除しますか？'
+            ))return;
+
+            const old = logs;
+
+            logs = logs.filter(x=>x!==l);
+
+            if(!persist())logs = old;
+
+            render();
+          };
+
+          row.append(eb,db);
+        }
+
+        block.append(row);
+      });
+
+      const total = document.createElement('small');
+
+      total.textContent = volumeText(sets);
+
+      block.append(total);
+
+      el.append(block);
+    });
+  };
+
+  // 最高記録
+
+  function updateStats(){
+
+    const mode = currentMode();
+
+    const a = sameMode(
+      logs.filter(l=>l.e===$('exercise').value),
+      mode
+    );
+
+    const bestLabel =
+      $('best').previousElementSibling;
+
+    const maxLabel =
+      $('max').previousElementSibling;
+
+    bestLabel.textContent = {
+      normal:'最高重量',
+      bodyweight:'最高レップ数',
+      weighted:'最高加重',
+      assisted:'最小補助重量'
+    }[mode];
+
+    maxLabel.textContent =
+      mode==='normal'
+        ? '推定MAX'
+        : '最高レップ数';
+
+    $('best').textContent = !a.length?'--':
+
+      mode==='bodyweight'
+        ? Math.max(...a.map(l=>l.r))+' 回'
+
+      :mode==='assisted'
+        ? Math.min(...a.map(l=>l.w))+' kg'
+
+      :Math.max(...a.map(l=>l.w))+' kg';
+
+    $('max').textContent = !a.length?'--':
+
+      mode==='normal'
+        ? round(Math.max(...a.map(rm)))+' kg'
+
+        :Math.max(...a.map(l=>l.r))+' 回';
+  }
+
+  // 成長分析の重量タイプ選択
+
+  const growthMode = document.createElement('select');
+
+  growthMode.id = 'growthMode058';
+
+  Object.entries(modes).forEach(([key,name])=>{
+    growthMode.add(new Option(name,key));
+  });
+
+  const growthLabel = document.createElement('label');
+
+  growthLabel.textContent = '重量タイプ';
+
+  $('growthExercise').after(
+    growthLabel,growthMode
+  );
+
+  function metrics(){
+
+    const mode = growthMode.value;
+
+    const old = $('metric').value;
+
+    const choices = {
+      normal:[
+        ['max','最高重量'],
+        ['rm','推定MAX'],
+        ['volume','総負荷量']
+      ],
+      bodyweight:[
+        ['reps','最高レップ数'],
+        ['totalReps','総レップ数']
+      ],
+      weighted:[
+        ['max','最高加重'],
+        ['reps','最高レップ数'],
+        ['volume','加重分の総負荷量']
+      ],
+      assisted:[
+        ['min','最小補助重量'],
+        ['reps','最高レップ数']
+      ]
+    }[mode];
+
+    $('metric').replaceChildren();
+
+    choices.forEach(([key,name])=>{
+      $('metric').add(new Option(name,key));
+    });
+
+    if(choices.some(x=>x[0]===old)){
+      $('metric').value = old;
+    }
+  }
+
+  graph = function(){
+
+    const mode = growthMode.value;
+    const metric = $('metric').value;
+
+    const a = sameMode(
+      logs.filter(l=>
+        l.e===$('growthExercise').value
+      ),mode
+    );
+
+    const ds = [...new Set(a.map(l=>l.d))]
+      .sort((x,y)=>dateNumber(x)-dateNumber(y));
+
+    const g = $('graph');
+
+    g.replaceChildren();
+
+    if(!ds.length){
+      g.textContent =
+        'この重量タイプの記録はありません';
+      return;
+    }
+
+    const vals = ds.map(d=>{
+
+      const b = a.filter(l=>l.d===d);
+
+      if(metric==='volume')return vol(b);
+
+      if(metric==='totalReps'){
+        return b.reduce((s,l)=>s+l.r,0);
+      }
+
+      if(metric==='reps'){
+        return Math.max(...b.map(l=>l.r));
+      }
+
+      if(metric==='min'){
+        return Math.min(...b.map(l=>l.w));
+      }
+
+      return Math.max(
+        ...b.map(metric==='rm'?rm:l=>l.w)
+      );
+    });
+
+    const hi = Math.max(...vals,1);
+
+    const unit =
+      metric==='reps'||metric==='totalReps'
+        ? '回':'kg';
+
+    const ns = 'http://www.w3.org/2000/svg';
+
+    const svg = document.createElementNS(ns,'svg');
+
+    svg.setAttribute('viewBox','0 0 330 195');
+
+    function node(tag,attrs,t){
+
+      const n = document.createElementNS(ns,tag);
+
+      Object.entries(attrs).forEach(([k,v])=>{
+        n.setAttribute(k,v);
+      });
+
+      if(t!==undefined)n.textContent = t;
+
+      svg.append(n);
+    }
+
+    const pts = vals.map((v,i)=>[
+      35+(ds.length===1?130:i*270/(ds.length-1)),
+      160-v*130/hi
+    ]);
+
+    for(let i=0;i<=4;i++){
+
+      const y = 30+i*32.5;
+
+      node('line',{
+        x1:35,y1:y,x2:305,y2:y,
+        stroke:'#394539'
+      });
+
+      node('text',{
+        x:2,y:y+4,
+        fill:'#b9c5b9',
+        'font-size':9
+      },String(round(hi*(1-i/4))));
+    }
+
+    node('polyline',{
+      points:pts.map(p=>p.join(',')).join(' '),
+      fill:'none',
+      stroke:'var(--green)',
+      'stroke-width':3
+    });
+
+    pts.forEach(([x,y])=>{
+      node('circle',{
+        cx:x,cy:y,r:4,
+        fill:'var(--green)'
+      });
+    });
+
+    node('text',{
+      x:35,y:185,
+      fill:'white','font-size':10
+    },ds[0]);
+
+    if(ds.length>1){
+      node('text',{
+        x:305,y:185,
+        fill:'white','font-size':10,
+        'text-anchor':'end'
+      },ds.at(-1));
+    }
+
+    g.append(svg);
+
+    const first = vals[0];
+    const latest = vals.at(-1);
+
+    const lowerBetter = metric==='min';
+
+    const best = lowerBetter
+      ? Math.min(...vals)
+      : Math.max(...vals);
+
+    const p = document.createElement('p');
+
+    p.className = 'pr';
+
+    p.textContent =
+      '初回 '+round(first)+' '+unit+
+      ' → 最新 '+round(latest)+' '+unit;
+
+    const q = document.createElement('p');
+
+    q.className = 'stat';
+
+    q.textContent =
+      (lowerBetter?'最小補助重量 ':'最高記録 ')+
+      round(best)+' '+unit;
+
+    const r = document.createElement('p');
+
+    r.className = 'pr';
+
+    r.textContent = first>0
+      ? '初回比：'+
+        round(
+          (lowerBetter?first-best:best-first)
+          /first*100
+        )+'% 改善'
+      : '変化率：算出不可';
+
+    g.append(p,q,r);
+
+    if(lowerBetter){
+
+      const note = document.createElement('small');
+
+      note.textContent =
+        '補助重量は少ないほど高負荷です。'+
+        '回数も合わせて比較してください。';
+
+      g.append(note);
+    }
+  };
+
+  growthMode.onchange = ()=>{
+    metrics();
+    graph();
+  };
+
+  $('growthExercise').onchange = graph;
+  $('metric').onchange = graph;
+
+  const note = $('graph').nextElementSibling;
+
+  if(note){
+    note.textContent =
+      '推定MAXは目安です。'+
+      '自重や補助重量は通常重量と区別します。';
+  }
+
+  // 記録画面の更新
+
+  render = function(){
+
+    const a = logs.filter(l=>
+      l.e===$('exercise').value
+    );
+
+    const prev = a.filter(l=>l.d!==day())
+      .sort((x,y)=>
+        dateNumber(y.d)-dateNumber(x.d)
+      )[0];
+
+    updateStats();
+
+    list($('previous'),
+      prev?a.filter(l=>l.d===prev.d):[],
+      false
+    );
+
+    const today = a.filter(l=>l.d===day());
+
+    list($('today'),today);
+
+    $('volume').textContent =
+      volumeText(today);
+
+    $('totalVolume').textContent =
+      '本日全種目：'+volumeText(
+        logs.filter(l=>l.d===day())
+      );
+
+    calendar();
+    graph();
+  };
+
+  document.querySelectorAll(
+    '#weightTypes058 button'
+  ).forEach(b=>{
+    b.addEventListener('click',updateStats);
+  });
+
+  // 復元時の重量タイプ検証
+
+  const restoreBefore058 = $('restore').onchange;
+
+  $('restore').onchange = async function(e){
+
+    const file = e.target.files[0];
+
+    if(!file)return;
+
+    try{
+
+      const v = JSON.parse(await file.text());
+
+      if(!Array.isArray(v.logs) ||
+        !v.logs.every(l=>
+          l &&
+          (l.mode===undefined ||
+            Object.keys(modes).includes(l.mode)) &&
+          (l.mode!=='bodyweight'||l.w===0)
+        )){
+        throw Error();
+      }
+
+    }catch{
+
+      alert('バックアップ形式を確認してください');
+
+      e.target.value = '';
+
+      return;
+    }
+
+    await restoreBefore058(e);
+  };
+
+  metrics();
+  render();
+
+})();
 </script>
 </body>
 </html>
