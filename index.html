@@ -2671,6 +2671,288 @@ document.querySelectorAll('header small, #settings h2').forEach(el => {
     );
   });
 })();
+  // PROGRE 0.5.8 数値選択ホイール
+(() => {
+  const style = document.createElement('style');
+  style.textContent = `
+    #picker058 {
+      width: calc(100% - 32px);
+      max-width: 420px;
+      box-sizing: border-box;
+      background: var(--panel);
+      color: white;
+      border: 1px solid var(--green);
+      border-radius: 22px;
+      padding: 20px;
+      margin: auto;
+    }
+
+    #picker058::backdrop {
+      background: rgba(0,0,0,.75);
+    }
+
+    #wheel058 {
+      height: 220px;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      scrollbar-width: none;
+      background: var(--bg);
+      border-radius: 14px;
+    }
+
+    #wheel058::-webkit-scrollbar {
+      display: none;
+    }
+
+    .wheelItem058 {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: center;
+      font-size: 20px;
+      color: #b9c5b9;
+    }
+
+    .wheelItem058.selected058 {
+      color: var(--green);
+      font-size: 25px;
+      font-weight: bold;
+      background: rgba(128,128,128,.15);
+    }
+
+    #picker058 button {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    #manual058 {
+      width: 100%;
+      font-size: 16px;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    #weight, #reps {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const picker = document.createElement('dialog');
+  picker.id = 'picker058';
+
+  picker.innerHTML = `
+    <h2 id="pickerTitle058"
+      style="text-align:center"></h2>
+
+    <p style="text-align:center;
+      font-size:13px;color:#b9c5b9">
+      上下にスライドして選択
+    </p>
+
+    <div id="wheel058"></div>
+
+    <p style="text-align:center;
+      margin-bottom:0">
+      数値を直接入力
+    </p>
+
+    <input id="manual058"
+      type="number" step="any">
+
+    <button id="confirm058" class="primary">
+      決定
+    </button>
+
+    <button id="cancel058">
+      キャンセル
+    </button>
+  `;
+
+  document.body.appendChild(picker);
+
+  const wheel = document.getElementById('wheel058');
+  const manual = document.getElementById('manual058');
+  const title = document.getElementById('pickerTitle058');
+
+  let target = null;
+  let values = [];
+  let manualMode = false;
+  let active = null;
+
+  function highlight(index) {
+    if (active) {
+      active.classList.remove('selected058');
+    }
+
+    active = wheel.querySelectorAll(
+      '.wheelItem058'
+    )[index];
+
+    if (active) {
+      active.classList.add('selected058');
+    }
+  }
+
+  function syncWheel() {
+    if (!picker.open || !values.length) return;
+
+    const index = Math.max(0,
+      Math.min(values.length - 1,
+        Math.round(wheel.scrollTop / 44)
+      )
+    );
+
+    highlight(index);
+
+    if (!manualMode) {
+      manual.value = values[index];
+    }
+  }
+
+  function openPicker(id) {
+    target = document.getElementById(id);
+    const isReps = id === 'reps';
+    const step = isReps ? 1 : 1.25;
+    const min = isReps ? 1 : 0;
+
+    let current = Number(target.value);
+
+    if (!Number.isFinite(current)) {
+      current = min;
+    }
+
+    current = Math.max(min,current);
+
+    if (isReps) {
+      current = Math.round(current);
+    }
+
+    title.textContent = isReps
+      ? 'レップ数を選択'
+      : '重量を選択';
+
+    manual.min = min;
+    manual.step = isReps ? '1' : 'any';
+    manual.inputMode = isReps
+      ? 'numeric' : 'decimal';
+
+    const max = isReps ? 300 : 1000;
+
+    values = [];
+
+    for (let n = min; n <= max; n += step) {
+      values.push(n);
+    }
+
+    if (!values.includes(current)) {
+      values.push(current);
+      values.sort((a,b) => a-b);
+    }
+
+    wheel.replaceChildren();
+    active = null;
+
+    const top = document.createElement('div');
+    top.style.height = '88px';
+    wheel.appendChild(top);
+
+    values.forEach((value,index) => {
+      const item = document.createElement('div');
+      item.className = 'wheelItem058';
+
+      item.textContent = value +
+        (isReps ? ' 回' : ' kg');
+
+      item.onclick = () => {
+        manualMode = false;
+        manual.value = value;
+        wheel.scrollTop = index * 44;
+        highlight(index);
+      };
+
+      wheel.appendChild(item);
+    });
+
+    const bottom = document.createElement('div');
+    bottom.style.height = '88px';
+    wheel.appendChild(bottom);
+
+    manualMode = false;
+    manual.value = current;
+
+    picker.showModal();
+
+    wheel.scrollTop =
+      values.indexOf(current) * 44;
+
+    syncWheel();
+  }
+
+  wheel.addEventListener('scroll',syncWheel);
+
+  wheel.addEventListener('touchstart',() => {
+    manualMode = false;
+  },{passive:true});
+
+  wheel.addEventListener('wheel',() => {
+    manualMode = false;
+  },{passive:true});
+
+  manual.addEventListener('input',() => {
+    manualMode = true;
+  });
+
+  document.getElementById('confirm058')
+    .onclick = () => {
+      if (!target) return;
+
+      const value = Number(manual.value);
+      const isReps = target.id === 'reps';
+
+      if (
+        manual.value.trim() === '' ||
+        !Number.isFinite(value) ||
+        value < (isReps ? 1 : 0) ||
+        (isReps && !Number.isInteger(value))
+      ) {
+        alert('数値を確認してください');
+        return;
+      }
+
+      target.value = value;
+      picker.close();
+
+      target.dispatchEvent(
+        new Event('change',{bubbles:true})
+      );
+    };
+
+  document.getElementById('cancel058')
+    .onclick = () => picker.close();
+
+  ['weight','reps'].forEach(id => {
+    const input = document.getElementById(id);
+    if (!input) return;
+
+    input.readOnly = true;
+
+    input.addEventListener('click',() => {
+      openPicker(id);
+    });
+
+    input.addEventListener('keydown',e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openPicker(id);
+      }
+    });
+  });
+})();
 </script>
 </body>
 </html>
