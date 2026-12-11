@@ -7521,7 +7521,40 @@ document.querySelectorAll(
     old.style.setProperty('display','block','important');
   }
 })();
+// PROGRE Ver.0.6.6 SAFE RECOVERY
+;
+(() => {
+  function recover066(){
+    const old = document.getElementById('muscleMap065');
+    const next = document.getElementById('muscleMap066');
 
+    const ready = next &&
+      next.querySelectorAll('svg').length === 2 &&
+      next.querySelector('#stats066')?.children.length > 0;
+
+    if(ready){
+      next.hidden = false;
+      next.style.setProperty('display','block','important');
+
+      if(old){
+        old.style.setProperty('display','none','important');
+      }
+    }else if(old){
+      old.hidden = false;
+      old.style.setProperty('display','block','important');
+
+      if(next){
+        next.style.setProperty('display','none','important');
+      }
+    }
+  }
+
+  recover066();
+
+  document.addEventListener('DOMContentLoaded',recover066);
+
+  window.addEventListener('pageshow',recover066);
+})();
 </script>
 </body>
 </html>
