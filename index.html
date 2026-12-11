@@ -5631,6 +5631,472 @@ document.querySelectorAll(
   render();
 
 })();
+  // PROGRE Ver.0.6.2 WOLF TIMER
+(() => {
+
+  if(document.getElementById('wolfTimer062'))return;
+
+  const clock = $('clock');
+
+  if(!clock)return;
+
+  const timerPanel = clock.closest('article');
+
+  if(!timerPanel)return;
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+    #wolfTimer062 {
+      --wolfColor: var(--green, #a5f56a);
+
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 8px);
+      right: 12px;
+      z-index: 900;
+
+      display: flex;
+      align-items: center;
+      gap: 5px;
+
+      width: auto;
+      min-width: 128px;
+      height: 54px;
+
+      padding: 3px 12px 3px 5px;
+
+      background: #101411 !important;
+      color: var(--wolfColor) !important;
+
+      border: 1px solid var(--wolfColor);
+      border-radius: 30px;
+
+      box-shadow: 0 0 10px #0008;
+
+      transition:
+        color .2s,
+        border-color .2s;
+    }
+
+    #wolfTimer062[hidden] {
+      display: none !important;
+    }
+
+    #wolfIcon062 {
+      position: relative;
+      width: 53px;
+      height: 63px;
+      flex-shrink: 0;
+    }
+
+    #wolfHead062 {
+      position: absolute;
+
+      top: -5px;
+      left: 4px;
+
+      width: 48px;
+      height: 38px;
+
+      background: var(--wolfColor);
+
+      -webkit-mask:
+        url('./wolf-timer.png')
+        center / contain no-repeat;
+
+      mask:
+        url('./wolf-timer.png')
+        center / contain no-repeat;
+
+      z-index: 2;
+
+      filter:
+        drop-shadow(
+          0 0 2px var(--wolfColor)
+        );
+    }
+
+    #wolfClock062 {
+      position: absolute;
+
+      width: 39px;
+      height: 39px;
+
+      bottom: 1px;
+      left: 0;
+
+      overflow: visible;
+    }
+
+    #wolfRing062 {
+      transition:
+        stroke-dashoffset .2s linear;
+    }
+
+    #wolfText062 {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    #wolfLabel062 {
+      font-size: 8px;
+      font-weight: bold;
+      letter-spacing: .8px;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    #wolfTime062 {
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+
+      color: var(--wolfColor);
+
+      text-shadow:
+        0 0 5px var(--wolfColor);
+    }
+
+    #wolfTimer062.warning062 {
+      --wolfColor: #ff5577;
+
+      box-shadow:
+        0 0 14px #ff557755;
+    }
+
+    #wolfTimer062.complete062 {
+      animation:
+        wolfComplete062 .65s ease 3;
+    }
+
+    #wolfTimer062.complete062
+    #wolfHead062 {
+      animation:
+        wolfGlow062 .65s ease 3;
+    }
+
+    @keyframes wolfComplete062 {
+
+      0%,100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.05);
+
+        box-shadow:
+          0 0 22px var(--wolfColor);
+      }
+    }
+
+    @keyframes wolfGlow062 {
+
+      0%,100% {
+        filter:
+          drop-shadow(
+            0 0 2px var(--wolfColor)
+          );
+      }
+
+      50% {
+        filter:
+          brightness(1.6)
+          drop-shadow(
+            0 0 8px var(--wolfColor)
+          );
+      }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+
+      #wolfTimer062,
+      #wolfTimer062 * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const mini = document.createElement('button');
+
+  mini.id = 'wolfTimer062';
+  mini.type = 'button';
+  mini.hidden = true;
+
+  mini.setAttribute(
+    'aria-label',
+    'インターバルタイマーへ移動'
+  );
+
+  mini.innerHTML = `
+
+    <span id="wolfIcon062"
+      aria-hidden="true">
+
+      <svg id="wolfClock062"
+        viewBox="0 0 48 48">
+
+        <circle
+          cx="24" cy="24" r="20"
+          fill="#101411"
+          stroke="currentColor"
+          stroke-width="3"
+          opacity=".3"/>
+
+        <circle
+          id="wolfRing062"
+          cx="24" cy="24" r="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3.5"
+          stroke-linecap="round"
+          pathLength="100"
+          stroke-dasharray="100"
+          stroke-dashoffset="0"
+          transform="rotate(-90 24 24)"/>
+
+        <path
+          d="M7 24 H10
+             M38 24 H41
+             M24 38 V41"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"/>
+
+        <path
+          id="wolfHand062"
+          d="M24 24 L24 10"
+          stroke="currentColor"
+          stroke-width="2.8"
+          stroke-linecap="round"/>
+
+        <circle
+          cx="24" cy="24" r="3"
+          fill="currentColor"/>
+
+      </svg>
+
+      <span id="wolfHead062"></span>
+
+    </span>
+
+    <span id="wolfText062">
+
+      <span id="wolfLabel062">
+        INTERVAL
+      </span>
+
+      <span id="wolfTime062">
+        02:00
+      </span>
+
+    </span>
+  `;
+
+  document.body.appendChild(mini);
+
+  const time = $('wolfTime062');
+  const ring = $('wolfRing062');
+  const hand = $('wolfHand062');
+  const label = $('wolfLabel062');
+
+  let lastDeadline = 0;
+  let duration = 1;
+  let finishedUntil = 0;
+
+  function formatWolf062(n){
+
+    return String(
+      Math.floor(n/60)
+    ).padStart(2,'0') + ':' +
+
+    String(
+      n%60
+    ).padStart(2,'0');
+  }
+
+  function timerVisible062(){
+
+    if($('record').hidden)return false;
+
+    const rect =
+      clock.getBoundingClientRect();
+
+    const bottom = window.innerHeight -
+      (document.querySelector('nav')
+        ?.offsetHeight || 0);
+
+    return rect.top >= 0 &&
+      rect.bottom <= bottom;
+  }
+
+  function updateWolf062(){
+
+    const now = Date.now();
+
+    const remaining = deadline
+      ? Math.max(
+          0,
+          Math.ceil((deadline-now)/1000)
+        )
+      : 0;
+
+    const running =
+      deadline > 0 && remaining > 0;
+
+    if(running){
+
+      if(lastDeadline !== deadline){
+
+        lastDeadline = deadline;
+
+        duration = Math.max(
+          1,
+          (deadline-now)/1000
+        );
+
+        finishedUntil = 0;
+      }
+
+      const ratio = Math.max(
+        0,
+        Math.min(
+          1,
+          (deadline-now)/1000/duration
+        )
+      );
+
+      time.textContent =
+        formatWolf062(remaining);
+
+      label.textContent = 'INTERVAL';
+
+      ring.setAttribute(
+        'stroke-dashoffset',
+        100*(1-ratio)
+      );
+
+      hand.setAttribute(
+        'transform',
+        'rotate('+((1-ratio)*360)+
+        ' 24 24)'
+      );
+
+      mini.classList.toggle(
+        'warning062',
+        remaining <= 10
+      );
+
+      mini.classList.remove(
+        'complete062'
+      );
+
+    }else{
+
+      if(lastDeadline){
+
+        if(
+          now >= lastDeadline &&
+          clock.textContent !== '停止'
+        ){
+
+          finishedUntil = now+5000;
+
+        }else{
+
+          finishedUntil = 0;
+        }
+
+        lastDeadline = 0;
+      }
+
+      if(clock.textContent === '停止'){
+
+        finishedUntil = 0;
+      }
+
+      time.textContent = '00:00';
+
+      label.textContent = 'COMPLETE';
+
+      ring.setAttribute(
+        'stroke-dashoffset',
+        100
+      );
+
+      mini.classList.remove(
+        'warning062'
+      );
+
+      mini.classList.toggle(
+        'complete062',
+        now < finishedUntil
+      );
+    }
+
+    const dialogOpen =
+      !!document.querySelector(
+        'dialog[open]'
+      );
+
+    mini.hidden =
+      timerVisible062() ||
+      dialogOpen ||
+      (!running && now>=finishedUntil);
+  }
+
+  mini.onclick = ()=>{
+
+    if($('record').hidden){
+
+      const recordButton =
+        document.querySelector(
+          'nav button'
+        );
+
+      if(recordButton){
+
+        show('record',recordButton);
+      }
+    }
+
+    requestAnimationFrame(()=>{
+
+      timerPanel.scrollIntoView({
+
+        behavior:'smooth',
+        block:'center'
+
+      });
+    });
+  };
+
+  window.addEventListener(
+    'scroll',
+    updateWolf062,
+    {passive:true}
+  );
+
+  window.addEventListener(
+    'resize',
+    updateWolf062
+  );
+
+  document.addEventListener(
+    'visibilitychange',
+    updateWolf062
+  );
+
+  setInterval(updateWolf062,200);
+
+  updateWolf062();
+
+})();
 </script>
 </body>
 </html>
