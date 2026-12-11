@@ -7571,5 +7571,29 @@ document.querySelectorAll(
   ].join('\n'));
 })();
 </script>
+  <script>
+(() => {
+  try {
+    if (!groups['尻']) {
+      throw new Error('尻分類が未生成');
+    }
+
+    if (!persist()) {
+      throw new Error('保存処理に失敗');
+    }
+
+    options();
+
+    alert('保存・種目更新：正常');
+
+  } catch (e) {
+    alert(
+      'PROGRE ERROR\n' +
+      e.name + '\n' +
+      e.message
+    );
+  }
+})();
+</script>
 </body>
 </html>
