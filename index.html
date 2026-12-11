@@ -7607,5 +7607,275 @@ document.querySelectorAll(
   }
 })();
 </script>
+  <script>
+// PROGRE Ver.0.6.7 POLYGON STYLE
+(() => {
+  const map = document.getElementById('muscleMap066');
+  const box = document.getElementById('figures066');
+  const old = document.getElementById('muscleMap065');
+
+  if(!map || !box)return;
+
+  function polygon067(back,women){
+
+    const sw = women ? 8 : 0;
+    const hip = women ? 5 : 0;
+
+    const shape = (points,m='',fill='#42464b') => `
+      <polygon points="${points}"
+        fill="${fill}"
+        ${m ? `data-muscle="${m}"` : ''}
+      />`;
+
+    const pair = (points,m='',fill) =>
+      shape(points,m,fill) +
+      `<g transform="translate(160 0) scale(-1 1)">
+        ${shape(points,m,fill)}
+      </g>`;
+
+    const shade = (points,opacity=.18) =>
+      `<polygon points="${points}"
+        fill="#000" opacity="${opacity}"
+        stroke="none" pointer-events="none"/>`;
+
+    const light = points =>
+      `<polygon points="${points}"
+        fill="#fff" opacity=".14"
+        stroke="none" pointer-events="none"/>`;
+
+    const mirror = html => html +
+      `<g transform="translate(160 0) scale(-1 1)">
+        ${html}
+      </g>`;
+
+    return `
+      <svg viewBox="0 0 160 300"
+        data-polygon067="true"
+        role="img"
+        aria-label="${back?'背面':'正面'}">
+
+        <g stroke="#181c20"
+          stroke-width="1.2"
+          stroke-linejoin="round">
+
+          ${pair(
+            `${32+sw},82 ${45+sw},87 43,117 32,135 20,126 23,101`,
+            '腕'
+          )}
+
+          ${pair(
+            '20,126 32,135 24,163 15,179 8,172 12,149',
+            '腕'
+          )}
+
+          ${pair(
+            '8,172 15,179 12,188 5,183',
+            '',
+            '#30363d'
+          )}
+
+          ${pair(
+            `${54-hip},163 79,179 77,207 69,239 53,237 43,207 45,181`,
+            '脚'
+          )}
+
+          ${pair(
+            '53,239 69,239 73,257 66,281 68,289 50,289 54,276 47,255',
+            '脚'
+          )}
+
+          ${pair(
+            '50,286 68,286 73,296 43,296',
+            '',
+            '#353b42'
+          )}
+
+          ${shape(
+            `${60+sw},53 ${100-sw},53 ${116-sw},83 102,119 96,143 ${108+hip},167 80,187 ${52-hip},167 64,143 58,119 ${44+sw},83`
+          )}
+
+          ${pair(
+            `${61+sw},54 ${43+sw},55 ${29+sw},69 ${32+sw},84 ${45+sw},91 ${55+sw},73`,
+            '肩'
+          )}
+
+          ${back ? 
+            pair(
+              `${61+sw},57 ${48+sw},78 54,99 64,119 80,132 80,66`,
+              '背中'
+            ) +
+            pair(
+              '80,113 65,130 62,150 80,161',
+              '背中'
+            ) +
+            pair(
+              `62,150 80,161 80,182 62,187 ${49-hip},175 ${52-hip},160`,
+              '尻'
+            )
+            :
+            pair(
+              `${61+sw},60 ${49+sw},77 49,89 63,99 79,94 79,69`,
+              '胸'
+            ) +
+            pair(
+              '58,100 79,100 79,116 61,114',
+              '腹筋'
+            ) +
+            pair(
+              '61,116 79,118 79,133 65,131',
+              '腹筋'
+            ) +
+            pair(
+              '65,133 79,135 79,153 68,146',
+              '腹筋'
+            ) +
+            shape(
+              `64,147 80,156 96,147 ${108+hip},169 80,187 ${52-hip},169`,
+              '',
+              '#30363d'
+            )
+          }
+
+          ${shape(
+            '69,36 91,36 94,53 80,64 66,53',
+            '',
+            '#454c54'
+          )}
+
+          ${shape(
+            '68,8 80,3 92,8 98,21 94,37 80,49 66,37 62,21',
+            '',
+            '#59616a'
+          )}
+
+          ${shade('80,3 98,21 94,37 80,49',.32)}
+          ${light('68,8 80,3 80,24 62,21')}
+          ${shade('62,21 80,24 80,49 66,37',.14)}
+
+          ${mirror(
+            light(`${43+sw},55 ${29+sw},69 ${45+sw},91`) +
+            shade(`${43+sw},55 ${61+sw},54 ${45+sw},91`) +
+            light(`${32+sw},87 43,117 23,101`) +
+            shade('23,101 43,117 32,135 20,126') +
+            light('20,126 32,135 12,149') +
+            shade('12,149 24,163 15,179') +
+            light(`${54-hip},175 77,207 43,207`) +
+            shade('77,207 69,239 53,237') +
+            light('53,239 69,239 47,255') +
+            shade('69,239 73,257 54,276')
+          )}
+
+          ${back ?
+            mirror(
+              light(`${61+sw},57 80,66 54,99`) +
+              shade('54,99 80,66 80,132') +
+              light('80,113 65,130 80,161') +
+              light(`62,150 80,161 ${49-hip},175`) +
+              shade(`80,161 80,182 62,187 ${49-hip},175`)
+            )
+            :
+            mirror(
+              light(`${61+sw},60 79,69 49,89`) +
+              shade('49,89 79,69 79,94 63,99') +
+              light('58,100 79,100 61,114') +
+              shade('61,116 79,118 79,133') +
+              light('65,133 79,135 68,146')
+            )
+          }
+
+        </g>
+      </svg>
+    `;
+  }
+
+  function upgrade067(){
+
+    const figures = [...box.querySelectorAll('svg')];
+
+    if(figures.length !== 2)return;
+
+    if(figures.every(
+      svg => svg.hasAttribute('data-polygon067')
+    ))return;
+
+    const women = !!map.querySelector(
+      '[data-body="women"].active'
+    );
+
+    const colors = {};
+
+    box.querySelectorAll('[data-muscle]')
+      .forEach(el => {
+        colors[el.dataset.muscle] = {
+          fill:el.style.fill,
+          opacity:el.style.fillOpacity,
+          filter:el.style.filter
+        };
+      });
+
+    const replacements = figures.map((svg,i) => {
+
+      const temp = document.createElement('div');
+
+      temp.innerHTML = polygon067(i===1,women);
+
+      const next = temp.firstElementChild;
+
+      next.querySelectorAll('[data-muscle]')
+        .forEach(el => {
+
+          const c = colors[el.dataset.muscle];
+
+          if(!c)return;
+
+          el.style.fill = c.fill;
+          el.style.fillOpacity = c.opacity;
+          el.style.filter = c.filter;
+        });
+
+      return next;
+    });
+
+    figures.forEach((svg,i) => {
+      svg.replaceWith(replacements[i]);
+    });
+
+    map.hidden = false;
+
+    map.style.setProperty(
+      'display','block','important'
+    );
+
+    if(old){
+      old.hidden = true;
+
+      old.style.setProperty(
+        'display','none','important'
+      );
+    }
+  }
+
+  const observer = new MutationObserver(
+    upgrade067
+  );
+
+  observer.observe(box,{
+    childList:true,
+    subtree:true
+  });
+
+  upgrade067();
+
+  document.querySelectorAll(
+    'header small,#settings h2'
+  ).forEach(el => {
+    el.textContent = el.textContent.replace(
+      /Ver\.0\.6\.6/g,
+      'Ver.0.6.7'
+    );
+  });
+
+})();
+</script>
 </body>
 </html>
