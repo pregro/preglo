@@ -7556,5 +7556,20 @@ document.querySelectorAll(
   window.addEventListener('pageshow',recover066);
 })();
 </script>
+  <script>
+(() => {
+  const old = document.getElementById('muscleMap065');
+  const next = document.getElementById('muscleMap066');
+
+  alert([
+    'PROGRE 診断',
+    '旧MAP：' + (old ? 'あり' : 'なし'),
+    '新MAP：' + (next ? 'あり' : 'なし'),
+    '人体SVG：' + (next ? next.querySelectorAll('svg').length : 0),
+    '集計：' + (document.getElementById('stats066')?.children.length || 0),
+    '尻分類：' + (typeof groups !== 'undefined' && groups['尻'] ? 'あり' : 'なし')
+  ].join('\n'));
+})();
+</script>
 </body>
 </html>
