@@ -6721,6 +6721,247 @@ document.querySelectorAll(
       );
     });
 })();
+  // PROGRE Ver.0.6.5 MUSCLE MAP
+(() => {
+  const panel = document.createElement('article');
+  panel.id = 'muscleMap065';
+
+  panel.innerHTML = `
+    <h2 style="color:var(--green);letter-spacing:2px">
+      MUSCLE MAP
+    </h2>
+    <small>トレーニング部位の可視化</small>
+
+    <div class="row" style="margin:14px 0">
+      <button data-period="today">TODAY</button>
+      <button data-period="week">WEEK</button>
+      <button data-period="month">MONTH</button>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <div style="flex:1;text-align:center">
+        <small>FRONT</small>
+        <svg viewBox="0 0 160 300" width="100%">
+          <g fill="#424942" stroke="var(--bg)" stroke-width="2">
+            <ellipse cx="80" cy="24" rx="18" ry="22"/>
+            <path d="M69 43H91L96 59H64Z"/>
+            <g data-muscle="肩">
+              <path d="M64 54Q38 49 32 76L49 91L62 74Z"/>
+              <path d="M96 54Q122 49 128 76L111 91L98 74Z"/>
+            </g>
+            <g data-muscle="胸">
+              <path d="M63 57L78 61V99Q57 104 50 87Z"/>
+              <path d="M97 57L82 61V99Q103 104 110 87Z"/>
+            </g>
+            <g data-muscle="腕">
+              <path d="M32 78L48 94L39 133L21 128Z"/>
+              <path d="M21 131L39 136L23 183L9 178Z"/>
+              <path d="M128 78L112 94L121 133L139 128Z"/>
+              <path d="M139 131L121 136L137 183L151 178Z"/>
+            </g>
+            <g data-muscle="腹筋">
+              <path d="M53 101L78 104V159L64 170L52 139Z"/>
+              <path d="M107 101L82 104V159L96 170L108 139Z"/>
+            </g>
+            <path d="M52 140L64 170L80 181L96 170L108 140L112 177L80 196L48 177Z"/>
+            <g data-muscle="脚">
+              <path d="M48 179L78 195L70 241L47 240L43 207Z"/>
+              <path d="M112 179L82 195L90 241L113 240L117 207Z"/>
+              <path d="M47 243H70L63 284H48Z"/>
+              <path d="M113 243H90L97 284H112Z"/>
+            </g>
+            <path d="M48 284H63L66 296H39Z"/>
+            <path d="M112 284H97L94 296H121Z"/>
+          </g>
+        </svg>
+      </div>
+
+      <div style="flex:1;text-align:center">
+        <small>BACK</small>
+        <svg viewBox="0 0 160 300" width="100%">
+          <g fill="#424942" stroke="var(--bg)" stroke-width="2">
+            <ellipse cx="80" cy="24" rx="18" ry="22"/>
+            <path d="M69 43H91L96 59H64Z"/>
+            <g data-muscle="肩">
+              <path d="M64 54Q38 49 32 76L49 91L62 74Z"/>
+              <path d="M96 54Q122 49 128 76L111 91L98 74Z"/>
+            </g>
+            <g data-muscle="背中">
+              <path d="M64 54L78 59V106L52 88Z"/>
+              <path d="M96 54L82 59V106L108 88Z"/>
+              <path d="M50 91L78 110V164L62 153Z"/>
+              <path d="M110 91L82 110V164L98 153Z"/>
+            </g>
+            <g data-muscle="腕">
+              <path d="M32 78L48 94L39 133L21 128Z"/>
+              <path d="M21 131L39 136L23 183L9 178Z"/>
+              <path d="M128 78L112 94L121 133L139 128Z"/>
+              <path d="M139 131L121 136L137 183L151 178Z"/>
+            </g>
+            <g data-muscle="脚">
+              <path d="M52 151L78 167V190Q48 194 48 174Z"/>
+              <path d="M108 151L82 167V190Q112 194 112 174Z"/>
+              <path d="M48 190L78 194L70 241L47 240L43 207Z"/>
+              <path d="M112 190L82 194L90 241L113 240L117 207Z"/>
+              <path d="M47 243H70L63 284H48Z"/>
+              <path d="M113 243H90L97 284H112Z"/>
+            </g>
+            <path d="M48 284H63L66 296H39Z"/>
+            <path d="M112 284H97L94 296H121Z"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;
+      justify-content:center;gap:8px;margin:12px 0">
+      <small>少</small>
+      <div style="width:110px;height:8px;
+        border-radius:5px;
+        background:linear-gradient(
+        90deg,#424942,var(--green))"></div>
+      <small>多</small>
+    </div>
+
+    <div id="muscleStats065"></div>
+
+    <small style="display:block;text-align:center;
+      margin-top:16px">
+      セット数に基づくトレーニング分布
+    </small>
+  `;
+
+  document.getElementById('growth').prepend(panel);
+
+  const names = ['胸','背中','肩','腕','脚','腹筋'];
+  let period = 'today';
+
+  function update065(){
+    const now = new Date();
+    const start = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate()
+    );
+
+    if(period === 'week'){
+      start.setDate(
+        start.getDate()-(start.getDay()+6)%7
+      );
+    }
+
+    if(period === 'month'){
+      start.setDate(1);
+    }
+
+    const counts = Object.fromEntries(
+      names.map(n=>[n,0])
+    );
+
+    let other = 0;
+
+    logs.forEach(l=>{
+      const date = dateNumber(l.d);
+
+      if(date < start.getTime() ||
+         date > dateNumber(day()))return;
+
+      const p = parts[l.e];
+
+      if(names.includes(p)){
+        counts[p]++;
+      }else{
+        other++;
+      }
+    });
+
+    const max = Math.max(
+      1,...Object.values(counts)
+    );
+
+    panel.querySelectorAll('[data-muscle]')
+      .forEach(el=>{
+        const n = counts[el.dataset.muscle];
+
+        el.style.fill = n
+          ? 'var(--green)'
+          : '#424942';
+
+        el.style.fillOpacity = n
+          ? 0.3+0.7*n/max
+          : 1;
+      });
+
+    panel.querySelectorAll('[data-period]')
+      .forEach(b=>{
+        b.classList.toggle(
+          'active',b.dataset.period===period
+        );
+      });
+
+    const total = Object.values(counts)
+      .reduce((a,b)=>a+b,0)+other;
+
+    document.getElementById(
+      'muscleStats065'
+    ).innerHTML = `
+      <div style="text-align:center;margin:18px 0">
+        <small>TOTAL SETS</small>
+        <div style="font-size:34px;font-weight:bold;
+          color:var(--green)">${total}</div>
+      </div>
+      ${names.map(n=>`
+        <div style="margin:12px 0">
+          <div style="display:flex;
+            justify-content:space-between">
+            <span>${n}</span>
+            <span style="color:var(--green)">
+              ${counts[n]} SET
+            </span>
+          </div>
+          <div style="height:7px;background:#424942;
+            border-radius:6px;margin-top:6px">
+            <div style="height:100%;
+              width:${counts[n]/max*100}%;
+              background:var(--green);
+              border-radius:6px"></div>
+          </div>
+        </div>
+      `).join('')}
+      ${other ? `
+        <small>その他・未分類：${other} SET</small>
+      ` : ''}
+    `;
+  }
+
+  panel.querySelectorAll('[data-period]')
+    .forEach(b=>{
+      b.onclick = ()=>{
+        period = b.dataset.period;
+        update065();
+      };
+    });
+
+  const previousRender065 = render;
+
+  render = function(...args){
+    const result = previousRender065.apply(
+      this,args
+    );
+    update065();
+    return result;
+  };
+
+  update065();
+
+  document.querySelectorAll(
+    'header small,#settings h2'
+  ).forEach(el=>{
+    el.textContent = el.textContent.replace(
+      /Ver\.0\.6\.4/g,'Ver.0.6.5'
+    );
+  });
+})();
 </script>
 </body>
 </html>
