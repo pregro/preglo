@@ -4402,6 +4402,238 @@ function weightText058(log) {
   applyTheme059();
 
 })();
+  // PROGRE Ver.0.5.9 トレーニング集計
+(() => {
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+    .summary059 {
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+
+    .summaryGrid059 {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 8px;
+    }
+
+    .summaryItem059 {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px 8px;
+      text-align: center;
+    }
+
+    .summaryValue059 {
+      color: var(--green);
+      font-size: 26px;
+      font-weight: bold;
+      margin: 8px 0 4px;
+      overflow-wrap: anywhere;
+    }
+
+    .summaryExtra059 {
+      display: block;
+      margin-top: 10px;
+      color: var(--green);
+      font-size: 12px;
+    }
+
+    .exerciseReps059 {
+      display: block;
+      margin: 6px 0;
+      color: var(--green);
+      font-size: 13px;
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  function makeSummary(id,title){
+
+    const box = document.createElement('div');
+
+    box.id = id;
+    box.className = 'summary059';
+
+    box.innerHTML = `
+      <h2>${title}</h2>
+
+      <div class="summaryGrid059">
+
+        <div class="summaryItem059">
+          <small>合計種目数</small>
+          <div class="summaryValue059"
+            data-stat="exercises">0</div>
+          <small>種目</small>
+        </div>
+
+        <div class="summaryItem059">
+          <small>合計セット数</small>
+          <div class="summaryValue059"
+            data-stat="sets">0</div>
+          <small>セット</small>
+        </div>
+
+        <div class="summaryItem059">
+          <small>合計レップ数</small>
+          <div class="summaryValue059"
+            data-stat="reps">0</div>
+          <small>回</small>
+        </div>
+
+        <div class="summaryItem059">
+          <small>通常重量の総負荷量</small>
+          <div class="summaryValue059"
+            data-stat="volume">0</div>
+          <small>kg</small>
+        </div>
+
+      </div>
+
+      <small class="summaryExtra059"
+        data-stat="extra" hidden></small>
+    `;
+
+    return box;
+  }
+
+  const todaySummary = makeSummary(
+    'todaySummary059',
+    '本日のトレーニング集計'
+  );
+
+  $('today').closest('article')
+    .before(todaySummary);
+
+  const historySummary = makeSummary(
+    'historySummary059',
+    'トレーニング集計'
+  );
+
+  $('historyList').before(historySummary);
+
+  function updateSummary(box,a){
+
+    const values = {
+
+      exercises:
+        new Set(a.map(l=>l.e)).size,
+
+      sets:
+        a.length,
+
+      reps:
+        a.reduce((sum,l)=>sum+l.r,0),
+
+      volume:
+        vol(a.filter(l=>
+          weightMode058(l)==='normal'
+        ))
+    };
+
+    Object.entries(values)
+      .forEach(([key,value])=>{
+
+        box.querySelector(
+          '[data-stat="'+key+'"]'
+        ).textContent =
+          value.toLocaleString('ja-JP');
+
+      });
+
+    const weighted = a.filter(l=>
+      weightMode058(l)==='weighted'
+    );
+
+    const extra = box.querySelector(
+      '[data-stat="extra"]'
+    );
+
+    extra.hidden = !weighted.length;
+
+    extra.textContent =
+      '加重分の総負荷量：'+
+      vol(weighted).toLocaleString('ja-JP')+
+      ' kg';
+  }
+
+  const listBefore059 = list;
+
+  list = function(el,a,editable=true){
+
+    listBefore059(el,a,editable);
+
+    const grouped = new Map();
+
+    a.forEach(l=>{
+
+      if(!grouped.has(l.e)){
+        grouped.set(l.e,[]);
+      }
+
+      grouped.get(l.e).push(l);
+    });
+
+    const groups = [...grouped.values()];
+
+    const blocks = [...el.children]
+      .filter(block=>
+        block.firstElementChild?.tagName
+          ==='STRONG'
+      );
+
+    blocks.forEach((block,i)=>{
+
+      const sets = groups[i];
+
+      if(!sets)return;
+
+      const info = document.createElement('small');
+
+      info.className = 'exerciseReps059';
+
+      info.textContent =
+        '合計 '+sets.length+'セット ／ '+
+        sets.reduce((sum,l)=>sum+l.r,0)+
+        '回';
+
+      block.firstElementChild.after(info);
+
+    });
+  };
+
+  const calendarBefore059 = calendar;
+
+  calendar = function(){
+
+    calendarBefore059();
+
+    updateSummary(
+      historySummary,
+      logs.filter(l=>l.d===selected)
+    );
+  };
+
+  const renderBefore059 = render;
+
+  render = function(){
+
+    renderBefore059();
+
+    updateSummary(
+      todaySummary,
+      logs.filter(l=>l.d===day())
+    );
+  };
+
+  render();
+
+})();
 </script>
 </body>
 </html>
