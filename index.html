@@ -5211,6 +5211,426 @@ document.querySelectorAll(
   updateMemo060();
 
 })();
+  // PROGRE Ver.0.6.1 履歴からセット追加
+(() => {
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+    .addSet061 {
+      width: 100%;
+      margin: 14px 0;
+      border: 1px solid var(--green);
+      color: var(--green) !important;
+      background: transparent !important;
+      font-weight: bold;
+    }
+
+    #addDialog061 {
+      width: calc(100% - 32px);
+      max-width: 420px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      background: var(--panel);
+      color: white;
+      border: 1px solid var(--green);
+      border-radius: 22px;
+      padding: 20px;
+      margin: auto;
+    }
+
+    #addDialog061::backdrop {
+      background: rgba(0,0,0,.75);
+    }
+
+    #addDialog061 h2 {
+      text-align: center;
+    }
+
+    #addDialog061 label {
+      display: block;
+      margin-top: 16px;
+    }
+
+    #addDialog061 input {
+      text-align: center;
+      font-size: 16px !important;
+    }
+
+    #addSave061, #addCancel061 {
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    #addPreview061 {
+      background: var(--bg);
+      color: var(--green);
+      text-align: center;
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 16px;
+      font-weight: bold;
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const dialog = document.createElement('dialog');
+
+  dialog.id = 'addDialog061';
+
+  dialog.innerHTML = `
+    <h2>セットを追加</h2>
+
+    <p id="addName061"
+      style="color:var(--green);
+      text-align:center;
+      overflow-wrap:anywhere">
+    </p>
+
+    <p id="addDate061"
+      style="text-align:center;
+      font-size:13px;opacity:.8">
+    </p>
+
+    <div id="addWeightBox061">
+
+      <label id="addWeightLabel061">
+        重量（kg）
+      </label>
+
+      <div class="stepper">
+
+        <button type="button"
+          id="addWeightMinus061">−</button>
+
+        <input id="addWeight061"
+          type="number" min="0"
+          step="any" inputmode="decimal">
+
+        <button type="button"
+          id="addWeightPlus061">＋</button>
+
+      </div>
+
+    </div>
+
+    <label>レップ数</label>
+
+    <div class="stepper">
+
+      <button type="button"
+        id="addRepsMinus061">−</button>
+
+      <input id="addReps061"
+        type="number" min="1"
+        step="1" inputmode="numeric">
+
+      <button type="button"
+        id="addRepsPlus061">＋</button>
+
+    </div>
+
+    <div id="addPreview061"></div>
+
+    <p id="addError061"
+      style="color:#ff9999;
+      text-align:center" hidden>
+    </p>
+
+    <button type="button"
+      class="primary"
+      id="addSave061" autofocus>
+      ✓ セットを追加する
+    </button>
+
+    <button type="button"
+      id="addCancel061">
+      キャンセル
+    </button>
+  `;
+
+  document.body.appendChild(dialog);
+
+  const w = $('addWeight061');
+  const r = $('addReps061');
+  const error = $('addError061');
+
+  let target = null;
+  let saving = false;
+
+  const modeNames = {
+    normal:'通常重量',
+    bodyweight:'自重（BW）',
+    weighted:'自重＋加重',
+    assisted:'アシスト'
+  };
+
+  function updatePreview061(){
+
+    if(!target)return;
+
+    const mode = target.mode;
+
+    const weight = mode==='bodyweight'
+      ? 0:Number(w.value);
+
+    const reps = Number(r.value);
+
+    if(
+      (mode!=='bodyweight' &&
+       !w.value.trim()) ||
+      !r.value.trim() ||
+      !valid(weight,reps)
+    ){
+
+      $('addPreview061').textContent =
+        '重量・回数を入力してください';
+
+      return;
+    }
+
+    const text = weightText058({
+      mode:mode,
+      w:weight
+    }) + ' × ' + reps + '回';
+
+    $('addPreview061').textContent =
+      mode==='normal'
+      ? text+' ／ '+round(weight*reps)
+        .toLocaleString()+' kg'
+
+      :mode==='weighted'
+      ? text+' ／ 加重分 '
+        +round(weight*reps)
+        .toLocaleString()+' kg'
+
+      :text;
+
+    error.hidden = true;
+  }
+
+  function openAdd061(last,date){
+
+    if(dialog.open)return;
+
+    const mode = weightMode058(last);
+
+    target = {
+      e:last.e,
+      d:date,
+      mode:mode
+    };
+
+    $('addName061').textContent =
+      last.e+' ／ '+modeNames[mode];
+
+    $('addDate061').textContent =
+      '記録日：'+date;
+
+    $('addWeightBox061').hidden =
+      mode==='bodyweight';
+
+    $('addWeightLabel061').textContent =
+      mode==='weighted'
+        ? '加重（kg）'
+
+      :mode==='assisted'
+        ? '補助重量（kg）'
+
+      :'重量（kg）';
+
+    w.value = mode==='bodyweight'
+      ? 0:last.w;
+
+    r.value = last.r;
+
+    error.hidden = true;
+    saving = false;
+
+    updatePreview061();
+
+    dialog.showModal();
+  }
+
+  function adjust061(input,amount,min){
+
+    const value = Number(input.value)||0;
+
+    input.value = Number(
+      Math.max(min,value+amount).toFixed(4)
+    );
+
+    updatePreview061();
+  }
+
+  $('addWeightMinus061').onclick =
+    ()=>adjust061(w,-1.25,0);
+
+  $('addWeightPlus061').onclick =
+    ()=>adjust061(w,1.25,0);
+
+  $('addRepsMinus061').onclick =
+    ()=>adjust061(r,-1,1);
+
+  $('addRepsPlus061').onclick =
+    ()=>adjust061(r,1,1);
+
+  w.addEventListener(
+    'input',updatePreview061
+  );
+
+  r.addEventListener(
+    'input',updatePreview061
+  );
+
+  $('addSave061').onclick = ()=>{
+
+    if(!target || saving)return;
+
+    const weight =
+      target.mode==='bodyweight'
+      ? 0:Number(w.value);
+
+    const reps = Number(r.value);
+
+    if(
+      (target.mode!=='bodyweight' &&
+       !w.value.trim()) ||
+      !r.value.trim() ||
+      !valid(weight,reps)
+    ){
+
+      error.textContent =
+        '重量・回数を確認してください';
+
+      error.hidden = false;
+
+      return;
+    }
+
+    saving = true;
+
+    let id = Date.now();
+
+    while(logs.some(l=>l.id===id)){
+      id++;
+    }
+
+    const log = {
+      id:id,
+      e:target.e,
+      w:weight,
+      r:reps,
+      d:target.d,
+      mode:target.mode,
+      msg:'追加記録'
+    };
+
+    logs.push(log);
+
+    if(!persist()){
+
+      logs.pop();
+
+      saving = false;
+
+      error.textContent =
+        '保存できませんでした';
+
+      error.hidden = false;
+
+      return;
+    }
+
+    w.blur();
+    r.blur();
+
+    dialog.close();
+
+    render();
+  };
+
+  $('addCancel061').onclick = ()=>{
+    dialog.close();
+  };
+
+  dialog.addEventListener('close',()=>{
+
+    target = null;
+    saving = false;
+    error.hidden = true;
+
+  });
+
+  const listBefore061 = list;
+
+  list = function(el,a,editable=true){
+
+    listBefore061(el,a,editable);
+
+    if(el!==$('historyList') ||
+       !editable || !a.length)return;
+
+    const grouped = new Map();
+
+    a.forEach(l=>{
+
+      if(!grouped.has(l.e)){
+        grouped.set(l.e,[]);
+      }
+
+      grouped.get(l.e).push(l);
+
+    });
+
+    const blocks = [...el.children]
+      .filter(block=>
+        block.querySelector('.line')
+      );
+
+    const groups = [...grouped.values()];
+
+    if(blocks.length!==groups.length)return;
+
+    blocks.forEach((block,i)=>{
+
+      const sets = groups[i];
+
+      if(!sets || !sets.length)return;
+
+      const last = sets[sets.length-1];
+
+      const date = last.d;
+
+      const button =
+        document.createElement('button');
+
+      button.type = 'button';
+
+      button.className = 'addSet061';
+
+      button.textContent =
+        '＋ セットを追加';
+
+      button.onclick = ()=>{
+        openAdd061(last,date);
+      };
+
+      const footer = block.lastElementChild;
+
+      if(footer && footer.tagName==='SMALL'){
+        footer.before(button);
+      }else{
+        block.append(button);
+      }
+
+    });
+  };
+
+  render();
+
+})();
 </script>
 </body>
 </html>
