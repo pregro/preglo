@@ -7877,5 +7877,271 @@ document.querySelectorAll(
 
 })();
 </script>
+  <script>
+// PROGRE Ver.0.6.8 PREMIUM POLYGON
+(() => {
+  const map = document.getElementById('muscleMap066');
+  const box = document.getElementById('figures066');
+
+  if(!map || !box)return;
+
+  const models = {
+    men:{
+      w:480,h:656,
+      chest:[
+        '70,133 96,120 124,132 124,164 96,174 70,164 61,149',
+        '124,132 151,120 179,133 187,149 178,164 152,174 124,164'
+      ],
+      back:[
+        '307,137 331,119 359,130 359,262 324,242 309,205 293,167',
+        '359,130 387,119 411,137 425,167 409,205 394,242 359,262'
+      ],
+      shoulders:[
+        '70,118 45,122 30,139 30,161 39,171 61,151',
+        '179,118 201,122 214,139 216,161 207,171 187,151',
+        '307,118 281,122 266,139 265,162 277,170 297,150',
+        '411,118 435,122 450,139 453,162 441,170 421,150'
+      ],
+      arms:[
+        '37,169 61,155 60,195 44,228 31,271 27,308 13,308 12,265 24,222',
+        '188,155 207,169 220,222 232,265 231,308 216,308 211,271 198,228 186,195',
+        '277,170 297,155 309,188 290,226 277,270 266,310 251,310 251,265 263,222',
+        '421,155 441,170 455,222 470,265 470,310 454,310 442,270 430,226 410,188'
+      ],
+      abs:[
+        '78,177 124,170 170,177 160,210 170,251 124,286 78,251 88,210'
+      ],
+      glutes:[
+        '314,253 337,254 359,275 359,322 335,333 298,319 294,290',
+        '359,275 381,254 404,253 424,290 420,319 383,333 359,322'
+      ],
+      legs:[
+        '77,270 118,315 115,359 96,421 86,452 98,494 83,548 73,600 50,600 52,548 43,494 60,445 55,382 55,325',
+        '171,270 130,315 133,359 152,421 162,452 150,494 165,548 175,600 198,600 196,548 205,494 188,445 193,382 193,325',
+        '298,325 335,337 354,323 350,376 330,439 323,467 333,495 316,550 310,600 287,600 287,550 282,495 296,444 291,382',
+        '364,323 383,337 420,325 427,382 422,444 436,495 431,550 431,600 408,600 402,550 385,495 395,467 388,439 368,376'
+      ]
+    },
+    women:{
+      w:459,h:660,
+      chest:[
+        '75,157 94,147 113,157 113,193 94,204 76,197 70,181',
+        '113,157 133,147 152,157 158,181 151,197 132,204 113,193'
+      ],
+      back:[
+        '298,154 320,143 342,153 342,265 313,245 303,211 286,176',
+        '342,153 364,143 386,154 398,176 381,211 371,245 342,265'
+      ],
+      shoulders:[
+        '75,141 57,144 46,157 45,180 54,188 70,166',
+        '152,141 170,144 180,157 181,180 172,188 156,166',
+        '298,141 280,144 270,157 270,180 280,188 291,166',
+        '386,141 404,144 414,157 414,180 404,188 393,166'
+      ],
+      arms:[
+        '54,188 70,171 72,205 58,243 43,281 29,320 15,320 22,282 33,243 43,205',
+        '156,171 172,188 183,205 193,243 204,282 211,320 197,320 183,281 168,243 154,205',
+        '280,188 291,171 299,205 285,243 270,281 256,320 242,320 249,282 260,243 270,205',
+        '393,171 404,188 414,205 424,243 435,282 442,320 428,320 414,281 399,243 385,205'
+      ],
+      abs:[
+        '86,207 113,198 140,207 135,233 145,270 113,301 81,270 91,233'
+      ],
+      glutes:[
+        '306,268 326,272 342,290 342,339 317,350 284,337 283,308',
+        '342,290 358,272 378,268 401,308 400,337 367,350 342,339'
+      ],
+      legs:[
+        '75,284 108,336 107,379 91,441 86,473 94,510 82,559 78,608 56,608 56,559 49,510 60,473 54,416 50,365 53,325',
+        '151,284 118,336 119,379 135,441 140,473 132,510 144,559 148,608 170,608 170,559 177,510 166,473 172,416 176,365 173,325',
+        '284,341 317,354 337,339 334,389 317,449 314,476 321,510 308,559 305,608 282,608 284,559 280,510 289,476 283,416 280,375',
+        '347,339 367,354 400,341 404,375 401,416 395,476 404,510 400,559 402,608 379,608 376,559 363,510 370,476 367,449 350,389'
+      ]
+    }
+  };
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+    #premium068{
+      position:relative;
+      width:100%;
+      overflow:hidden;
+      border-radius:16px;
+      background:#000;
+      isolation:isolate;
+    }
+
+    #premium068 img{
+      display:block;
+      width:100%;
+      height:auto;
+    }
+
+    #premium068 svg{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      pointer-events:none;
+      mix-blend-mode:color;
+    }
+
+    #premium068 polygon{
+      fill:var(--green);
+      opacity:0;
+    }
+  `;
+
+  document.head.append(style);
+
+  const premium = document.createElement('div');
+  premium.id = 'premium068';
+  premium.hidden = true;
+
+  box.before(premium);
+
+  const img = document.createElement('img');
+  img.alt = 'PREMIUM POLYGON MUSCLE MAP';
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns,'svg');
+
+  premium.append(img,svg);
+
+  const names = {
+    chest:'胸',
+    back:'背中',
+    shoulders:'肩',
+    arms:'腕',
+    abs:'腹筋',
+    glutes:'尻',
+    legs:'脚'
+  };
+
+  let current = '';
+  let ready = false;
+  let queued = false;
+
+  function update068(){
+
+    const type = map.querySelector(
+      '[data-body="women"].active'
+    ) ? 'women' : 'men';
+
+    if(type !== current){
+
+      current = type;
+      ready = false;
+
+      premium.hidden = true;
+      box.style.removeProperty('display');
+
+      const m = models[type];
+
+      svg.setAttribute(
+        'viewBox',`0 0 ${m.w} ${m.h}`
+      );
+
+      svg.replaceChildren();
+
+      Object.keys(names).forEach(key => {
+
+        m[key].forEach(points => {
+
+          const p = document.createElementNS(
+            ns,'polygon'
+          );
+
+          p.setAttribute('points',points);
+          p.dataset.premiumPart = names[key];
+
+          svg.append(p);
+        });
+      });
+
+      img.onload = () => {
+        ready = true;
+        schedule068();
+      };
+
+      img.onerror = () => {
+        ready = false;
+        premium.hidden = true;
+        box.style.removeProperty('display');
+      };
+
+      img.src = 'progre-' + type + '.webp';
+    }
+
+    const colors = {};
+
+    box.querySelectorAll('[data-muscle]')
+      .forEach(el => {
+
+        const p = el.dataset.muscle;
+
+        colors[p] = el.style.filter &&
+          el.style.filter !== 'none'
+          ? Number(el.style.fillOpacity || 1)
+          : 0;
+      });
+
+    svg.querySelectorAll('[data-premium-part]')
+      .forEach(el => {
+
+        const level =
+          colors[el.dataset.premiumPart] || 0;
+
+        el.style.opacity = level
+          ? .4 + level * .6
+          : 0;
+      });
+
+    if(ready){
+      premium.hidden = false;
+      box.style.setProperty(
+        'display','none','important'
+      );
+    }
+  }
+
+  function schedule068(){
+
+    if(queued)return;
+
+    queued = true;
+
+    requestAnimationFrame(() => {
+      queued = false;
+      update068();
+    });
+  }
+
+  const observer = new MutationObserver(
+    schedule068
+  );
+
+  observer.observe(box,{
+    childList:true,
+    subtree:true,
+    attributes:true,
+    attributeFilter:['style']
+  });
+
+  schedule068();
+
+  document.querySelectorAll(
+    'header small,#settings h2'
+  ).forEach(el => {
+
+    el.textContent = el.textContent.replace(
+      /Ver\.0\.6\.7/g,
+      'Ver.0.6.8'
+    );
+  });
+
+})();
+</script>
 </body>
 </html>
