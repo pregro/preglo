@@ -8098,11 +8098,14 @@ document.querySelectorAll(
           : 0;
       });
 
-    if(ready){
-      premium.hidden = false;
-      box.style.setProperty(
-        'display','none','important'
-      );
+        if(ready){
+      if(premium.hidden){
+        premium.hidden = false;
+      }
+      if(box.style.display !== 'none' ||
+         box.style.getPropertyPriority('display') !== 'important'){
+        box.style.setProperty('display','none','important');
+      }
     }
   }
 
