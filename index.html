@@ -6297,6 +6297,22 @@ document.querySelectorAll(
   };
 
 })();
+  // PROGRE Ver.0.6.2 CLOCK HAND FIX
+(() => {
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+    #wolfIcon062:has(#wolfBiteFinal062)
+    #wolfClock062 {
+      left: 3px !important;
+      bottom: 1px !important;
+    }
+  `;
+
+  document.head.appendChild(style);
+
+})();
 </script>
 </body>
 </html>
