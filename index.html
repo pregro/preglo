@@ -6097,6 +6097,31 @@ document.querySelectorAll(
   updateWolf062();
 
 })();
+  // PROGRE Ver.0.6.2 WOLF DESIGN FIX
+(() => {
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+
+    #wolfClock062 {
+      width: 45px;
+      height: 45px;
+      bottom: 3px;
+      left: 3px;
+    }
+
+    #wolfHead062 {
+      top: -3px;
+      left: 4px;
+      z-index: 2;
+    }
+
+  `;
+
+  document.head.appendChild(style);
+
+})();
 </script>
 </body>
 </html>
