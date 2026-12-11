@@ -4122,6 +4122,286 @@ function weightText058(log) {
   render();
 
 })();
+  // PROGRE Ver.0.5.9 テーマカラー復旧
+(() => {
+
+  const key = 'pregloTheme';
+
+  const presets = [
+    ['オリジナル',100,88,69,7],
+    ['ソフトグリーン',100,48,69,9],
+    ['ブルー',200,55,73,9],
+    ['ゴールド',39,56,71,9],
+    ['レッド',0,65,73,9],
+    ['パープル',270,65,78,9],
+    ['ピンク',330,65,78,9],
+    ['モノクロ',0,0,85,9]
+  ];
+
+  let theme = read(key,null);
+
+  if(!Array.isArray(theme) ||
+    theme.length!==4 ||
+    !theme.every(Number.isFinite)){
+    theme = null;
+  }
+
+  const oldPanel =
+    $('themePresets051')?.closest('article');
+
+  if(oldPanel)oldPanel.remove();
+
+  const panel = document.createElement('article');
+
+  panel.id = 'themePanel059';
+
+  panel.innerHTML = `
+    <h2>外観設定</h2>
+
+    <details>
+      <summary style="padding:12px 0">
+        🎨 テーマカラー設定
+      </summary>
+
+      <div id="themePresets059"
+        style="display:grid;
+        grid-template-columns:repeat(2,1fr);
+        gap:8px;margin:12px 0">
+      </div>
+
+      <h3>自由にカスタマイズ</h3>
+
+      <label>色相</label>
+      <input id="themeHue059"
+        type="range" min="0" max="360">
+
+      <label>鮮やかさ</label>
+      <input id="themeSat059"
+        type="range" min="0" max="100">
+
+      <label>カラーの明るさ</label>
+      <input id="themeLight059"
+        type="range" min="45" max="90">
+
+      <label>背景の明るさ</label>
+      <input id="themeDark059"
+        type="range" min="3" max="22">
+
+      <div id="themePreview059"
+        style="padding:16px;
+        border-radius:12px;
+        text-align:center;
+        font-weight:bold;
+        margin:12px 0">
+        PROGRE
+      </div>
+
+      <button id="themeReset059"
+        type="button"
+        style="width:100%">
+        初期カラーに戻す
+      </button>
+    </details>
+  `;
+
+  $('settings').prepend(panel);
+
+  const style = document.createElement('style');
+  document.head.appendChild(style);
+
+  const inputs = [
+    $('themeHue059'),
+    $('themeSat059'),
+    $('themeLight059'),
+    $('themeDark059')
+  ];
+
+  function applyTheme059(){
+
+    const values =
+      theme || presets[0].slice(1);
+
+    inputs.forEach((el,i)=>{
+      el.value = values[i];
+    });
+
+    const [h,s,l,d] =
+      inputs.map(el=>Number(el.value));
+
+    const accent = theme
+      ? `hsl(${h},${s}%,${l}%)`
+      : '#a5f56a';
+
+    const bg = theme
+      ? `hsl(${h},8%,${d}%)`
+      : '#101411';
+
+    const card = theme
+      ? `hsl(${h},10%,${d+7}%)`
+      : '#202720';
+
+    const button = theme
+      ? `hsl(${h},10%,${d+14}%)`
+      : '#303a30';
+
+    const a = s/100 *
+      Math.min(l/100,1-l/100);
+
+    function channel(n){
+      const k = (n+h/30)%12;
+      const v = l/100-a*
+        Math.max(-1,Math.min(k-3,9-k,1));
+
+      return v<=0.04045
+        ? v/12.92
+        : Math.pow((v+0.055)/1.055,2.4);
+    }
+
+    const luminance =
+      0.2126*channel(0)+
+      0.7152*channel(8)+
+      0.0722*channel(4);
+
+    const ink = !theme
+      ? '#101411'
+      : luminance>0.179
+        ? '#101411':'#ffffff';
+
+    style.textContent = `
+      :root{
+        --green:${accent};
+        --bg:${bg};
+        --panel:${card};
+        --button059:${button};
+        --ink059:${ink};
+      }
+
+      body{
+        background:${bg}!important;
+      }
+
+      article,nav,.partMenu{
+        background:${card}!important;
+      }
+
+      button,input,select,textarea{
+        accent-color:${accent};
+        background-color:${button};
+      }
+
+      button.active,button.primary{
+        background:${accent}!important;
+        color:${ink}!important;
+      }
+
+      header h1{
+        color:${accent}!important;
+      }
+
+      header svg [fill="#a5f56a"]{
+        fill:${accent};
+      }
+
+      header svg [stroke="#101411"]{
+        stroke:${bg};
+      }
+
+      #bwDisplay058{
+        background:${button}!important;
+      }
+
+      #picker058{
+        border-color:${accent};
+      }
+
+      #themePanel059 input[type="range"]{
+        width:100%;
+        accent-color:${accent};
+      }
+
+      #shop052 a,
+      #support057 a[style*="background"],
+      #shareButton056{
+        background:${accent}!important;
+        color:${ink}!important;
+      }
+    `;
+
+    $('themePreview059').style.background =
+      accent;
+
+    $('themePreview059').style.color =
+      ink;
+
+    document.querySelector(
+      'meta[name="theme-color"]'
+    )?.setAttribute('content',bg);
+
+    document.querySelectorAll(
+      '#themePresets059 button'
+    ).forEach((b,i)=>{
+      const active = theme===null
+        ? i===0
+        : JSON.stringify(theme)===
+          JSON.stringify(presets[i].slice(1));
+
+      b.classList.toggle('active',active);
+    });
+  }
+
+  function saveTheme059(){
+
+    try{
+      localStorage.setItem(
+        key,JSON.stringify(theme)
+      );
+    }catch{
+      alert('カラー設定を保存できませんでした');
+    }
+
+    applyTheme059();
+  }
+
+  presets.forEach((p,i)=>{
+
+    const b = document.createElement('button');
+
+    b.type = 'button';
+    b.textContent = p[0];
+
+    b.style.cssText =
+      'min-height:44px;border:2px solid '+
+      `hsl(${p[1]},${p[2]}%,${p[3]}%);`;
+
+    b.onclick = ()=>{
+      theme = i===0
+        ? null:p.slice(1);
+
+      saveTheme059();
+    };
+
+    $('themePresets059').append(b);
+  });
+
+  inputs.forEach(el=>{
+
+    el.addEventListener('input',()=>{
+      theme = inputs.map(
+        x=>Number(x.value)
+      );
+
+      saveTheme059();
+    });
+  });
+
+  $('themeReset059').onclick = ()=>{
+    theme = null;
+    saveTheme059();
+  };
+
+  applyTheme059();
+
+})();
 </script>
 </body>
 </html>
