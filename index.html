@@ -7508,6 +7508,20 @@ document.querySelectorAll(
 
 })();
 
+// PROGRE Ver.0.6.6 RECOVERY
+(() => {
+  const old = document.getElementById('muscleMap065');
+  const next = document.getElementById('muscleMap066');
+
+  if(next){
+    next.style.setProperty('display','none','important');
+  }
+
+  if(old){
+    old.style.setProperty('display','block','important');
+  }
+})();
+
 </script>
 </body>
 </html>
