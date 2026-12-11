@@ -4634,6 +4634,304 @@ function weightText058(log) {
   render();
 
 })();
+  // PROGRE Ver.0.5.9 セット編集画面
+(() => {
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+    #editDialog059 {
+      width: calc(100% - 32px);
+      max-width: 420px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      background: var(--panel);
+      color: white;
+      border: 1px solid var(--green);
+      border-radius: 22px;
+      padding: 20px;
+      margin: auto;
+    }
+
+    #editDialog059::backdrop {
+      background: rgba(0,0,0,.75);
+    }
+
+    #editDialog059 h2 {
+      text-align: center;
+    }
+
+    #editDialog059 input {
+      font-size: 16px !important;
+      text-align: center;
+    }
+
+    #editDialog059 .stepper {
+      margin-bottom: 18px;
+    }
+
+    #editDialog059 .primary,
+    #editCancel059 {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    #editVolume059 {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      color: var(--green);
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    #editError059 {
+      color: #ff9999;
+      font-size: 13px;
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const dialog = document.createElement('dialog');
+
+  dialog.id = 'editDialog059';
+
+  dialog.innerHTML = `
+    <h2>セットの編集</h2>
+
+    <p id="editMode059"
+      style="text-align:center;color:var(--green)">
+    </p>
+
+    <div id="editWeightField059">
+
+      <label id="editWeightLabel059"
+        for="editWeight059">重量（kg）</label>
+
+      <div class="stepper">
+        <button type="button"
+          id="editWeightMinus059">−</button>
+
+        <input id="editWeight059"
+          type="number"
+          inputmode="decimal"
+          min="0" step="any">
+
+        <button type="button"
+          id="editWeightPlus059">＋</button>
+      </div>
+
+    </div>
+
+    <label for="editReps059">レップ数</label>
+
+    <div class="stepper">
+
+      <button type="button"
+        id="editRepsMinus059">−</button>
+
+      <input id="editReps059"
+        type="number"
+        inputmode="numeric"
+        min="1" step="1">
+
+      <button type="button"
+        id="editRepsPlus059">＋</button>
+
+    </div>
+
+    <div id="editVolume059"></div>
+
+    <p id="editError059"
+      role="alert" hidden></p>
+
+    <button type="button"
+      id="editSave059"
+      class="primary" autofocus>
+      ✓ 変更を保存する
+    </button>
+
+    <button type="button"
+      id="editCancel059">
+      キャンセル
+    </button>
+  `;
+
+  document.body.appendChild(dialog);
+
+  const w = $('editWeight059');
+  const r = $('editReps059');
+  const error = $('editError059');
+
+  let target = null;
+  let mode = 'normal';
+
+  const modes = {
+    normal:'通常重量',
+    bodyweight:'自重（BW）',
+    weighted:'自重＋加重',
+    assisted:'アシスト'
+  };
+
+  function updatePreview(){
+
+    const weight = Number(w.value);
+    const reps = Number(r.value);
+
+    error.hidden = true;
+
+    if(!r.value.trim() ||
+      (mode!=='bodyweight' &&
+       !w.value.trim()) ||
+      !valid(weight,reps)){
+
+      $('editVolume059').textContent =
+        '数値を入力してください';
+
+      return;
+    }
+
+    if(mode==='bodyweight'){
+
+      $('editVolume059').textContent =
+        'BW × '+reps+'回';
+
+    }else if(mode==='assisted'){
+
+      $('editVolume059').textContent =
+        '補助 '+weight+'kg × '+reps+'回';
+
+    }else{
+
+      const title = mode==='weighted'
+        ? '加重分の総負荷量'
+        : '編集後の総負荷量';
+
+      $('editVolume059').textContent =
+        title+'：'+
+        round(weight*reps)
+          .toLocaleString('ja-JP')+' kg';
+    }
+  }
+
+  function step(input,n,min){
+
+    const value = Number(input.value);
+
+    input.value = Number(
+      Math.max(
+        min,
+        (Number.isFinite(value)?value:min)+n
+      ).toFixed(4)
+    );
+
+    updatePreview();
+  }
+
+  $('editWeightMinus059').onclick =
+    ()=>step(w,-1.25,0);
+
+  $('editWeightPlus059').onclick =
+    ()=>step(w,1.25,0);
+
+  $('editRepsMinus059').onclick =
+    ()=>step(r,-1,1);
+
+  $('editRepsPlus059').onclick =
+    ()=>step(r,1,1);
+
+  w.addEventListener('input',updatePreview);
+  r.addEventListener('input',updatePreview);
+
+  edit = function(l){
+
+    if(dialog.open)return;
+
+    target = l;
+    mode = weightMode058(l);
+
+    $('editMode059').textContent =
+      l.e+' ／ '+modes[mode];
+
+    $('editWeightField059').hidden =
+      mode==='bodyweight';
+
+    $('editWeightLabel059').textContent = {
+      normal:'重量（kg）',
+      bodyweight:'自重',
+      weighted:'加重（kg）',
+      assisted:'補助重量（kg）'
+    }[mode];
+
+    w.value = mode==='bodyweight'?0:l.w;
+    r.value = l.r;
+
+    updatePreview();
+
+    dialog.showModal();
+  };
+
+  $('editSave059').onclick = ()=>{
+
+    if(!target || !logs.includes(target)){
+      dialog.close();
+      return;
+    }
+
+    const weight = mode==='bodyweight'
+      ? 0:Number(w.value);
+
+    const reps = Number(r.value);
+
+    if(
+      (mode!=='bodyweight' &&
+       !w.value.trim()) ||
+      !r.value.trim() ||
+      !valid(weight,reps)
+    ){
+      error.textContent =
+        '重量・回数を確認してください';
+
+      error.hidden = false;
+      return;
+    }
+
+    const old = {...target};
+
+    target.w = weight;
+    target.r = reps;
+    target.msg = '編集済み';
+
+    if(!persist()){
+
+      Object.assign(target,old);
+
+      error.textContent =
+        '保存できませんでした';
+
+      error.hidden = false;
+      return;
+    }
+
+    w.blur();
+    r.blur();
+
+    dialog.close();
+    render();
+  };
+
+  $('editCancel059').onclick = ()=>{
+    dialog.close();
+  };
+
+  dialog.addEventListener('close',()=>{
+    target = null;
+    error.hidden = true;
+  });
+
+})();
 </script>
 </body>
 </html>
