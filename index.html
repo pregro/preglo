@@ -6962,6 +6962,552 @@ document.querySelectorAll(
     );
   });
 })();
+  
+// PROGRE Ver.0.6.6 ANIME SPORT
+(() => {
+
+  if(document.getElementById('muscleMap066'))return;
+
+  const oldMap = document.getElementById('muscleMap065');
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+    #muscleMap065{
+      display:none!important;
+    }
+
+    #muscleMap066{
+      overflow:hidden;
+    }
+
+    #muscleMap066 button{
+      flex:1;
+      font-size:12px;
+      padding:11px 5px;
+    }
+
+    #muscleMap066 .body066{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:6px;
+      text-align:center;
+      margin-top:16px;
+    }
+
+    #muscleMap066 svg{
+      width:100%;
+      height:auto;
+    }
+
+    #muscleMap066 [data-muscle]{
+      transition:fill .25s,fill-opacity .25s;
+    }
+
+    #muscleMap066 .bar066{
+      height:7px;
+      background:#42464b;
+      border-radius:8px;
+      overflow:hidden;
+      margin-top:6px;
+    }
+
+    #muscleMap066 .bar066 div{
+      height:100%;
+      background:var(--green);
+      border-radius:8px;
+      transition:width .25s;
+    }
+  `;
+
+  document.head.append(style);
+
+  const names = [
+    '胸','背中','肩','腕','脚','尻','腹筋'
+  ];
+
+  const glutes = [
+    'ヒップスラスト',
+    'スタンディングヒップスラスト',
+    'アブダクション',
+    'スタンディングアブダクター',
+    'グルートブリッジ',
+    'グルートキックバック'
+  ];
+
+  function isGlute066(e){
+    return /ヒップスラスト|アブダクション|アブダクター|グルートブリッジ|グルートキックバック|hip thrust|glute bridge/i.test(e);
+  }
+
+  groups['尻'] = glutes.slice();
+
+  groups['脚'] = groups['脚'].filter(
+    e => !isGlute066(e)
+  );
+
+  if(!standardParts.includes('尻')){
+    standardParts.splice(
+      standardParts.indexOf('腹筋'),
+      0,'尻'
+    );
+  }
+
+  hiddenParts = hiddenParts.filter(
+    p => p !== '尻'
+  );
+
+  glutes.forEach(e => {
+
+    if(!exercises.includes(e)){
+      exercises.push(e);
+    }
+
+    if(!parts[e] || parts[e] === '脚'){
+      parts[e] = '尻';
+    }
+  });
+
+  Object.keys(parts).forEach(e => {
+    if(parts[e] === '脚' && isGlute066(e)){
+      parts[e] = '尻';
+    }
+  });
+
+  persist();
+  options();
+
+  let period = 'today';
+
+  let body = read(
+    'pregloBody066','men'
+  ) === 'women' ? 'women' : 'men';
+
+  const panel = document.createElement('article');
+
+  panel.id = 'muscleMap066';
+
+  panel.innerHTML = `
+    <h2 style="color:var(--green);
+      letter-spacing:2px">
+      MUSCLE MAP
+    </h2>
+
+    <small>トレーニング部位の可視化</small>
+
+    <div class="row" style="margin:14px 0">
+      <button data-period="today">TODAY</button>
+      <button data-period="week">WEEK</button>
+      <button data-period="month">MONTH</button>
+    </div>
+
+    <div class="row" style="margin:10px 0">
+      <button data-body="men">MEN TYPE</button>
+      <button data-body="women">WOMEN TYPE</button>
+    </div>
+
+    <div id="figures066" class="body066"></div>
+
+    <div style="display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:10px;margin:14px 0">
+
+      <small>少</small>
+
+      <div style="width:120px;height:8px;
+        border-radius:8px;
+        background:linear-gradient(
+        90deg,#42464b,var(--green))">
+      </div>
+
+      <small>多</small>
+
+    </div>
+
+    <div id="stats066"></div>
+
+    <small style="display:block;
+      text-align:center;margin-top:16px">
+      セット数に基づくトレーニング分布
+    </small>
+  `;
+
+  if(oldMap){
+    oldMap.after(panel);
+  }else{
+    $('growth').prepend(panel);
+  }
+
+  const setting = document.createElement('article');
+
+  setting.innerHTML = `
+    <h2>人体タイプ</h2>
+
+    <small>MUSCLE MAPの表示設定</small>
+
+    <select style="margin-top:12px"
+      aria-label="人体タイプ">
+
+      <option value="men">MEN TYPE</option>
+      <option value="women">WOMEN TYPE</option>
+
+    </select>
+  `;
+
+  $('settings').prepend(setting);
+
+  const picker = setting.querySelector('select');
+
+  function figure066(back,w){
+
+    const path = (d,m='',fill='') =>
+      `<path d="${d}"
+        ${m?'data-muscle="'+m+'"':''}
+        ${fill?'fill="'+fill+'"':''}/>`;
+
+    const pair = (d,m='',fill='') =>
+      path(d,m,fill)+
+      `<g transform="translate(160 0) scale(-1 1)">
+        ${path(d,m,fill)}
+      </g>`;
+
+    const shoulder = w
+      ? 'M66 59 Q48 54 42 70 Q38 83 48 88 Q58 80 66 59Z'
+      : 'M65 57 Q42 49 32 68 Q27 82 43 89 Q56 81 65 57Z';
+
+    const arm = w
+      ? 'M42 79 Q35 92 35 112 Q28 125 25 146 L19 165 Q18 174 23 177 L29 166 L32 151 Q44 133 46 115 Q53 98 48 86Z'
+      : 'M33 78 Q25 92 27 111 Q17 128 16 146 L10 165 Q9 175 15 178 L22 167 L25 150 Q40 133 42 115 Q50 99 43 87Z';
+
+    const torso = w
+      ? 'M66 59 Q53 70 51 89 Q51 110 63 128 Q64 139 54 153 Q50 165 56 179 L80 190 L104 179 Q110 165 106 153 Q96 139 97 128 Q109 110 109 89 Q107 70 94 59Z'
+      : 'M65 57 Q49 65 45 87 Q48 111 60 132 L57 153 Q52 168 55 179 L80 190 L105 179 Q108 168 103 153 L100 132 Q112 111 115 87 Q111 65 95 57Z';
+
+    const thigh = w
+      ? 'M55 171 Q44 184 49 207 Q52 225 60 239 L72 239 Q80 218 78 190Z'
+      : 'M55 171 Q40 184 45 207 Q48 225 57 239 L72 239 Q81 218 78 190Z';
+
+    return `
+      <div style="min-width:0">
+
+        <small style="letter-spacing:2px">
+          ${back?'BACK':'FRONT'}
+        </small>
+
+        <svg viewBox="0 0 160 300"
+          role="img"
+          aria-label="${back?'背面':'正面'}">
+
+          <g fill="#42464b"
+            stroke="#17191c"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+            stroke-linecap="round">
+
+            ${pair(arm,'腕')}
+
+            ${pair(thigh,'脚')}
+
+            ${pair(
+              'M57 236 Q50 251 55 267 L59 284 L55 290 Q48 294 51 297 L72 297 Q75 293 69 286 L70 269 Q79 251 72 236Z',
+              '脚'
+            )}
+
+            ${path(torso)}
+
+            ${path(
+              'M69 40 L68 53 L61 60 Q80 72 99 60 L92 53 L91 40Z'
+            )}
+
+            ${pair(shoulder,'肩')}
+
+            ${back
+              ? pair(
+                  w
+                    ? 'M66 61 Q53 72 53 88 L63 109 L80 129 L80 67Z'
+                    : 'M65 59 Q49 72 48 88 Q53 111 80 137 L80 67Z',
+                  '背中'
+                )
+                + pair(
+                  'M80 105 L64 125 L61 151 L80 160Z',
+                  '背中'
+                )
+                + pair(
+                  'M60 151 Q48 163 54 179 Q65 191 79 180 L79 160Z',
+                  '尻'
+                )
+              : pair(
+                  w
+                    ? 'M65 67 Q52 77 54 92 Q64 102 79 94 L79 72Z'
+                    : 'M64 65 Q49 70 48 87 Q59 102 79 94 L79 70Z',
+                  '胸'
+                )
+                + pair(
+                  'M56 99 Q65 105 79 101 L79 151 L66 145 Q60 122 56 99Z',
+                  '腹筋'
+                )
+                + path(
+                  'M58 151 Q80 163 102 151 L105 176 L80 190 L55 176Z',
+                  '',
+                  '#25282b'
+                )
+            }
+
+            ${path(
+              'M64 20 Q64 5 80 5 Q96 5 96 20 L94 35 Q90 47 80 49 Q70 47 66 35Z',
+              '',
+              '#777b80'
+            )}
+
+            ${path(
+              w
+                ? (
+                  back
+                    ? 'M65 15 Q65 1 80 3 Q97 3 98 20 L94 38 Q105 49 96 65 L88 57 L86 35 L74 35 L68 43 L64 28Z'
+                    : 'M64 25 Q58 8 75 3 Q97 0 100 20 L96 36 L90 18 L79 27 L73 15 L65 32Z'
+                )
+                : 'M63 27 L60 13 L68 14 L65 7 L76 9 L82 1 L87 8 L98 6 L95 14 L102 16 L95 30 L89 17 L78 23 L73 15 L66 29Z',
+              '',
+              '#25282b'
+            )}
+
+            ${!back
+              ? pair(
+                'M64 113 L78 113 M65 126 L78 126 M67 138 L78 138',
+                '',
+                'none'
+              )
+              : ''
+            }
+
+          </g>
+        </svg>
+      </div>
+    `;
+  }
+
+  function draw066(){
+
+    $('figures066').innerHTML =
+      figure066(false,body==='women')+
+      figure066(true,body==='women');
+
+    picker.value = body;
+
+    panel.querySelectorAll('[data-body]')
+      .forEach(b=>{
+        b.classList.toggle(
+          'active',b.dataset.body===body
+        );
+      });
+  }
+
+  function classify066(e){
+
+    const p = parts[e];
+
+    if(/^(尻|お尻|臀部|臀筋)$/.test(p||'')){
+      return '尻';
+    }
+
+    if(
+      (!p || p==='脚' || p==='その他')
+      && isGlute066(e)
+    ){
+      return '尻';
+    }
+
+    return p;
+  }
+
+  function update066(){
+
+    const now = new Date();
+
+    const start = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate()
+    );
+
+    if(period === 'week'){
+      start.setDate(
+        start.getDate()-(start.getDay()+6)%7
+      );
+    }
+
+    if(period === 'month'){
+      start.setDate(1);
+    }
+
+    const counts = Object.fromEntries(
+      names.map(n=>[n,0])
+    );
+
+    let other = 0;
+
+    logs.forEach(l=>{
+
+      const date = dateNumber(l.d);
+
+      if(
+        date < start.getTime() ||
+        date > dateNumber(day())
+      )return;
+
+      const p = classify066(l.e);
+
+      if(names.includes(p)){
+        counts[p]++;
+      }else{
+        other++;
+      }
+    });
+
+    const max = Math.max(
+      1,...Object.values(counts)
+    );
+
+    panel.querySelectorAll('[data-muscle]')
+      .forEach(el=>{
+
+        const n = counts[el.dataset.muscle];
+
+        el.style.fill = n
+          ? 'var(--green)'
+          : '#42464b';
+
+        el.style.fillOpacity = n
+          ? .35+.65*n/max
+          : 1;
+
+        el.style.filter = n
+          ? 'drop-shadow(0 0 2px var(--green))'
+          : 'none';
+      });
+
+    panel.querySelectorAll('[data-period]')
+      .forEach(b=>{
+        b.classList.toggle(
+          'active',
+          b.dataset.period===period
+        );
+      });
+
+    const total = Object.values(counts)
+      .reduce((a,b)=>a+b,0)+other;
+
+    $('stats066').innerHTML = `
+
+      <div style="text-align:center;
+        margin:18px 0">
+
+        <small style="letter-spacing:2px">
+          TOTAL SETS
+        </small>
+
+        <div style="font-size:38px;
+          font-weight:bold;
+          color:var(--green)">
+          ${total}
+        </div>
+
+      </div>
+
+      ${names.map(n=>`
+
+        <div style="margin:13px 0">
+
+          <div style="display:flex;
+            justify-content:space-between">
+
+            <span>${n}</span>
+
+            <span style="color:var(--green)">
+              ${counts[n]} SET
+            </span>
+
+          </div>
+
+          <div class="bar066">
+            <div style="width:${counts[n]/max*100}%">
+            </div>
+          </div>
+
+        </div>
+
+      `).join('')}
+
+      ${other?`
+        <small>
+          その他・未分類：${other} SET
+        </small>
+      `:''}
+    `;
+  }
+
+  function setBody066(v){
+
+    body = v === 'women'
+      ? 'women' : 'men';
+
+    try{
+      localStorage.setItem(
+        'pregloBody066',
+        JSON.stringify(body)
+      );
+    }catch(e){}
+
+    draw066();
+    update066();
+  }
+
+  picker.onchange = () =>
+    setBody066(picker.value);
+
+  panel.querySelectorAll('[data-body]')
+    .forEach(b=>{
+      b.onclick = () =>
+        setBody066(b.dataset.body);
+    });
+
+  panel.querySelectorAll('[data-period]')
+    .forEach(b=>{
+      b.onclick = ()=>{
+        period = b.dataset.period;
+        update066();
+      };
+    });
+
+  const previousRender066 = render;
+
+  render = function(...args){
+
+    const result = previousRender066.apply(
+      this,args
+    );
+
+    update066();
+
+    return result;
+  };
+
+  draw066();
+  update066();
+
+  document.querySelectorAll(
+    'header small,#settings h2'
+  ).forEach(el=>{
+
+    el.textContent = el.textContent.replace(
+      /Ver\.0\.6\.5/g,
+      'Ver.0.6.6'
+    );
+
+  });
+
+})();
+
 </script>
 </body>
 </html>
