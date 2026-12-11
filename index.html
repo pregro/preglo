@@ -6429,7 +6429,68 @@ document.querySelectorAll(
     el.textContent=el.textContent.replace(/Ver\.0\.6\.2/g,'Ver.0.6.3');
   });
 })();
+// PROGRE Ver.0.6.3 text fix
+(() => {
+  const d = document.getElementById('report063');
+  if (!d) return;
 
+  const q = s => d.querySelector(s);
+  const close = q('.rclose');
+
+  close.textContent = '\u00D7';
+  close.setAttribute('aria-label', '\u9589\u3058\u308B');
+  close.style.outline = 'none';
+
+  q('.rvolume small').textContent = 'TOTAL VOLUME';
+  q('.rfoot small').textContent =
+    '\u6628\u65E5\u306E\u81EA\u5206\u3092\u3001\u8D85\u3048\u3066\u3044\u304F\u3002';
+
+  const fix = () => {
+    const labels = [
+      '\u7A2E\u76EE',
+      '\u30BB\u30C3\u30C8',
+      '\u30EC\u30C3\u30D7'
+    ];
+
+    d.querySelectorAll('.rstats small').forEach((el,i) => {
+      el.textContent = labels[i];
+    });
+
+    const list = q('.rlist');
+    if (!list.querySelector('.rex')) {
+      list.textContent = '\u8A18\u9332\u306A\u3057';
+    }
+
+    const a = logs.filter(l => l.d === selected);
+    const grouped = new Map();
+
+    a.forEach(l => {
+      if (!grouped.has(l.e)) grouped.set(l.e, []);
+      grouped.get(l.e).push(l);
+    });
+
+    d.querySelectorAll('.rsets').forEach((el,i) => {
+      const sets = [...grouped.values()][i] || [];
+      el.querySelectorAll('span').forEach((s,j) => {
+        if (sets[j]) {
+          s.textContent =
+            weightText058(sets[j]) + '\u00D7' + sets[j].r;
+        }
+      });
+    });
+
+    const extra = q('.rextra');
+    const weighted = a.filter(l => weightMode058(l) === 'weighted');
+    extra.textContent = '\u52A0\u91CD\u5206\uFF1A' +
+      vol(weighted).toLocaleString() + ' kg';
+  };
+
+  const button = document.querySelector('#historySummary059 h2 button');
+  if (button) {
+    button.textContent = '\u4E00\u89A7';
+    button.addEventListener('click', fix);
+  }
+})();
 </script>
 </body>
 </html>
