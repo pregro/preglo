@@ -8034,8 +8034,9 @@ document.querySelectorAll(
       current = type;
       ready = false;
 
-      premium.hidden = true;
-      box.style.removeProperty('display');
+            if(!premium.hidden){
+        box.style.setProperty('display','none','important');
+      }
 
       const m = models[type];
 
