@@ -4941,6 +4941,276 @@ document.querySelectorAll(
     'Ver.0.5.9'
   );
 });
+  // PROGRE Ver.0.6.0 種目別メモ
+(() => {
+
+  const exercise = $('exercise');
+  const memo = $('memo');
+
+  if(!exercise || !memo)return;
+
+  const oldPanel = memo.closest('article');
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+    #exerciseRow060 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #exerciseRow060 select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    #memoButton060 {
+      flex-shrink: 0;
+      color: var(--green);
+      font-size: 14px;
+      min-height: 46px;
+      white-space: nowrap;
+    }
+
+    #memoPreview060 {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    #memoText060 {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.7;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    #memoDialog060 {
+      width: calc(100% - 32px);
+      max-width: 420px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      background: var(--panel);
+      color: white;
+      border: 1px solid var(--green);
+      border-radius: 22px;
+      padding: 20px;
+      margin: auto;
+    }
+
+    #memoDialog060::backdrop {
+      background: rgba(0,0,0,.75);
+    }
+
+    #memoDialog060 h2 {
+      text-align: center;
+    }
+
+    #memoDialog060 textarea {
+      min-height: 150px;
+      font-size: 16px !important;
+      line-height: 1.7;
+      resize: vertical;
+    }
+
+    #memoDialog060 button {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    #memoDelete060 {
+      color: #ff9999;
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const row = document.createElement('div');
+
+  row.id = 'exerciseRow060';
+
+  exercise.before(row);
+  row.append(exercise);
+
+  const button = document.createElement('button');
+
+  button.id = 'memoButton060';
+  button.type = 'button';
+  button.textContent = '📝 メモ';
+
+  row.append(button);
+
+  const preview = document.createElement('div');
+
+  preview.id = 'memoPreview060';
+
+  preview.innerHTML = `
+    <strong style="
+      color:var(--green);
+      font-size:14px">
+      📝 保存済みメモ
+    </strong>
+
+    <div id="memoText060"></div>
+  `;
+
+  row.after(preview);
+
+  const dialog = document.createElement('dialog');
+
+  dialog.id = 'memoDialog060';
+
+  dialog.innerHTML = `
+    <h2>種目別メモ</h2>
+
+    <p id="memoExercise060"
+      style="
+        color:var(--green);
+        text-align:center;
+        overflow-wrap:anywhere">
+    </p>
+
+    <textarea id="memoInput060"
+      placeholder="シート位置：&#10;負荷位置：&#10;グリップ：&#10;フォームの意識：">
+    </textarea>
+
+    <button type="button"
+      id="memoSave060"
+      class="primary" autofocus>
+      ✓ メモを保存する
+    </button>
+
+    <button type="button"
+      id="memoCancel060">
+      キャンセル
+    </button>
+
+    <button type="button"
+      id="memoDelete060">
+      メモを削除
+    </button>
+  `;
+
+  document.body.appendChild(dialog);
+
+  const input = $('memoInput060');
+
+  let target = '';
+
+  function getMemo(name){
+
+    if(!name)return '';
+
+    return Object.prototype.hasOwnProperty.call(
+      memos,name
+    ) && typeof memos[name]==='string'
+      ? memos[name] : '';
+  }
+
+  function updateMemo060(){
+
+    const name = exercise.value;
+
+    const text = getMemo(name);
+
+    button.disabled = !name;
+
+    $('memoText060').textContent =
+      text || 'メモはまだありません';
+
+    $('memoText060').style.opacity =
+      text ? '1' : '.6';
+  }
+
+  button.onclick = ()=>{
+
+    if(dialog.open || !exercise.value)return;
+
+    target = exercise.value;
+
+    $('memoExercise060').textContent =
+      target;
+
+    input.value = getMemo(target);
+
+    $('memoDelete060').hidden =
+      !getMemo(target);
+
+    dialog.showModal();
+  };
+
+  function storeMemo060(text){
+
+    if(!target)return;
+
+    const old = memos;
+
+    const next = Object.assign(
+      Object.create(null),memos
+    );
+
+    if(text.trim()){
+      next[target] = text.trim();
+    }else{
+      delete next[target];
+    }
+
+    memos = next;
+
+    if(!persist()){
+
+      memos = old;
+
+      alert('メモを保存できませんでした');
+
+      return;
+    }
+
+    input.blur();
+
+    dialog.close();
+
+    loadMemo();
+
+    updateMemo060();
+  }
+
+  $('memoSave060').onclick = ()=>{
+    storeMemo060(input.value);
+  };
+
+  $('memoCancel060').onclick = ()=>{
+    dialog.close();
+  };
+
+  $('memoDelete060').onclick = ()=>{
+
+    if(!confirm(
+      'この種目のメモを削除しますか？'
+    ))return;
+
+    storeMemo060('');
+  };
+
+  const loadMemoBefore060 = loadMemo;
+
+  loadMemo = function(){
+
+    loadMemoBefore060();
+
+    updateMemo060();
+  };
+
+  if(oldPanel){
+    oldPanel.hidden = true;
+  }
+
+  updateMemo060();
+
+})();
 </script>
 </body>
 </html>
