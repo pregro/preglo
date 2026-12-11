@@ -6313,6 +6313,15 @@ document.querySelectorAll(
   document.head.appendChild(style);
 
 })();
+  // PROGRE Ver.0.6.2 バージョン更新
+document.querySelectorAll(
+  'header small, #settings h2'
+).forEach(el => {
+  el.textContent = el.textContent.replace(
+    /Ver\.0\.5\.9/g,
+    'Ver.0.6.2'
+  );
+});
 </script>
 </body>
 </html>
