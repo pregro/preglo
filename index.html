@@ -9153,7 +9153,45 @@ nav button{
           'font-size:14px;overflow-wrap:anywhere'
         ));
       });
+      const start = make(
+        'button',
+        '▶ トレーニング開始',
+        'width:100%;margin-top:12px'
+      );
 
+      start.className = 'primary';
+
+      start.onclick = ()=>{
+        const first = routine.items[0];
+
+        if(!first || !exercises.includes(first)){
+          alert('登録種目を確認してください');
+          return;
+        }
+
+        const targetPart = parts[first] || 'その他';
+
+        if(!visibleParts().includes(targetPart)){
+          alert('登録種目の部位が非表示になっています');
+          return;
+        }
+
+        part = targetPart;
+        options();
+
+        const select = document.getElementById('exercise');
+        select.value = first;
+
+        select.dispatchEvent(
+          new Event('change',{bubbles:true})
+        );
+
+        document.getElementById('routineClose072').click();
+
+        window.scrollTo(0,0);
+      };
+
+      card.append(start);
       const row = make('div','','display:flex;gap:8px;margin-top:12px');
 
       const edit = make('button','編集','flex:1');
