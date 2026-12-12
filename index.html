@@ -8454,35 +8454,44 @@ document.querySelectorAll(
   display: none !important;
 }
 </style>
-  <style>
-#home070 article{
+  <style>#home070 article,
+#home070 .homeTile070{
+  background:linear-gradient(
+    145deg,
+    rgba(255,255,255,.045),
+    transparent 80%
+  ),var(--panel);
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:18px;
   padding:16px;
-  border-radius:16px;
+  box-shadow:0 4px 12px rgba(0,0,0,.18);
+  min-width:0;
 }
 #home070 .homeGrid070{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
+  gap:12px;
 }
 #home070 .homeTile070{
-  background:var(--panel);
-  border-radius:14px;
-  padding:14px;
-  min-width:0;
+  min-height:116px;
 }
 #home070 .homeValue070{
   color:var(--green);
-  font-size:25px;
+  font-size:clamp(16px,5.4vw,25px);
   font-weight:800;
-  margin-top:8px;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+  margin-top:10px;
 }
 #home070 h2{
   color:var(--green);
   font-size:16px;
-  letter-spacing:1px;
+  font-weight:800;
+  letter-spacing:1.5px;
 }
 #home070 small{
   font-size:12px;
+  letter-spacing:.2px;
 }
 nav button{
   min-width:0;
