@@ -8455,5 +8455,155 @@ nav button{
   updateWeekly070();
 })();
 </script>
+  <style>
+#muscleBalance070{
+  margin-top:20px;
+}
+#muscleBalance070 .balanceRow{
+  display:grid;
+  grid-template-columns:36px minmax(0,1fr) 68px;
+  align-items:center;
+  gap:10px;
+  margin:16px 0;
+  font-size:13px;
+}
+#muscleBalance070 .balanceTrack{
+  height:9px;
+  background:#ffffff12;
+  border-radius:8px;
+  overflow:hidden;
+}
+#muscleBalance070 .balanceBar{
+  height:100%;
+  background:var(--green);
+  border-radius:8px;
+}
+#muscleBalance070 .balanceCount{
+  text-align:right;
+  color:var(--green);
+  font-weight:bold;
+}
+#muscleBalance070 .balanceTotal{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-top:1px solid #ffffff18;
+  margin-top:18px;
+  padding-top:12px;
+}
+</style>
+
+<script>
+/* PROGRE Ver.0.7.0 MUSCLE BALANCE */
+(()=>{
+  const home=document.getElementById('home070');
+  if(!home)return;
+
+  const article=home.querySelectorAll('article')[1];
+  if(!article)return;
+  if(document.getElementById('muscleBalance070'))return;
+
+  const panel=document.createElement('div');
+  panel.id='muscleBalance070';
+  article.append(panel);
+
+  const names=[
+    '胸','背中','肩','腕','脚','尻','腹筋'
+  ];
+
+  function classify070(e){
+    const p=parts[e];
+
+    if(/^(尻|お尻|臀部|臀筋)$/.test(p||'')){
+      return '尻';
+    }
+
+    if(
+      (!p||p==='脚'||p==='その他') &&
+      /ヒップスラスト|アブダクション|アブダクター|グルートブリッジ|グルートキックバック|hip thrust|glute bridge/i.test(e)
+    ){
+      return '尻';
+    }
+
+    return p;
+  }
+
+  function updateBalance070(){
+    const monday=new Date();
+    monday.setHours(0,0,0,0);
+    monday.setDate(
+      monday.getDate()-(monday.getDay()+6)%7
+    );
+
+    const today=dateNumber(day());
+
+    const counts=Object.fromEntries(
+      names.map(n=>[n,0])
+    );
+
+    let other=0;
+
+    logs.forEach(l=>{
+      const d=dateNumber(l.d);
+
+      if(!Number.isFinite(d)||
+         d<monday.getTime()||
+         d>today)return;
+
+      const p=classify070(l.e);
+
+      if(names.includes(p)){
+        counts[p]++;
+      }else{
+        other++;
+      }
+    });
+
+    const max=Math.max(
+      1,...Object.values(counts)
+    );
+
+    const total=Object.values(counts)
+      .reduce((a,b)=>a+b,0)+other;
+
+    panel.innerHTML=`
+      ${names.map(n=>`
+        <div class="balanceRow">
+          <span>${n}</span>
+          <div class="balanceTrack">
+            <div class="balanceBar"
+              style="width:${counts[n]/max*100}%">
+            </div>
+          </div>
+          <span class="balanceCount">
+            ${counts[n]} SETS
+          </span>
+        </div>
+      `).join('')}
+
+      ${other?`
+        <small>その他・未分類：${other} SETS</small>
+      `:''}
+
+      <div class="balanceTotal">
+        <small>週間合計</small>
+        <strong style="color:var(--green)">
+          ${total} SETS
+        </strong>
+      </div>
+    `;
+  }
+
+  const previousRender=render;
+
+  render=function(...args){
+    const result=previousRender.apply(this,args);
+    if(!home.hidden)updateBalance070();
+    return result;
+  };
+
+  updateBalance070();
+})();
+</script>
 </body>
 </html>
