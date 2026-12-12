@@ -8248,5 +8248,87 @@ nav button{
   button.click();
 })();
 </script>
+  <script>
+/* PROGRE Ver.0.7.0 WEEKLY SUMMARY */
+(()=>{
+  const home = document.getElementById('home070');
+  if(!home)return;
+
+  const values = home.querySelectorAll(
+    '.homeValue070'
+  );
+
+  function updateHome070(){
+
+    const now = new Date();
+
+    const monday = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate()
+    );
+
+    monday.setDate(
+      monday.getDate() -
+      (monday.getDay()+6)%7
+    );
+
+    const sunday = new Date(monday);
+    sunday.setDate(sunday.getDate()+7);
+
+    const weekly = logs.filter(l=>{
+      const d = dateNumber(l.d);
+
+      return d >= monday.getTime() &&
+             d < sunday.getTime();
+    });
+
+    const days = new Set(
+      weekly.map(l=>l.d)
+    ).size;
+
+    const sets = weekly.length;
+
+    const volume = vol(
+      weekly.filter(l=>
+        weightMode058(l)==='normal'
+      )
+    );
+
+    const records = weekly.filter(l=>
+      String(l.msg||'').includes('🏆')
+    );
+
+    values[0].textContent =
+      days + ' 日';
+
+    values[1].textContent =
+      sets + ' SETS';
+
+    values[2].textContent =
+      volume.toLocaleString() + ' kg';
+
+    values[3].textContent =
+      records.length + ' 回';
+  }
+
+  const previousRender070 = render;
+
+  render = function(...args){
+
+    const result =
+      previousRender070.apply(this,args);
+
+    if(!home.hidden){
+      updateHome070();
+    }
+
+    return result;
+  };
+
+  updateHome070();
+
+})();
+</script>
 </body>
 </html>
