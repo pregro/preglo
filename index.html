@@ -10222,5 +10222,75 @@ article.before(button);
 })();
 </script>
 
+<script>
+/* PROGRE Ver.0.8.1 ANALYTICS PARTS */
+(()=>{
+  const box = document.getElementById('analyticsParts081');
+  const growth = document.getElementById('growth');
+
+  if(!box || !growth)return;
+
+  let selectedPart = '胸';
+
+  box.style.cssText = `
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:6px;
+    margin-bottom:16px;
+  `;
+
+  function renderParts(){
+    const names = visibleParts();
+
+    if(!names.includes(selectedPart)){
+      selectedPart = names[0] || '胸';
+    }
+
+    box.replaceChildren();
+
+    names.forEach(p=>{
+      const b = document.createElement('button');
+
+      b.type = 'button';
+      b.textContent = p;
+      b.title = p;
+      b.className = p === selectedPart ? 'active' : '';
+
+      b.style.cssText = `
+        min-height:44px;
+        padding:8px 4px;
+        border-radius:10px;
+        font-size:13px;
+        font-weight:600;
+        overflow:hidden;
+        text-overflow:ellipsis;
+        white-space:nowrap;
+      `;
+
+      b.setAttribute(
+        'aria-pressed',
+        String(p === selectedPart)
+      );
+
+      b.onclick = ()=>{
+        selectedPart = p;
+        renderParts();
+      };
+
+      box.append(b);
+    });
+  }
+
+  renderParts();
+
+  new MutationObserver(()=>{
+    if(!growth.hidden)renderParts();
+  }).observe(growth,{
+    attributes:true,
+    attributeFilter:['hidden']
+  });
+})();
+</script>
+
 </body>
 </html>
