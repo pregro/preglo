@@ -121,6 +121,84 @@ button, select, a, .stepper {
 input, textarea, select {
   font-size: 16px !important;
 }
+  /* PROGRE PREMIUM DESIGN */
+#partCard,
+#exerciseCard {
+  border-radius:18px;
+  padding:16px;
+  margin:12px 0;
+  border:1px solid rgba(255,255,255,.07);
+}
+
+.premiumCaption {
+  color:var(--green);
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:1.8px;
+  margin-bottom:6px;
+}
+
+.premiumTitle {
+  display:block;
+  color:#fff;
+  font-size:18px;
+  font-weight:700;
+}
+
+.premiumLine {
+  height:1px;
+  background:var(--green);
+  opacity:.65;
+  margin:12px 0 14px;
+}
+
+#partCard #parts button {
+  border-radius:10px;
+  font-weight:600;
+}
+
+#exerciseCard #exercise {
+  border-radius:12px;
+  min-height:48px;
+  font-weight:600;
+}
+
+#customExerciseButton {
+  width:100%;
+  min-height:46px;
+  border-radius:12px;
+  font-size:14px;
+  font-weight:700;
+}
+  #partCard > button {
+  background:transparent;
+  border:1px dashed var(--green);
+  border-radius:10px;
+  min-height:44px;
+  font-size:13px;
+  font-weight:600;
+  margin-bottom:0 !important;
+}
+  #exerciseCard #memoPreview060 {
+  background:var(--bg);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:12px;
+  padding:14px;
+  margin-top:14px;
+}
+
+#exerciseCard #memoText060 {
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid rgba(255,255,255,.08);
+  font-size:13px;
+  line-height:1.7;
+}
+
+#exerciseCard #memoButton060 {
+  border-radius:12px;
+  min-height:48px;
+}
 </style>
 </head>
 <body>
@@ -138,21 +216,35 @@ input, textarea, select {
 </header>
 
 <section id="record">
-<article>
-<label>トレーニング部位</label>
+<article id="partCard">
+<div class="premiumCaption">01 / BODY PART</div>
+<label class="premiumTitle">トレーニング部位</label>
+<div class="premiumLine"></div>
 <div id="parts" class="parts"></div>
-<label>トレーニング種目</label>
+</article>
+
+<article id="exerciseCard">
+<div class="premiumCaption">02 / EXERCISE</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+  <label class="premiumTitle">トレーニング種目</label>
+  <span id="premiumSelectedPart" style="color:var(--green);border:1px solid var(--green);border-radius:8px;padding:5px 10px;font-size:13px;font-weight:bold"></span>
+</div>
+<div class="premiumLine"></div>
 <select id="exercise"></select>
-<button style="width:100%;margin-top:10px" onclick="addExercise()">＋ オリジナル種目</button>
+<button id="customExerciseButton" class="primary" style="margin-top:10px" onclick="addExercise()">＋ オリジナル種目を追加</button>
 </article>
 
 <div class="row">
-<article>
+<article style="border-radius:16px;padding:14px">
+<div class="premiumCaption">PERSONAL BEST</div>
 <small>最高重量</small>
+<div class="premiumLine"></div>
 <div class="stat" id="best">--</div>
 </article>
-<article>
+<article style="border-radius:16px;padding:14px">
+<div class="premiumCaption">ESTIMATED MAX</div>
 <small>推定MAX</small>
+<div class="premiumLine"></div>
 <div class="stat" id="max">--</div>
 </article>
 </div>
@@ -1555,6 +1647,11 @@ options = function(){
   const names = visibleParts();
 
   if(!names.includes(part))part = '胸';
+
+const premiumPart = document.getElementById('premiumSelectedPart');
+if(premiumPart){
+  premiumPart.textContent = part;
+}
 
   container.replaceChildren();
 
@@ -5266,7 +5363,14 @@ document.querySelectorAll(
     <div id="memoText060"></div>
   `;
 
+  const customButton = document.getElementById('customExerciseButton');
+
+if(customButton){
+  row.after(customButton);
+  customButton.after(preview);
+}else{
   row.after(preview);
+}
 
   const dialog = document.createElement('dialog');
 
@@ -9214,7 +9318,21 @@ nav button{
   `;
 
   const article = anchor.closest('article');
-  article.prepend(button);
+
+button.innerHTML = `
+  <span style="display:block;font-size:10px;letter-spacing:2px;margin-bottom:5px">
+    MY ROUTINE
+  </span>
+  <span style="font-size:16px">
+    マイルーティン　›
+  </span>
+`;
+
+button.style.marginBottom = '0';
+button.style.borderRadius = '16px';
+button.style.background = 'var(--panel)';
+
+article.before(button);
 
   const screen = document.createElement('div');
 
