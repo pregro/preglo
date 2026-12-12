@@ -8330,5 +8330,130 @@ nav button{
 
 })();
 </script>
+  <style>
+#weeklyChart070{
+  margin-top:18px;
+}
+#weeklyChart070 .weekGrid{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:8px;
+  text-align:center;
+}
+#weeklyChart070 .weekTrack{
+  height:100px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  margin:8px 0;
+}
+#weeklyChart070 .weekBar{
+  width:76%;
+  background:var(--green);
+  border-radius:6px;
+}
+#weeklyChart070 .weekCount{
+  font-size:13px;
+  font-weight:bold;
+  color:var(--green);
+}
+#weeklyChart070 .weekDate{
+  font-size:11px;
+  opacity:.65;
+  margin-top:4px;
+}
+#weeklyChart070 .weekTotal{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-top:1px solid #ffffff18;
+  margin-top:16px;
+  padding-top:12px;
+}
+</style>
+
+<script>
+/* PROGRE Ver.0.7.0 WEEKLY ACTIVITY */
+(()=>{
+  const home=document.getElementById('home070');
+  if(!home)return;
+
+  const article=[...home.querySelectorAll('article')]
+    .find(a=>a.querySelector('h2')?.textContent.trim()
+      ==='WEEKLY ACTIVITY');
+
+  if(!article)return;
+  if(document.getElementById('weeklyChart070'))return;
+
+  const chart=document.createElement('div');
+  chart.id='weeklyChart070';
+  article.append(chart);
+
+  function updateWeekly070(){
+    const monday=new Date();
+    monday.setHours(0,0,0,0);
+    monday.setDate(
+      monday.getDate()-(monday.getDay()+6)%7
+    );
+
+    const dates=Array.from({length:7},(_,i)=>{
+      const d=new Date(monday);
+      d.setDate(d.getDate()+i);
+      return d;
+    });
+
+    const counts=dates.map(d=>
+      logs.filter(l=>l.d===day(d)).length
+    );
+
+    const max=Math.max(1,...counts);
+    const total=counts.reduce((a,b)=>a+b,0);
+    const labels=['月','火','水','木','金','土','日'];
+
+    chart.innerHTML=`
+      <small>
+        ${monday.getMonth()+1}/${monday.getDate()}
+        〜
+        ${dates[6].getMonth()+1}/${dates[6].getDate()}
+      </small>
+
+      <div class="weekGrid" style="margin-top:14px">
+        ${counts.map((n,i)=>`
+          <div>
+            <div class="weekCount">${n}</div>
+            <div class="weekTrack">
+              <div class="weekBar"
+                style="height:${n?Math.max(4,n/max*100):3}%;
+                opacity:${n?1:.15}">
+              </div>
+            </div>
+            <small>${labels[i]}</small>
+            <div class="weekDate">
+              ${dates[i].getDate()}日
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="weekTotal">
+        <small>週間合計</small>
+        <strong style="color:var(--green)">
+          ${total} SETS
+        </strong>
+      </div>
+    `;
+  }
+
+  const previousRender=render;
+
+  render=function(...args){
+    const result=previousRender.apply(this,args);
+    if(!home.hidden)updateWeekly070();
+    return result;
+  };
+
+  updateWeekly070();
+})();
+</script>
 </body>
 </html>
