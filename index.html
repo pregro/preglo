@@ -218,6 +218,25 @@ input, textarea, select {
 <button onclick="month(1)">›</button>
 </div>
 <div class="calendar" id="calendar"></div>
+
+<div id="calendarLegend" style="
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px 4px;
+  padding:14px 0;
+  font-size:12px;
+  text-align:center;
+">
+  <span><span style="color:#ff7676">●</span> 胸</span>
+  <span><span style="color:#60a5fa">●</span> 背中</span>
+  <span><span style="color:#c084fc">●</span> 肩</span>
+  <span><span style="color:#facc15">●</span> 腕</span>
+  <span><span style="color:#4ade80">●</span> 脚</span>
+  <span><span style="color:#f472b6">●</span> 尻</span>
+  <span><span style="color:#fb923c">●</span> 腹筋</span>
+  <span><span style="color:#94a3b8">●</span> その他</span>
+</div>
+
 <h2 id="dayTitle"></h2>
 <div id="historyList"></div>
 </article>
@@ -637,8 +656,9 @@ const colors = new Map([
   ['背中','#60a5fa'],
   ['肩','#c084fc'],
   ['腕','#facc15'],
-  ['脚','#4ade80'],
-  ['腹筋','#fb923c']
+['脚','#4ade80'],
+['尻','#f472b6'],
+['腹筋','#fb923c']
 ]);
 
 const trainedParts = [...new Set(
