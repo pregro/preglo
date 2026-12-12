@@ -8605,5 +8605,139 @@ nav button{
   updateBalance070();
 })();
 </script>
+  <style>
+#bestRecord070{
+  margin-top:18px;
+}
+#bestRecord070 .prCard{
+  background:#ffffff08;
+  border:1px solid #ffffff12;
+  border-radius:14px;
+  padding:16px;
+}
+#bestRecord070 .prHeader{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+#bestRecord070 .prBadge{
+  color:var(--green);
+  font-size:11px;
+  font-weight:bold;
+  white-space:nowrap;
+}
+#bestRecord070 .prValue{
+  color:var(--green);
+  font-size:25px;
+  font-weight:800;
+  margin:12px 0;
+}
+#bestRecord070 .prMessage{
+  color:var(--green);
+  font-size:12px;
+  margin-bottom:8px;
+}
+#bestRecord070 .prTotal{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-top:1px solid #ffffff18;
+  margin-top:18px;
+  padding-top:12px;
+}
+</style>
+
+<script>
+/* PROGRE Ver.0.7.0 BEST RECORD */
+(()=>{
+  const home=document.getElementById('home070');
+  if(!home)return;
+
+  const article=home.querySelectorAll('article')[2];
+  if(!article)return;
+  if(document.getElementById('bestRecord070'))return;
+
+  const panel=document.createElement('div');
+  panel.id='bestRecord070';
+  article.append(panel);
+
+  function updateBest070(){
+
+    const monday=new Date();
+    monday.setHours(0,0,0,0);
+    monday.setDate(
+      monday.getDate()-(monday.getDay()+6)%7
+    );
+
+    const sunday=new Date(monday);
+    sunday.setDate(sunday.getDate()+7);
+
+    const records=logs.filter(l=>
+      String(l.msg||'').includes('🏆')
+    );
+
+    const weekly=records.filter(l=>{
+      const d=dateNumber(l.d);
+      return d>=monday.getTime() &&
+             d<sunday.getTime();
+    });
+
+    const latest=records.sort((a,b)=>
+      dateNumber(b.d)-dateNumber(a.d) ||
+      Number(b.id)-Number(a.id)
+    )[0];
+
+    panel.innerHTML=`
+      <div class="prCard">
+        <div class="prHeader">
+          <strong class="prName"></strong>
+          <span class="prBadge">LATEST PR</span>
+        </div>
+        <div class="prValue"></div>
+        <div class="prMessage"></div>
+        <small class="prDate"></small>
+      </div>
+
+      <div class="prTotal">
+        <small>今週の自己ベスト更新</small>
+        <strong style="color:var(--green)">
+          ${weekly.length} 回
+        </strong>
+      </div>
+    `;
+
+    const card=panel.querySelector('.prCard');
+
+    if(!latest){
+      card.textContent='まだ自己ベスト更新がありません';
+      return;
+    }
+
+    panel.querySelector('.prName')
+      .textContent=latest.e;
+
+    panel.querySelector('.prValue')
+      .textContent=
+        weightText058(latest)+' × '+latest.r+'回';
+
+    panel.querySelector('.prMessage')
+      .textContent=latest.msg;
+
+    panel.querySelector('.prDate')
+      .textContent=latest.d.replace(/\//g,'.');
+  }
+
+  const previousRender=render;
+
+  render=function(...args){
+    const result=previousRender.apply(this,args);
+    if(!home.hidden)updateBest070();
+    return result;
+  };
+
+  updateBest070();
+})();
+</script>
 </body>
 </html>
