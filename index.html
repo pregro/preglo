@@ -10179,5 +10179,48 @@ article.before(button);
   setTimeout(finish,3000);
 })();
 </script>
+  
+<script>
+/* PROGRE Ver.0.8.1 TRAINING ANALYTICS */
+(()=>{
+  const growth = document.getElementById('growth');
+
+  if(!growth || document.getElementById('analytics081'))return;
+
+  const panel = document.createElement('article');
+  panel.id = 'analytics081';
+
+  panel.style.cssText = `
+    background:var(--panel);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:18px;
+    padding:16px;
+    margin:12px 0;
+  `;
+
+  panel.innerHTML = `
+    <div style="
+      color:var(--green);
+      font-size:18px;
+      font-weight:800;
+      letter-spacing:1.5px;
+      margin-bottom:14px;
+    ">TRAINING ANALYTICS</div>
+
+    <div style="
+      color:#b9c5c5;
+      font-size:13px;
+      margin-bottom:16px;
+    ">部位別トレーニング傾向</div>
+
+    <div id="analyticsParts081"></div>
+    <div id="analyticsStats081"></div>
+    <div id="analyticsChart081"></div>
+  `;
+
+  growth.append(panel);
+})();
+</script>
+
 </body>
 </html>
