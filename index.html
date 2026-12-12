@@ -8742,6 +8742,36 @@ values[3].innerHTML =
   font-weight:bold;
   color:var(--green);
 }
+#weeklyChart070 .weekDay{
+  position:relative;
+  padding-bottom:24px;
+  border-radius:8px;
+}
+#weeklyChart070 .weekDay.isToday{
+  background:color-mix(in srgb,var(--green) 8%,transparent);
+}
+#weeklyChart070 .isToday small,
+#weeklyChart070 .isToday .weekDate{
+  color:var(--green);
+  font-weight:bold;
+  opacity:1;
+}
+#weeklyChart070 .weekDay.isToday::after{
+  content:"TODAY";
+  position:absolute;
+  bottom:3px;
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--green);
+  color:var(--bg);
+  font-size:9px;
+  font-weight:800;
+  padding:3px 4px;
+  border-radius:5px;
+}
+#weeklyChart070 .weekCount.isZero{
+  opacity:.4;
+}    
 #weeklyChart070 .weekDate{
   font-size:11px;
   opacity:.65;
@@ -8804,8 +8834,8 @@ values[3].innerHTML =
 
       <div class="weekGrid" style="margin-top:14px">
         ${counts.map((n,i)=>`
-          <div>
-            <div class="weekCount">${n}</div>
+                    <div class="weekDay ${day(dates[i])===day()?'isToday':''}">
+            <div class="weekCount ${n===0?'isZero':''}">${n}</div>
             <div class="weekTrack">
               <div class="weekBar"
                 style="height:${n?Math.max(4,n/max*100):3}%;
