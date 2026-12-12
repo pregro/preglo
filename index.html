@@ -1465,7 +1465,8 @@ backup = function(){
     parts,
     memos,
     customParts,
-    hiddenParts
+    hiddenParts,
+routines: read('pregloRoutines072', [])
   };
 
   const blob = new Blob(
@@ -1489,7 +1490,8 @@ backup = function(){
 $('restore').onchange = async function(e){
   const previous = {
     logs, exercises, parts, memos,
-    customParts, hiddenParts, part
+    customParts, hiddenParts, part,
+routines: localStorage.getItem('pregloRoutines072')
   };
 
   try {
@@ -1525,7 +1527,21 @@ $('restore').onchange = async function(e){
     ){
       throw Error();
     }
-
+if(v.routines !== undefined && (
+  !Array.isArray(v.routines) ||
+  !v.routines.every(r =>
+    r &&
+    typeof r.name === 'string' &&
+    r.name.trim() &&
+    Array.isArray(r.items) &&
+    r.items.length > 0 &&
+    r.items.every(x =>
+      typeof x === 'string' && x.trim()
+    )
+  )
+)){
+  throw Error();
+}
     if(!confirm(
       '現在のデータを置き換えますか？'
     ))return;
@@ -1546,7 +1562,20 @@ $('restore').onchange = async function(e){
 
     mergeExercises();
 
-    if(!persist()){
+    let routineSaved = true;
+
+try{
+  if(v.routines !== undefined){
+    localStorage.setItem(
+      'pregloRoutines072',
+      JSON.stringify(v.routines)
+    );
+  }
+}catch{
+  routineSaved = false;
+}
+
+if(!routineSaved || !persist()){
       logs = previous.logs;
       exercises = previous.exercises;
       parts = previous.parts;
@@ -1554,7 +1583,18 @@ $('restore').onchange = async function(e){
       customParts = previous.customParts;
       hiddenParts = previous.hiddenParts;
       part = previous.part;
-
+try{
+  if(previous.routines === null){
+    localStorage.removeItem('pregloRoutines072');
+  }else{
+    localStorage.setItem(
+      'pregloRoutines072',
+      previous.routines
+    );
+  }
+}catch{
+  alert('ルーティンの復旧に失敗しました');
+}
       refresh04();
       return;
     }
