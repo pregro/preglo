@@ -112,6 +112,19 @@ margin-top:8px;
   /* PROGRE Ver.0.5.8 ズーム対策 */
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input, textarea, [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+button, a, nav {
+  -webkit-tap-highlight-color: transparent;
 }
 
 button, select, a, .stepper {
