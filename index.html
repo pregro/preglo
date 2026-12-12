@@ -6056,7 +6056,7 @@ document.querySelectorAll(
 
       const recordButton =
         document.querySelector(
-          'nav button'
+          'nav button[onclick*="record"]'
         );
 
       if(recordButton){
@@ -8138,5 +8138,115 @@ document.querySelectorAll(
   display: none !important;
 }
 </style>
+  <style>
+#home070 article{
+  padding:16px;
+  border-radius:16px;
+}
+#home070 .homeGrid070{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+#home070 .homeTile070{
+  background:var(--panel);
+  border-radius:14px;
+  padding:14px;
+  min-width:0;
+}
+#home070 .homeValue070{
+  color:var(--green);
+  font-size:25px;
+  font-weight:800;
+  margin-top:8px;
+}
+#home070 h2{
+  color:var(--green);
+  font-size:16px;
+  letter-spacing:1px;
+}
+#home070 small{
+  font-size:12px;
+}
+nav button{
+  min-width:0;
+  padding:12px 4px;
+  font-size:12px;
+}
+</style>
+
+<script>
+/* PROGRE Ver.0.7.0 HOME */
+(()=>{
+  if(document.getElementById('home070'))return;
+
+  const home=document.createElement('section');
+  home.id='home070';
+  home.hidden=true;
+
+  home.innerHTML=`
+    <h2>TRAINING DASHBOARD</h2>
+    <p><small>今週のトレーニング</small></p>
+
+    <div class="homeGrid070">
+      <div class="homeTile070">
+        <small>トレーニング日数</small>
+        <div class="homeValue070">-- 日</div>
+      </div>
+      <div class="homeTile070">
+        <small>合計セット数</small>
+        <div class="homeValue070">-- SETS</div>
+      </div>
+      <div class="homeTile070">
+        <small>総負荷量</small>
+        <div class="homeValue070">-- kg</div>
+      </div>
+      <div class="homeTile070">
+        <small>自己ベスト更新</small>
+        <div class="homeValue070">-- 回</div>
+      </div>
+    </div>
+
+    <article>
+      <h2>WEEKLY ACTIVITY</h2>
+      <small>週間トレーニング推移</small>
+    </article>
+
+    <article>
+      <h2>MUSCLE BALANCE</h2>
+      <small>部位別セット数</small>
+    </article>
+
+    <article>
+      <h2>🏆 BEST RECORD</h2>
+      <small>最新の自己ベスト</small>
+    </article>
+
+    <button id="homeStart070" class="primary">
+      ＋ トレーニング開始
+    </button>
+  `;
+
+  const record=document.getElementById('record');
+  record.before(home);
+
+  const nav=document.querySelector('nav');
+  const recordButton=nav.querySelector(
+    'button[onclick*="record"]'
+  );
+
+  const button=document.createElement('button');
+  button.textContent='ホーム';
+  button.type='button';
+  button.onclick=()=>show('home070',button);
+
+  nav.prepend(button);
+
+  document.getElementById('homeStart070')
+    .onclick=()=>recordButton.click();
+
+  button.click();
+})();
+</script>
 </body>
 </html>
