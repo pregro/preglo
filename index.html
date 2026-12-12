@@ -8701,16 +8701,41 @@ values[3].innerHTML =
   text-align:center;
 }
 #weeklyChart070 .weekTrack{
-  height:100px;
+  height:120px;
   display:flex;
   align-items:flex-end;
   justify-content:center;
   margin:8px 0;
+  background:repeating-linear-gradient(
+    to top,
+    rgba(255,255,255,.06) 0 1px,
+    transparent 1px 25%
+  ),rgba(255,255,255,.025);
+  border-radius:5px;
 }
 #weeklyChart070 .weekBar{
-  width:76%;
-  background:var(--green);
-  border-radius:6px;
+  width:86%;
+  position:relative;
+  background:linear-gradient(
+    to top,
+    transparent -50%,
+    var(--green) 100%
+  );
+  clip-path:polygon(
+    0 min(8px,40%),100% 0,
+    100% 100%,0 100%
+  );
+  border-radius:2px;
+}
+#weeklyChart070 .weekBar::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(
+    -15deg,
+    transparent 0 18px,
+    rgba(0,0,0,.25) 18px 20px
+  );
 }
 #weeklyChart070 .weekCount{
   font-size:13px;
