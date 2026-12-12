@@ -9085,6 +9085,351 @@ nav button{
 
 })();
 </script>
+<script>
+// PROGRE My Routine - Step 2
+(function(){
 
+  const screen = document.getElementById('routineScreen072');
+  const add = document.getElementById('routineAdd072');
+  const open = document.getElementById('routineButton072');
+
+  if(!screen || !add || !open)return;
+
+  const key = 'pregloRoutines072';
+  let routines = read(key, []);
+
+  if(!Array.isArray(routines))routines = [];
+
+  const listBox = add.previousElementSibling;
+
+  listBox.style.cssText = 'margin:16px 0';
+
+  function make(tag,text,style){
+    const el = document.createElement(tag);
+    if(text)el.textContent = text;
+    if(style)el.style.cssText = style;
+    if(tag === 'button')el.type = 'button';
+    return el;
+  }
+
+  function store(next){
+    try{
+      localStorage.setItem(key,JSON.stringify(next));
+      routines = next;
+      return true;
+    }catch(e){
+      alert('保存できませんでした');
+      return false;
+    }
+  }
+
+  function draw(){
+
+    listBox.replaceChildren();
+
+    if(!routines.length){
+      listBox.append(make(
+        'p',
+        'まだルーティンがありません',
+        'text-align:center;opacity:.65;padding:20px 0'
+      ));
+      return;
+    }
+
+    routines.forEach((routine,index)=>{
+
+      const card = make('div','','background:var(--bg);padding:14px;border-radius:12px;margin:10px 0');
+
+      card.append(make(
+        'h2',
+        routine.name,
+        'color:var(--green);overflow-wrap:anywhere'
+      ));
+
+      routine.items.forEach((name,i)=>{
+        card.append(make(
+          'p',
+          (i+1)+'. '+name,
+          'font-size:14px;overflow-wrap:anywhere'
+        ));
+      });
+
+      const row = make('div','','display:flex;gap:8px;margin-top:12px');
+
+      const edit = make('button','編集','flex:1');
+
+      edit.onclick = ()=>editor(index);
+
+      const del = make('button','削除','flex:1;color:#ff7777');
+
+      del.onclick = ()=>{
+        if(!confirm('このルーティンを削除しますか？'))return;
+
+        if(store(routines.filter((r,i)=>i!==index))){
+          draw();
+        }
+      };
+
+      row.append(edit,del);
+      card.append(row);
+      listBox.append(card);
+
+    });
+  }
+
+  function editor(index = -1){
+
+    if(document.getElementById('routineEditor072'))return;
+
+    const original = routines[index];
+
+    let items = original
+      ? [...original.items]
+      : [];
+
+    const page = make('div');
+
+    page.id = 'routineEditor072';
+
+    page.style.cssText = `
+      position:fixed;
+      inset:0;
+      z-index:10001;
+      background:var(--bg);
+      overflow-y:auto;
+      padding:calc(20px + env(safe-area-inset-top))
+        14px calc(24px + env(safe-area-inset-bottom));
+    `;
+
+    const wrap = make('div','','max-width:550px;margin:auto');
+
+    const back = make('button','‹ キャンセル','color:var(--green)');
+
+    back.onclick = ()=>{
+      if(confirm('編集をキャンセルしますか？')){
+        page.remove();
+      }
+    };
+
+    wrap.append(back);
+
+    wrap.append(make(
+      'h1',
+      original?'EDIT ROUTINE':'NEW ROUTINE',
+      'text-align:center;color:var(--green);font-size:25px;letter-spacing:1px;margin:28px 0'
+    ));
+
+    const panel = make('article');
+
+    const name = make('input');
+
+    name.type = 'text';
+    name.placeholder = '例：胸トレーニング';
+    name.maxLength = 60;
+    name.value = original?original.name:'';
+    name.style.margin = '8px 0 18px';
+
+    panel.append(
+      make('label','ルーティン名'),
+      name
+    );
+
+    const partSelect = make('select');
+    const exerciseSelect = make('select');
+
+    partSelect.style.margin = '8px 0 18px';
+    exerciseSelect.style.margin = '8px 0 12px';
+
+    visibleParts().forEach(p=>{
+      partSelect.add(new Option(p,p));
+    });
+
+    function updateExercises(){
+
+      exerciseSelect.replaceChildren();
+
+      exercises.filter(e=>
+        (parts[e] || 'その他') === partSelect.value
+      ).forEach(e=>{
+        exerciseSelect.add(new Option(e,e));
+      });
+    }
+
+    partSelect.onchange = updateExercises;
+    updateExercises();
+
+    panel.append(
+      make('label','トレーニング部位'),
+      partSelect,
+      make('label','トレーニング種目'),
+      exerciseSelect
+    );
+
+    const addItem = make(
+      'button',
+      '＋ 種目を追加',
+      'width:100%;color:var(--green);border:1px solid var(--green);background:transparent'
+    );
+
+    panel.append(addItem);
+    wrap.append(panel);
+
+    const itemPanel = make('article');
+
+    itemPanel.append(make('h2','登録種目'));
+
+    const itemList = make('div');
+
+    itemPanel.append(itemList);
+
+    function drawItems(){
+
+      itemList.replaceChildren();
+
+      if(!items.length){
+        itemList.append(make(
+          'p',
+          '種目を追加してください',
+          'text-align:center;opacity:.65'
+        ));
+        return;
+      }
+
+      items.forEach((item,i)=>{
+
+        const row = make(
+          'div',
+          '',
+          'display:flex;align-items:center;gap:5px;padding:10px 0;border-bottom:1px solid #ffffff20'
+        );
+
+        const title = make(
+          'span',
+          (i+1)+'. '+item,
+          'flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere'
+        );
+
+        const up = make('button','↑','padding:10px');
+
+        const down = make('button','↓','padding:10px');
+
+        const del = make('button','×','padding:10px;color:#ff7777');
+
+        up.disabled = i===0;
+        down.disabled = i===items.length-1;
+
+        if(up.disabled)up.style.opacity='.3';
+        if(down.disabled)down.style.opacity='.3';
+
+        up.onclick = ()=>{
+          if(i===0)return;
+
+          [items[i-1],items[i]] =
+          [items[i],items[i-1]];
+
+          drawItems();
+        };
+
+        down.onclick = ()=>{
+          if(i===items.length-1)return;
+
+          [items[i+1],items[i]] =
+          [items[i],items[i+1]];
+
+          drawItems();
+        };
+
+        del.onclick = ()=>{
+          items.splice(i,1);
+          drawItems();
+        };
+
+        row.append(title,up,down,del);
+        itemList.append(row);
+
+      });
+    }
+
+    addItem.onclick = ()=>{
+
+      const e = exerciseSelect.value;
+
+      if(!e)return;
+
+      if(items.includes(e)){
+        alert('すでに追加されています');
+        return;
+      }
+
+      items.push(e);
+      drawItems();
+    };
+
+    drawItems();
+
+    wrap.append(itemPanel);
+
+    const save = make(
+      'button',
+      '✓ ルーティンを保存',
+      'width:100%;margin:12px 0'
+    );
+
+    save.className = 'primary';
+
+    save.onclick = ()=>{
+
+      const title = name.value.trim();
+
+      if(!title){
+        alert('ルーティン名を入力してください');
+        return;
+      }
+
+      if(!items.length){
+        alert('種目を1つ以上追加してください');
+        return;
+      }
+
+      if(routines.some((r,i)=>
+        i!==index && r.name===title
+      )){
+        alert('同じ名前のルーティンがあります');
+        return;
+      }
+
+      const next = [...routines];
+
+      const data = {
+        name:title,
+        items:[...items]
+      };
+
+      if(index>=0){
+        next[index] = data;
+      }else{
+        next.push(data);
+      }
+
+      if(store(next)){
+        page.remove();
+        draw();
+      }
+    };
+
+    wrap.append(save);
+    page.append(wrap);
+    document.body.append(page);
+
+  }
+
+  add.onclick = ()=>editor();
+
+  open.addEventListener('click',draw);
+
+  draw();
+
+})();
+</script>
 </body>
 </html>
