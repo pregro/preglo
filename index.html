@@ -631,6 +631,45 @@ let d=day(new Date(y,m,i));
 let b=document.createElement('button');
 
 b.textContent=i;
+
+const colors = new Map([
+  ['胸','#ff7676'],
+  ['背中','#60a5fa'],
+  ['肩','#c084fc'],
+  ['腕','#facc15'],
+  ['脚','#4ade80'],
+  ['腹筋','#fb923c']
+]);
+
+const trainedParts = [...new Set(
+  logs.filter(l => l.d === d)
+    .map(l => parts[l.e] || 'その他')
+)];
+
+const dots = document.createElement('span');
+
+dots.style.cssText =
+  'display:flex;justify-content:center;' +
+  'align-items:center;gap:3px;' +
+  'min-height:14px;flex-wrap:wrap;';
+
+trainedParts.forEach(p => {
+  const dot = document.createElement('span');
+
+  dot.style.cssText =
+    'display:block;width:6px;height:6px;' +
+    'border-radius:50%;background:' +
+    (colors.get(p) || '#94a3b8');
+
+  dots.append(dot);
+});
+
+b.append(dots);
+
+b.setAttribute(
+  'aria-label',
+  d + ' ' + trainedParts.join('・')
+);
 b.className=
 (logs.some(l=>l.d===d)?'trained ':'')+
 (selected===d?'active':'');
