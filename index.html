@@ -8736,5 +8736,246 @@ nav button{
   updateBest070();
 })();
 </script>
+  
+<script>
+// PROGRE Ver.0.7.1 LIVE COMPARISON
+(() => {
+  const weight = $('weight');
+  const reps = $('reps');
+  const exercise = $('exercise');
+
+  const button = $('record').querySelector(
+    'button[onclick="save()"]'
+  );
+
+  if(!button || $('liveCompare071'))return;
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+    #liveCompare071 {
+      margin-top:14px;
+      padding:12px;
+      border:1px solid rgba(128,128,128,.22);
+      border-radius:12px;
+      background:rgba(0,0,0,.12);
+    }
+
+    #liveCompare071 .compareRow {
+      display:grid;
+      grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);
+      align-items:center;
+      gap:6px;
+      margin:10px 0;
+    }
+
+    #liveCompare071 .compareValue {
+      font-size:17px;
+      font-weight:bold;
+      overflow-wrap:anywhere;
+      margin-top:4px;
+    }
+
+    #liveCompare071 .compareResult {
+      border-top:1px solid rgba(128,128,128,.22);
+      padding-top:10px;
+      text-align:center;
+      font-size:14px;
+      font-weight:bold;
+    }
+  `;
+
+  document.head.append(style);
+
+  const panel = document.createElement('div');
+
+  panel.id = 'liveCompare071';
+  panel.hidden = true;
+
+  panel.innerHTML = `
+    <small id="compareTitle071"></small>
+
+    <div class="compareRow">
+      <div>
+        <small>前回</small>
+        <div class="compareValue"
+          id="comparePrevious071"></div>
+      </div>
+
+      <div style="text-align:center;opacity:.5">
+        →
+      </div>
+
+      <div style="text-align:right">
+        <small>今回</small>
+        <div class="compareValue"
+          id="compareCurrent071"
+          style="color:var(--green)"></div>
+      </div>
+    </div>
+
+    <div class="compareResult"
+      id="compareResult071"></div>
+  `;
+
+  button.before(panel);
+
+  function updateCompare071(){
+
+    panel.hidden = true;
+
+    const name = exercise.value;
+    const mode = window.getWeightMode058();
+
+    const w = mode === 'bodyweight'
+      ? 0 : Number(weight.value);
+
+    const r = Number(reps.value);
+
+    if(!name || !reps.value.trim() ||
+      (mode !== 'bodyweight' &&
+       !weight.value.trim()) ||
+      !valid(w,r))return;
+
+    const all = logs.filter(l =>
+      l.e === name
+    );
+
+    const today = all.filter(l =>
+      l.d === day()
+    );
+
+    const previous = all.filter(l =>
+      dateNumber(l.d) < dateNumber(day())
+    );
+
+    if(!previous.length)return;
+
+    const last = previous.reduce((a,b) =>
+      dateNumber(a.d) >= dateNumber(b.d)
+        ? a : b
+    );
+
+    const sets = previous.filter(l =>
+      l.d === last.d
+    );
+
+    const index = today.length;
+    const old = sets[index];
+
+    if(!old || weightMode058(old) !== mode)return;
+
+    $('compareTitle071').textContent =
+      '前回との比較 · SET ' + (index + 1);
+
+    $('comparePrevious071').textContent =
+      weightText058(old) + ' × ' + old.r;
+
+    $('compareCurrent071').textContent =
+      weightText058({w,mode}) + ' × ' + r;
+
+    const result = $('compareResult071');
+
+    let message = '';
+    let improved = false;
+
+    const signed = n =>
+      (n > 0 ? '+' : '') + round(n);
+
+    if(w === old.w && r === old.r){
+
+      message = '前回と同じ';
+
+    }else if(mode === 'bodyweight'){
+
+      message = 'レップ数 ' +
+        signed(r-old.r) + '回';
+
+      improved = r > old.r;
+
+    }else if(mode === 'assisted'){
+
+      message = '補助重量 ' +
+        signed(w-old.w) + 'kg ／ 回数 ' +
+        signed(r-old.r);
+
+      improved =
+        w <= old.w && r >= old.r;
+
+    }else{
+
+      const before = old.w * old.r;
+      const current = w * r;
+
+      const title = mode === 'weighted'
+        ? '加重分の負荷量'
+        : '負荷量';
+
+      if(before > 0){
+
+        const pct =
+          (current-before)/before*100;
+
+        message = title + ' ' +
+          signed(pct) + '%';
+
+      }else{
+
+        message = title + ' ' +
+          signed(current-before) + 'kg';
+      }
+
+      improved = current > before;
+    }
+
+    result.textContent =
+      (improved ? '↑ ' : '') + message;
+
+    result.style.color = improved
+      ? 'var(--green)' : 'inherit';
+
+    panel.hidden = false;
+  }
+
+  const previousRender = render;
+
+  render = function(...args){
+    const result =
+      previousRender.apply(this,args);
+
+    updateCompare071();
+
+    return result;
+  };
+
+  const previousAdjust = adjust;
+
+  adjust = function(...args){
+    const result =
+      previousAdjust.apply(this,args);
+
+    updateCompare071();
+
+    return result;
+  };
+
+  [weight,reps,exercise].forEach(el => {
+    el.addEventListener('input',updateCompare071);
+    el.addEventListener('change',updateCompare071);
+  });
+
+  document.addEventListener('click',e => {
+    if(e.target.closest(
+      '#previous, #today, #weightTypes058'
+    )){
+      requestAnimationFrame(updateCompare071);
+    }
+  });
+
+  updateCompare071();
+
+})();
+</script>
+
 </body>
 </html>
