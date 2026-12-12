@@ -7078,7 +7078,7 @@ document.querySelectorAll(
     persist();
     options();
   } catch(e) {
-    alert('MAP INIT ERROR\n' + e.message);
+        console.error('MAP INIT ERROR', e);
   }
 
   let period = 'today';
@@ -7512,7 +7512,7 @@ document.querySelectorAll(
   });
 
   } catch(e) {
-    alert('MAP FULL ERROR\n' + e.name + '\n' + e.message + '\n' + e.stack);
+        console.error('MAP FULL ERROR', e);
   }
 })();
 
