@@ -769,15 +769,19 @@ const colors = new Map([
 
 const trainedParts = [...new Set(
   logs.filter(l => l.d === d)
-    .map(l => parts[l.e] || 'その他')
+    .map(l => {
+      const p = parts[l.e] || 'その他';
+      return colors.has(p) ? p : 'その他';
+    })
 )];
 
 const dots = document.createElement('span');
 
 dots.style.cssText =
   'display:flex;justify-content:center;' +
-  'align-items:center;gap:3px;' +
-  'min-height:14px;flex-wrap:wrap;';
+  'align-content:center;align-items:center;' +
+  'gap:3px;width:33px;max-width:100%;' +
+  'height:18px;margin:0 auto;flex-wrap:wrap;';
 
 trainedParts.forEach(p => {
   const dot = document.createElement('span');
