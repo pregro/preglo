@@ -8777,6 +8777,39 @@ values[3].innerHTML =
   opacity:.65;
   margin-top:4px;
 }
+ #weeklyChart070 .weekStats{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:16px;
+  padding-top:16px;
+  border-top:1px solid #ffffff18;
+}
+#weeklyChart070 .weekStats small{
+  display:block;
+  font-size:11px;
+}
+#weeklyChart070 .weekStats strong{
+  display:block;
+  margin-top:8px;
+  font-size:26px;
+  font-weight:800;
+  color:var(--green);
+}
+#weeklyChart070 .weekStats span{
+  font-size:.5em;
+  font-weight:600;
+}
+#weeklyChart070 .weekMessage{
+  margin-top:16px;
+  padding-top:14px;
+  border-top:1px solid #ffffff18;
+  text-align:center;
+  font-size:12px;
+  font-weight:600;
+  color:var(--green);
+  letter-spacing:1px;
+}   
 #weeklyChart070 .weekTotal{
   display:flex;
   justify-content:space-between;
@@ -8823,6 +8856,10 @@ values[3].innerHTML =
 
     const max=Math.max(1,...counts);
     const total=counts.reduce((a,b)=>a+b,0);
+    const trainingDays=counts.filter(n=>n>0).length;
+const averageSets=trainingDays
+  ? Math.round(total/trainingDays*10)/10
+  : 0;
     const labels=['月','火','水','木','金','土','日'];
 
     chart.innerHTML=`
@@ -8856,6 +8893,23 @@ values[3].innerHTML =
           ${total} SETS
         </strong>
       </div>
+      <div class="weekStats">
+  <div>
+    <small>週間トレーニング日数</small>
+    <strong>
+      ${trainingDays}<span> / 7 日</span>
+    </strong>
+  </div>
+  <div>
+    <small>実施日平均セット数</small>
+    <strong>
+      ${averageSets}<span> SETS</span>
+    </strong>
+  </div>
+</div>
+<div class="weekMessage">
+  昨日の自分を、超えていく。
+</div>
     `;
   }
 
