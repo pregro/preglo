@@ -6965,6 +6965,7 @@ document.querySelectorAll(
   
 // PROGRE Ver.0.6.6 ANIME SPORT
 (() => {
+  try {
 
   if(document.getElementById('muscleMap066'))return;
 
@@ -7510,6 +7511,9 @@ document.querySelectorAll(
 
   });
 
+  } catch(e) {
+    alert('MAP FULL ERROR\n' + e.name + '\n' + e.message + '\n' + e.stack);
+  }
 })();
 
 // PROGRE Ver.0.6.6 RECOVERY
