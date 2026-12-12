@@ -328,7 +328,7 @@ return false;
 }
 }
 
-const rm=l=>l.r===1?l.w:l.w*(1+l.r/30);
+const rm=l=>l.r===1?l.w:l.w*(1+l.r/40);
 const round=n=>Math.round(n*10)/10;
 const vol=a=>round(a.reduce((s,l)=>s+l.w*l.r,0));
 
