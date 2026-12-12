@@ -7073,8 +7073,12 @@ document.querySelectorAll(
     }
   });
 
-  persist();
-  options();
+    try {
+    persist();
+    options();
+  } catch(e) {
+    alert('MAP INIT ERROR\n' + e.message);
+  }
 
   let period = 'today';
 
