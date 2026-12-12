@@ -254,7 +254,25 @@ input, textarea, select {
     <small>日</small>
   </strong>
 </div>
+<details id="monthlyPartDetails" style="
+  background:var(--bg);
+  border-radius:12px;
+  padding:12px;
+  margin:0 0 16px;
+">
+  <summary style="
+    font-size:13px;
+    font-weight:bold;
+    cursor:pointer;
+    padding:4px 0;
+  ">
+    部位別トレーニング頻度
+  </summary>
 
+  <div id="monthlyPartFrequency"
+    style="margin-top:14px">
+  </div>
+</details>
 <h2 id="dayTitle"></h2>
 <div id="historyList"></div>
 </article>
@@ -663,6 +681,66 @@ for(let i=1;i<=new Date(y,m+1,0).getDate();i++){
 }
 
 $('monthlyTrainingDays').textContent = monthlyDays.size;
+  const frequency = new Map([
+  ['胸', new Set()],
+  ['背中', new Set()],
+  ['肩', new Set()],
+  ['腕', new Set()],
+  ['脚', new Set()],
+  ['尻', new Set()],
+  ['腹筋', new Set()],
+  ['その他', new Set()]
+]);
+
+const frequencyColors = [
+  '#ff7676',
+  '#60a5fa',
+  '#c084fc',
+  '#facc15',
+  '#4ade80',
+  '#f472b6',
+  '#fb923c',
+  '#94a3b8'
+];
+
+logs.forEach(l => {
+  if(!monthlyDays.has(l.d))return;
+
+  const p = parts[l.e] || 'その他';
+  const key = frequency.has(p) ? p : 'その他';
+
+  frequency.get(key).add(l.d);
+});
+
+const frequencyBox = $('monthlyPartFrequency');
+frequencyBox.replaceChildren();
+
+let colorIndex = 0;
+
+frequency.forEach((dates, name) => {
+  const count = dates.size;
+  const color = frequencyColors[colorIndex++];
+  const percent = monthlyDays.size
+    ? count / monthlyDays.size * 100
+    : 0;
+
+  const row = document.createElement('div');
+
+  row.style.cssText =
+    'margin-bottom:12px;font-size:13px';
+
+  row.innerHTML = `
+    <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+      <span>${name}</span>
+      <strong>${count}日</strong>
+    </div>
+    <div style="height:7px;background:var(--panel);border-radius:8px;overflow:hidden">
+      <div style="height:100%;width:${percent}%;background:${color};border-radius:8px"></div>
+    </div>
+  `;
+
+  frequencyBox.append(row);
+});
 for(let s of ['日','月','火','水','木','金','土']){
 let x=document.createElement('small');
 x.textContent=s;
