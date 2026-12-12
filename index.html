@@ -8483,6 +8483,12 @@ document.querySelectorAll(
   overflow-wrap:anywhere;
   margin-top:10px;
 }
+#home070 .homeUnit070{
+  font-size:0.55em;
+  font-weight:600;
+  margin-left:4px;
+}
+
 #home070 h2{
   color:var(--green);
   font-size:16px;
@@ -8653,17 +8659,17 @@ nav button svg{
       String(l.msg||'').includes('🏆')
     );
 
-    values[0].textContent =
-      days + ' 日';
+    values[0].innerHTML =
+  days + '<span class="homeUnit070">日</span>';
 
-    values[1].textContent =
-      sets + ' SETS';
+values[1].innerHTML =
+  sets + '<span class="homeUnit070">SETS</span>';
 
-    values[2].textContent =
-      volume.toLocaleString() + ' kg';
+values[2].innerHTML =
+  volume.toLocaleString() + '<span class="homeUnit070">kg</span>';
 
-    values[3].textContent =
-      records.length + ' 回';
+values[3].innerHTML =
+  records.length + '<span class="homeUnit070">回</span>';
   }
 
   const previousRender070 = render;
