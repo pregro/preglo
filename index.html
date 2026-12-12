@@ -9161,35 +9161,144 @@ nav button{
 
       start.className = 'primary';
 
-      start.onclick = ()=>{
-        const first = routine.items[0];
+     start.onclick = ()=>{
+  const items = [...routine.items];
+  let current = 0;
 
-        if(!first || !exercises.includes(first)){
-          alert('登録種目を確認してください');
-          return;
+  function selectItem(i){
+    const name = items[i];
+
+    if(!name || !exercises.includes(name)){
+      alert('登録種目を確認してください');
+      return false;
+    }
+
+    const targetPart = parts[name] || 'その他';
+
+    if(!visibleParts().includes(targetPart)){
+      alert('登録種目の部位が非表示になっています');
+      return false;
+    }
+
+    part = targetPart;
+    options();
+
+    const select = document.getElementById('exercise');
+    select.value = name;
+
+    if(select.value !== name)return false;
+
+    select.dispatchEvent(
+      new Event('change',{bubbles:true})
+    );
+
+    return true;
+  }
+
+  const old = document.getElementById('routineProgress072');
+
+  if(old && !confirm('現在のルーティンを終了して開始しますか？')){
+    return;
+  }
+
+  if(!selectItem(0))return;
+
+  if(old)old.remove();
+
+  const panel = make('article');
+  panel.id = 'routineProgress072';
+
+  function drawProgress(){
+    panel.replaceChildren();
+
+    panel.append(make(
+      'h2',
+      '📋 '+routine.name,
+      'color:var(--green);overflow-wrap:anywhere'
+    ));
+
+    panel.append(make(
+      'p',
+      (current+1)+' / '+items.length+' 種目',
+      'color:var(--green);text-align:right'
+    ));
+
+    const track = make(
+      'div','','height:7px;background:#8884;border-radius:8px;overflow:hidden'
+    );
+
+    const bar = make(
+      'div','',
+      'height:100%;background:var(--green);width:'+
+      ((current+1)/items.length*100)+'%'
+    );
+
+    track.append(bar);
+    panel.append(track);
+
+    panel.append(make('small','現在の種目','display:block;margin-top:16px'));
+
+    panel.append(make(
+      'h2',items[current],
+      'overflow-wrap:anywhere'
+    ));
+
+    const last = current === items.length-1;
+
+    panel.append(make('small','次の種目'));
+
+    panel.append(make(
+      'p',
+      last?'ルーティン終了':items[current+1],
+      'overflow-wrap:anywhere'
+    ));
+
+    const next = make(
+      'button',
+      last?'✓ ルーティン完了':'次の種目へ →',
+      'width:100%'
+    );
+
+    next.className = 'primary';
+
+    next.onclick = ()=>{
+      if(last){
+        if(confirm('ルーティンを完了しますか？')){
+          panel.remove();
         }
+        return;
+      }
 
-        const targetPart = parts[first] || 'その他';
+      if(selectItem(current+1)){
+        current++;
+        drawProgress();
+      }
+    };
 
-        if(!visibleParts().includes(targetPart)){
-          alert('登録種目の部位が非表示になっています');
-          return;
-        }
+    const end = make(
+      'button',
+      'ルーティンを終了',
+      'width:100%;margin-top:10px'
+    );
 
-        part = targetPart;
-        options();
+    end.onclick = ()=>{
+      if(confirm('ルーティンを途中終了しますか？')){
+        panel.remove();
+      }
+    };
 
-        const select = document.getElementById('exercise');
-        select.value = first;
+    panel.append(next,end);
+  }
 
-        select.dispatchEvent(
-          new Event('change',{bubbles:true})
-        );
+  drawProgress();
 
-        document.getElementById('routineClose072').click();
+  document.getElementById('parts')
+    .closest('article').before(panel);
 
-        window.scrollTo(0,0);
-      };
+  document.getElementById('routineClose072').click();
+
+  window.scrollTo(0,0);
+};
 
       card.append(start);
       const row = make('div','','display:flex;gap:8px;margin-top:12px');
