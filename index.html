@@ -11236,7 +11236,18 @@ rename.onclick = () => {
 hide.textContent = '種目を非表示';
 hide.style.color = 'var(--green)';
 hide.onclick = () => {
-  alert('非表示機能は準備中です');
+  if(!confirm(
+    '「' + name + '」を非表示にしますか？\n' +
+    '過去の記録やメモは残ります。'
+  ))return;
+
+  if(!setHiddenExercise082(name,true))return;
+
+  overlay.remove();
+  options();
+  render();
+
+  $('message').textContent = '種目を非表示にしました';
 };
 
 menu.append(title,rename,del,hide,cancel);
