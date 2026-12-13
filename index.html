@@ -10292,5 +10292,126 @@ article.before(button);
 })();
 </script>
 
+<script>
+/* PROGRE Ver.0.8.1 ANALYTICS STATS */
+(()=>{
+  const box = document.getElementById('analyticsParts081');
+  const stats = document.getElementById('analyticsStats081');
+  const growth = document.getElementById('growth');
+
+  if(!box || !stats || !growth)return;
+
+  function updateStats081(){
+    const active = box.querySelector('.active');
+    const name = active ? active.textContent : '胸';
+
+    const monday = new Date();
+    monday.setHours(0,0,0,0);
+    monday.setDate(
+      monday.getDate()-(monday.getDay()+6)%7
+    );
+
+    const previous = new Date(monday);
+    previous.setDate(previous.getDate()-7);
+
+    const next = new Date(monday);
+    next.setDate(next.getDate()+7);
+
+    const records = logs.filter(l=>
+      (parts[l.e] || 'その他') === name
+    );
+
+    const current = records.filter(l=>{
+      const d = dateNumber(l.d);
+      return d >= monday.getTime() &&
+             d < next.getTime();
+    });
+
+    const last = records.filter(l=>{
+      const d = dateNumber(l.d);
+      return d >= previous.getTime() &&
+             d < monday.getTime();
+    });
+
+    const sets = current.length;
+    const days = new Set(current.map(l=>l.d)).size;
+
+    const setDiff = sets-last.length;
+    const dayDiff = days-new Set(last.map(l=>l.d)).size;
+
+    const diff = n=>n===0?'±0':n>0?'+'+n:String(n);
+
+    const sunday = new Date(monday);
+    sunday.setDate(sunday.getDate()+6);
+
+    stats.innerHTML = `
+      <small>
+        ${monday.getMonth()+1}/${monday.getDate()}
+        〜
+        ${sunday.getMonth()+1}/${sunday.getDate()}
+      </small>
+
+      <div style="
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:8px;
+        margin:12px 0 16px;
+      ">
+        <div style="
+          background:var(--bg);
+          border-radius:12px;
+          padding:12px;
+        ">
+          <small>週間セット数</small>
+          <div style="
+            color:var(--green);
+            font-size:26px;
+            font-weight:800;
+            margin:10px 0;
+          ">
+            ${sets}
+            <span style="font-size:12px">SETS</span>
+          </div>
+          <small>先週比 ${diff(setDiff)}セット</small>
+        </div>
+
+        <div style="
+          background:var(--bg);
+          border-radius:12px;
+          padding:12px;
+        ">
+          <small>週間頻度</small>
+          <div style="
+            color:var(--green);
+            font-size:26px;
+            font-weight:800;
+            margin:10px 0;
+          ">
+            ${days}
+            <span style="font-size:12px">日</span>
+          </div>
+          <small>先週比 ${diff(dayDiff)}日</small>
+        </div>
+      </div>
+    `;
+  }
+
+  new MutationObserver(updateStats081)
+    .observe(box,{childList:true});
+
+  const previousRender081 = render;
+
+  render = function(...args){
+    const result = previousRender081.apply(this,args);
+
+    if(!growth.hidden)updateStats081();
+
+    return result;
+  };
+
+  updateStats081();
+})();
+</script>
+
 </body>
 </html>
