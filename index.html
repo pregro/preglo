@@ -11282,6 +11282,42 @@ rename.onclick = () => {
 
 })();
 </script>
+<script>
+/* PROGRE Ver.0.8.2 HIDDEN EXERCISES */
+let hiddenExercises082 = [];
 
+try{
+  hiddenExercises082 = cleanNames(
+    JSON.parse(
+      localStorage.getItem('pregloHiddenExercises082') || '[]'
+    )
+  );
+}catch{
+  hiddenExercises082 = [];
+}
+
+function isHiddenExercise082(name){
+  return hiddenExercises082.includes(name);
+}
+
+function setHiddenExercise082(name, hidden){
+  const next = hidden
+    ? [...new Set([...hiddenExercises082,name])]
+    : hiddenExercises082.filter(e => e !== name);
+
+  try{
+    localStorage.setItem(
+      'pregloHiddenExercises082',
+      JSON.stringify(next)
+    );
+
+    hiddenExercises082 = next;
+    return true;
+  }catch{
+    alert('非表示設定を保存できませんでした');
+    return false;
+  }
+}
+</script>
 </body>
 </html>
