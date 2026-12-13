@@ -11145,8 +11145,82 @@ rename.onclick = () => {
     const del = document.createElement('button');
     del.textContent = '種目を削除';
     del.onclick = () => {
-      alert('削除機能は次の工程で追加します');
-    };
+  overlay.remove();
+
+  if($('routineProgress072')){
+    alert('ルーティン終了後に削除してください');
+    return;
+  }
+
+  if(!isCustom(name))return;
+
+  const routines = read('pregloRoutines072',[]);
+
+  if(
+    logs.some(l => l.e === name) ||
+    memos[name] ||
+    routines.some(r => r.items.includes(name))
+  ){
+    alert('記録・メモ・ルーティンがある種目は削除できません');
+    return;
+  }
+
+  if(!confirm('「'+name+'」を削除しますか？'))return;
+
+  const before = {
+    exercises, parts, memos
+  };
+
+  const keys = [
+    'pregloLogs',
+    'pregloExercises',
+    'pregloParts',
+    'pregloMemos',
+    'pregloCustomParts',
+    'pregloHiddenParts'
+  ];
+
+  const saved = keys.map(k =>
+    [k,localStorage.getItem(k)]
+  );
+
+  try{
+    exercises = exercises.filter(e => e !== name);
+
+    parts = {...parts};
+    memos = {...memos};
+
+    delete parts[name];
+    delete memos[name];
+
+    if(!persist())throw new Error();
+
+  }catch(e){
+    exercises = before.exercises;
+    parts = before.parts;
+    memos = before.memos;
+
+    try{
+      saved.forEach(([k,v])=>{
+        if(v === null){
+          localStorage.removeItem(k);
+        }else{
+          localStorage.setItem(k,v);
+        }
+      });
+    }catch{
+      alert('保存状態を確認してください');
+    }
+
+    alert('種目を削除できませんでした');
+    return;
+  }
+
+  options();
+  render();
+
+  $('message').textContent = '種目を削除しました';
+};
 
     const cancel = document.createElement('button');
     cancel.textContent = 'キャンセル';
