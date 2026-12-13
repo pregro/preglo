@@ -10412,6 +10412,208 @@ article.before(button);
   updateStats081();
 })();
 </script>
+<style>
+/* PROGRE Ver.0.8.1 WEEKLY VOLUME */
 
+#analyticsChart081{
+  margin-top:20px;
+  padding-top:18px;
+  border-top:1px solid rgba(255,255,255,.08);
+}
+
+#analyticsChart081 .volumeGrid081{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+  text-align:center;
+  margin-top:16px;
+}
+
+#analyticsChart081 .volumeTrack081{
+  height:140px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  margin:8px 0;
+  border-radius:6px;
+  background:repeating-linear-gradient(
+    to top,
+    rgba(255,255,255,.06) 0 1px,
+    transparent 1px 25%
+  ),rgba(255,255,255,.025);
+}
+
+#analyticsChart081 .volumeBar081{
+  width:86%;
+  position:relative;
+  background:linear-gradient(
+    to top,
+    transparent -50%,
+    var(--green) 100%
+  );
+  clip-path:polygon(
+    0 min(8px,40%),100% 0,
+    100% 100%,0 100%
+  );
+  border-radius:2px;
+}
+
+#analyticsChart081 .volumeBar081::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(
+    -15deg,
+    transparent 0 18px,
+    rgba(0,0,0,.25) 18px 20px
+  );
+}
+
+#analyticsChart081 .volumeWeek081{
+  padding:8px 4px;
+  border-radius:8px;
+}
+
+#analyticsChart081 .volumeCurrent081{
+  background:color-mix(
+    in srgb,var(--green) 8%,transparent
+  );
+}
+
+#analyticsChart081 .volumeCount081{
+  color:var(--green);
+  font-size:16px;
+  font-weight:800;
+}
+
+#analyticsChart081 .volumeZero081{
+  opacity:.4;
+}
+</style>
+
+<script>
+/* PROGRE Ver.0.8.1 ANALYTICS CHART */
+(()=>{
+  const box = document.getElementById('analyticsParts081');
+  const chart = document.getElementById('analyticsChart081');
+  const growth = document.getElementById('growth');
+
+  if(!box || !chart || !growth)return;
+
+  function updateChart081(){
+    const active = box.querySelector('.active');
+    const name = active ? active.textContent : '胸';
+
+    const monday = new Date();
+    monday.setHours(0,0,0,0);
+    monday.setDate(
+      monday.getDate()-(monday.getDay()+6)%7
+    );
+
+    const records = logs.filter(l=>
+      (parts[l.e] || 'その他') === name
+    );
+
+    const weeks = [3,2,1,0].map(offset=>{
+      const start = new Date(monday);
+      start.setDate(start.getDate()-offset*7);
+
+      const end = new Date(start);
+      end.setDate(end.getDate()+7);
+
+      return records.filter(l=>{
+        const d = dateNumber(l.d);
+        return d >= start.getTime() &&
+               d < end.getTime();
+      }).length;
+    });
+
+    const max = Math.max(...weeks,1);
+    const total = weeks.reduce((a,b)=>a+b,0);
+
+    const labels = [
+      '3週前','2週前','先週','今週'
+    ];
+
+    chart.innerHTML = `
+      <div style="
+        color:var(--green);
+        font-size:15px;
+        font-weight:800;
+        letter-spacing:1.5px;
+      ">WEEKLY VOLUME</div>
+
+      <small style="
+        display:block;
+        margin-top:6px;
+      ">週間セット数の推移</small>
+
+      <div class="volumeGrid081">
+        ${weeks.map((n,i)=>`
+          <div class="volumeWeek081
+            ${i===3?'volumeCurrent081':''}">
+
+            <div class="volumeCount081
+              ${n===0?'volumeZero081':''}">
+              ${n}
+            </div>
+
+            <div class="volumeTrack081">
+              <div class="volumeBar081"
+                style="height:${n/max*100}%">
+              </div>
+            </div>
+
+            <small style="
+              font-size:11px;
+              ${i===3?'color:var(--green);font-weight:bold;':''}
+            ">
+              ${labels[i]}
+            </small>
+
+          </div>
+        `).join('')}
+      </div>
+
+      <div style="
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        border-top:1px solid rgba(255,255,255,.08);
+        margin-top:16px;
+        padding-top:14px;
+      ">
+        <small>4週間合計</small>
+
+        <strong style="
+          color:var(--green);
+          font-size:24px;
+        ">
+          ${total}
+          <span style="font-size:12px">
+            SETS
+          </span>
+        </strong>
+      </div>
+    `;
+  }
+
+  new MutationObserver(updateChart081)
+    .observe(box,{childList:true});
+
+  const previousRenderChart081 = render;
+
+  render = function(...args){
+    const result =
+      previousRenderChart081.apply(this,args);
+
+    if(!growth.hidden)updateChart081();
+
+    return result;
+  };
+
+  updateChart081();
+})();
+</script>
 </body>
 </html>
