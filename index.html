@@ -10615,5 +10615,333 @@ article.before(button);
   updateChart081();
 })();
 </script>
+  
+<style>
+/* PROGRE Ver.0.8.1 STRENGTH PROGRESS */
+
+#strengthProgress081{
+  margin-top:20px;
+  padding-top:18px;
+  border-top:1px solid rgba(255,255,255,.08);
+}
+
+#strengthProgress081 .strengthTitle081{
+  color:var(--green);
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:1.5px;
+}
+
+#strengthProgress081 .strengthGrid081{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin-top:16px;
+}
+
+#strengthProgress081 .strengthCard081{
+  background:var(--bg);
+  border-radius:12px;
+  padding:12px;
+}
+
+#strengthProgress081 .strengthValue081{
+  color:var(--green);
+  font-size:26px;
+  font-weight:800;
+  margin:10px 0;
+}
+
+#strengthProgress081 .strengthList081{
+  margin-top:20px;
+}
+
+#strengthProgress081 .strengthRow081{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:14px 0;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+
+#strengthProgress081 .strengthName081{
+  font-size:14px;
+  font-weight:600;
+  overflow-wrap:anywhere;
+}
+
+#strengthProgress081 .strengthDetail081{
+  display:block;
+  font-size:11px;
+  margin-top:5px;
+  color:#b9c5c5;
+}
+
+#strengthProgress081 .strengthRate081{
+  font-size:17px;
+  font-weight:800;
+  white-space:nowrap;
+}
+</style>
+
+<script>
+/* PROGRE Ver.0.8.1 STRENGTH ANALYTICS */
+(()=>{
+  const box = document.getElementById(
+    'analyticsParts081'
+  );
+
+  const chart = document.getElementById(
+    'analyticsChart081'
+  );
+
+  const growth = document.getElementById(
+    'growth'
+  );
+
+  if(!box || !chart || !growth)return;
+
+  if(document.getElementById(
+    'strengthProgress081'
+  ))return;
+
+  const panel = document.createElement('div');
+  panel.id = 'strengthProgress081';
+  chart.after(panel);
+
+  function escape081(value){
+    const el = document.createElement('div');
+    el.textContent = String(value);
+    return el.innerHTML;
+  }
+
+  function rate081(n){
+    if(n === null)return '--';
+
+    const value = Math.round(n*10)/10;
+
+    return (value>0?'+':'')+
+      value.toFixed(1)+'%';
+  }
+
+  function color081(n){
+    if(n === null)return '#94a3b8';
+    if(n>0)return 'var(--green)';
+    if(n<0)return '#ff7676';
+    return '#b9c5c5';
+  }
+
+  function updateStrength081(){
+    const active = box.querySelector('.active');
+
+    const name = active
+      ? active.textContent
+      : '胸';
+
+    const now = new Date();
+    now.setHours(0,0,0,0);
+
+    const start = new Date(now);
+    start.setDate(start.getDate()-29);
+
+    const records = logs.filter(l=>
+      (parts[l.e] || 'その他') === name &&
+      Number.isFinite(dateNumber(l.d)) &&
+      dateNumber(l.d)<=now.getTime()
+    );
+
+    const latest = records.length
+      ? Math.max(...records.map(l=>
+          dateNumber(l.d)
+        ))
+      : null;
+
+    const elapsed = latest === null
+      ? null
+      : Math.round(
+          (now.getTime()-latest)/86400000
+        );
+
+    const normal = records.filter(l=>
+      weightMode058(l)==='normal' &&
+      Number.isFinite(l.w) &&
+      Number.isFinite(l.r) &&
+      l.w>0 &&
+      l.r>0 &&
+      dateNumber(l.d)>=start.getTime()
+    );
+
+    const names = [...new Set(
+      normal.map(l=>l.e)
+    )];
+
+    const results = names.map(e=>{
+      const data = normal.filter(l=>l.e===e);
+
+      const dates = [...new Set(
+        data.map(l=>l.d)
+      )].sort((a,b)=>
+        dateNumber(a)-dateNumber(b)
+      );
+
+      const first = Math.max(
+        ...data.filter(l=>l.d===dates[0])
+          .map(l=>rm(l))
+      );
+
+      const last = Math.max(
+        ...data.filter(l=>
+          l.d===dates[dates.length-1]
+        ).map(l=>rm(l))
+      );
+
+      const change =
+        dates.length>=2 && first>0
+        ? (last-first)/first*100
+        : null;
+
+      return {e,first,last,change};
+    });
+
+    results.sort((a,b)=>
+      (b.change ?? -Infinity) -
+      (a.change ?? -Infinity)
+    );
+
+    const comparable = results.filter(
+      x=>x.change !== null
+    );
+
+    const average = comparable.length
+      ? comparable.reduce(
+          (s,x)=>s+x.change,0
+        )/comparable.length
+      : null;
+
+    panel.innerHTML = `
+      <div class="strengthTitle081">
+        STRENGTH PROGRESS
+      </div>
+
+      <small style="
+        display:block;
+        margin-top:6px;
+      ">筋力成長分析・過去30日間</small>
+
+      <div class="strengthGrid081">
+
+        <div class="strengthCard081">
+          <small>推定MAX変化率</small>
+
+          <div class="strengthValue081"
+            style="color:${color081(average)}">
+            ${rate081(average)}
+          </div>
+
+          <small>
+            ${comparable.length}種目の平均
+          </small>
+        </div>
+
+        <div class="strengthCard081">
+          <small>最終トレーニング</small>
+
+          <div class="strengthValue081">
+            ${elapsed===null
+              ? '--'
+              : elapsed===0
+                ? '今日'
+                : elapsed+'<span style="font-size:13px"> 日前</span>'
+            }
+          </div>
+
+          <small>
+            ${latest===null
+              ? '記録なし'
+              : day(new Date(latest))
+            }
+          </small>
+        </div>
+
+      </div>
+
+      <div class="strengthList081">
+
+        <div class="strengthTitle081">
+          EXERCISE PROGRESS
+        </div>
+
+        <small style="
+          display:block;
+          margin-top:6px;
+          margin-bottom:6px;
+        ">種目別の推定MAX変化</small>
+
+        ${results.length
+          ? results.map(x=>`
+            <div class="strengthRow081">
+
+              <div style="min-width:0">
+                <div class="strengthName081">
+                  ${escape081(x.e)}
+                </div>
+
+                <small class="strengthDetail081">
+                  ${x.change===null
+                    ? round(x.last)+' kg・比較データ不足'
+                    : round(x.first)+' → '+
+                      round(x.last)+' kg'
+                  }
+                </small>
+              </div>
+
+              <div class="strengthRate081"
+                style="color:${color081(x.change)}">
+                ${rate081(x.change)}
+              </div>
+
+            </div>
+          `).join('')
+          : `<small style="
+              display:block;
+              padding:18px 0;
+            ">過去30日間の通常重量の記録がありません</small>`
+        }
+
+      </div>
+
+      <small style="
+        display:block;
+        font-size:11px;
+        line-height:1.7;
+        margin-top:14px;
+      ">
+        推定MAXは目安です。
+        通常重量のみを対象とし、
+        過去30日間の初回と最新の記録を比較します。
+        2日以上の記録がある種目から変化率を算出します。
+      </small>
+    `;
+  }
+
+  new MutationObserver(updateStrength081)
+    .observe(box,{childList:true});
+
+  const previousRenderStrength081 = render;
+
+  render = function(...args){
+    const result =
+      previousRenderStrength081.apply(this,args);
+
+    if(!growth.hidden)updateStrength081();
+
+    return result;
+  };
+
+  updateStrength081();
+})();
+</script>
+
 </body>
 </html>
