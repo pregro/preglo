@@ -11230,7 +11230,14 @@ rename.onclick = () => {
       if(e.target === overlay)overlay.remove();
     };
 
-    menu.append(title,rename,del,cancel);
+    const hide = document.createElement('button');
+hide.textContent = '種目を非表示';
+hide.style.color = 'var(--green)';
+hide.onclick = () => {
+  alert('非表示機能は準備中です');
+};
+
+menu.append(title,rename,del,hide,cancel);
     overlay.append(menu);
     document.body.append(overlay);
   }
