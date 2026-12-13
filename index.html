@@ -1739,7 +1739,9 @@ if(premiumPart){
   fill(
     $('exercise'),
     exercises.filter(e =>
-      (parts[e] || 'その他') === part
+      (parts[e] || 'その他') === part &&
+(typeof isHiddenExercise082 !== 'function' ||
+!isHiddenExercise082(e))
     ),
     old
   );
