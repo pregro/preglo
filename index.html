@@ -10121,7 +10121,11 @@ article.before(button);
 
   add.onclick = ()=>editor();
 
-  open.addEventListener('click',draw);
+  open.addEventListener('click',()=>{
+  routines = read(key, []);
+  if(!Array.isArray(routines))routines = [];
+  draw();
+});
 
   draw();
 
@@ -11019,9 +11023,124 @@ article.before(button);
 
     const rename = document.createElement('button');
     rename.textContent = '名前を変更';
-    rename.onclick = () => {
-      alert('名前変更機能は次の工程で追加します');
-    };
+    
+rename.onclick = () => {
+  overlay.remove();
+
+  if($('routineProgress072')){
+    alert('ルーティン終了後に名前を変更してください');
+    return;
+  }
+
+  if(!isCustom(name))return;
+
+  let next = prompt('新しい種目名',name);
+
+  if(next === null)return;
+
+  next = next.trim();
+
+  if(!next || next === name)return;
+
+  if(
+    exercises.includes(next) ||
+    logs.some(l => l.e === next) ||
+    next in parts ||
+    next in memos
+  ){
+    alert('同じ名前の種目があります');
+    return;
+  }
+
+  const key = 'pregloRoutines072';
+
+  const before = {
+    logs, exercises, parts, memos
+  };
+
+  const keys = [
+    'pregloLogs',
+    'pregloExercises',
+    'pregloParts',
+    'pregloMemos',
+    'pregloCustomParts',
+    'pregloHiddenParts',
+    key
+  ];
+
+  const saved = keys.map(k =>
+    [k,localStorage.getItem(k)]
+  );
+
+  try{
+    const routines = read(key,[]);
+
+    const updated = routines.map(r => ({
+      ...r,
+      items:r.items.map(e =>
+        e === name ? next : e
+      )
+    }));
+
+    logs = logs.map(l =>
+      l.e === name ? {...l,e:next} : l
+    );
+
+    exercises = exercises.map(e =>
+      e === name ? next : e
+    );
+
+    parts = {...parts};
+    memos = {...memos};
+
+    parts[next] = parts[name] || part;
+    delete parts[name];
+
+    if(Object.hasOwn(memos,name)){
+      memos[next] = memos[name];
+      delete memos[name];
+    }
+
+    if(!persist())throw new Error();
+
+    localStorage.setItem(
+      key,JSON.stringify(updated)
+    );
+
+  }catch(e){
+    logs = before.logs;
+    exercises = before.exercises;
+    parts = before.parts;
+    memos = before.memos;
+
+    try{
+      saved.forEach(([k,v])=>{
+        if(v === null){
+          localStorage.removeItem(k);
+        }else{
+          localStorage.setItem(k,v);
+        }
+      });
+    }catch{
+      alert('保存状態を確認してください');
+    }
+
+    alert('名前を変更できませんでした');
+    return;
+  }
+
+  options();
+
+  select.value = next;
+
+  select.dispatchEvent(
+    new Event('change',{bubbles:true})
+  );
+
+  $('message').textContent =
+    '種目名を変更しました';
+};
+
 
     const del = document.createElement('button');
     del.textContent = '種目を削除';
