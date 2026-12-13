@@ -1,0 +1,39 @@
+workflows:
+  ios-build:
+    name: PROGRE iOS Build
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+
+    environment:
+      node: 22
+      xcode: latest
+      cocoapods: default
+
+    scripts:
+      - name: Install dependencies
+        script: |
+          npm install
+
+      - name: Prepare web assets
+        script: |
+          mkdir -p www
+          find . -maxdepth 1 -type f \( -iname "*.html" -o -iname "*.png" -o -iname "*.webp" -o -iname "*.jpg" -o -iname "*.svg" -o -iname "*.css" -o -iname "*.js" \) -exec cp {} www/ \;
+
+      - name: Create iOS project
+        script: |
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Build iOS app
+        script: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+    artifacts:
+      - build/Build/Products/Release-iphoneos/*.app
