@@ -1803,7 +1803,8 @@ backup = function(){
     memos,
     customParts,
     hiddenParts,
-routines: read('pregloRoutines072', [])
+routines: read('pregloRoutines072', []),
+hiddenExercises: hiddenExercises082
   };
 
   const blob = new Blob(
@@ -1828,7 +1829,9 @@ $('restore').onchange = async function(e){
   const previous = {
     logs, exercises, parts, memos,
     customParts, hiddenParts, part,
-routines: localStorage.getItem('pregloRoutines072')
+routines: localStorage.getItem('pregloRoutines072'),
+hiddenExercises: [...hiddenExercises082],
+hiddenExercisesRaw: localStorage.getItem('pregloHiddenExercises082')
   };
 
   try {
@@ -1879,6 +1882,14 @@ if(v.routines !== undefined && (
 )){
   throw Error();
 }
+    if(v.hiddenExercises !== undefined && (
+  !Array.isArray(v.hiddenExercises) ||
+  !v.hiddenExercises.every(x =>
+    typeof x === 'string' && x.trim()
+  )
+)){
+  throw Error();
+}
     if(!confirm(
       '現在のデータを置き換えますか？'
     ))return;
@@ -1908,6 +1919,16 @@ try{
       JSON.stringify(v.routines)
     );
   }
+  if(v.hiddenExercises !== undefined){
+  const next = cleanNames(v.hiddenExercises);
+
+  localStorage.setItem(
+    'pregloHiddenExercises082',
+    JSON.stringify(next)
+  );
+
+  hiddenExercises082 = next;
+}
 }catch{
   routineSaved = false;
 }
@@ -1920,6 +1941,20 @@ if(!routineSaved || !persist()){
       customParts = previous.customParts;
       hiddenParts = previous.hiddenParts;
       part = previous.part;
+  hiddenExercises082 = previous.hiddenExercises;
+
+try{
+  if(previous.hiddenExercisesRaw === null){
+    localStorage.removeItem('pregloHiddenExercises082');
+  }else{
+    localStorage.setItem(
+      'pregloHiddenExercises082',
+      previous.hiddenExercisesRaw
+    );
+  }
+}catch{
+  alert('非表示設定の復旧に失敗しました');
+}
 try{
   if(previous.routines === null){
     localStorage.removeItem('pregloRoutines072');
