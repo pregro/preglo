@@ -11498,6 +11498,80 @@ function setHiddenExercise082(name, hidden){
   refreshHidden082();
 
 })();
-</script>
+
+  // PROGRE Ver.0.8.3 WOLF COLOR SYNC
+(() => {
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+    header > svg image,
+    #progreSplash img {
+      filter: var(--wolfLogoFilter083, none);
+      transition: filter .25s ease;
+    }
+
+    #progreSplash strong {
+      color: var(--green) !important;
+    }
+  `;
+
+  document.head.append(style);
+
+  function syncWolfLogo083(){
+
+    const color = getComputedStyle(
+      document.body
+    ).getPropertyValue('--green').trim();
+
+    const probe = document.createElement('span');
+    probe.style.color = color;
+    probe.hidden = true;
+    document.body.append(probe);
+
+    const rgb = getComputedStyle(probe)
+      .color.match(/[\d.]+/g);
+
+    probe.remove();
+
+    if(!rgb || rgb.length < 3)return;
+
+    const [r,g,b] = rgb.map(Number);
+    const max = Math.max(r,g,b);
+    const min = Math.min(r,g,b);
+    const d = max-min;
+
+    let h = 0;
+
+    if(d){
+      if(max===r)h=((g-b)/d)%6;
+      else if(max===g)h=(b-r)/d+2;
+      else h=(r-g)/d+4;
+
+      h *= 60;
+      if(h<0)h+=360;
+    }
+
+    document.documentElement.style.setProperty(
+      '--wolfLogoFilter083',
+      d
+        ? 'hue-rotate('+(h-191)+'deg)'
+        : 'grayscale(1)'
+    );
+
+  }
+
+  syncWolfLogo083();
+
+  document.addEventListener('click', () => {
+    requestAnimationFrame(syncWolfLogo083);
+  });
+
+  document.addEventListener(
+    'change', syncWolfLogo083
+  );
+
+})();
+    </script>
 </body>
 </html>
