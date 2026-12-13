@@ -11339,5 +11339,130 @@ function setHiddenExercise082(name, hidden){
   }
 }
 </script>
+  <script>
+/* PROGRE Ver.0.8.2 HIDDEN EXERCISE MANAGER */
+(function(){
+
+  const card = document.createElement('article');
+  card.id = 'hiddenExerciseManager082';
+
+  card.innerHTML = `
+    <div class="premiumCaption">
+      HIDDEN EXERCISES
+    </div>
+
+    <div class="premiumTitle">
+      非表示種目の管理
+    </div>
+
+    <div class="premiumLine"></div>
+
+    <small>
+      非表示にした種目を再表示できます。
+      過去の記録やメモは保持されます。
+    </small>
+
+    <div id="hiddenExerciseList082"
+      style="margin-top:16px"></div>
+
+    <small id="hiddenExerciseCount082"
+      style="display:block;margin-top:12px">
+    </small>
+  `;
+
+  $('settings').prepend(card);
+
+  function refreshHidden082(){
+
+    const list = $('hiddenExerciseList082');
+    list.replaceChildren();
+
+    $('hiddenExerciseCount082').textContent =
+      '非表示種目：' +
+      hiddenExercises082.length + '件';
+
+    if(!hiddenExercises082.length){
+
+      const empty = document.createElement('div');
+
+      empty.textContent = '非表示の種目はありません';
+
+      empty.style.cssText =
+        'text-align:center;padding:18px;' +
+        'background:var(--bg);border-radius:12px;' +
+        'font-size:13px;opacity:.7';
+
+      list.append(empty);
+      return;
+    }
+
+    hiddenExercises082.forEach(name => {
+
+      const row = document.createElement('div');
+
+      row.style.cssText =
+        'display:flex;align-items:center;' +
+        'justify-content:space-between;gap:12px;' +
+        'background:var(--bg);padding:14px;' +
+        'border-radius:12px;margin-bottom:10px';
+
+      const info = document.createElement('div');
+
+      info.style.cssText =
+        'flex:1;min-width:0;overflow-wrap:anywhere';
+
+      const title = document.createElement('strong');
+      title.textContent = name;
+
+      const detail = document.createElement('small');
+
+      detail.textContent =
+        (parts[name] || 'その他') + '・非表示中';
+
+      detail.style.cssText =
+        'display:block;margin-top:6px';
+
+      info.append(title,detail);
+
+      const button = document.createElement('button');
+
+      button.textContent = '再表示';
+
+      button.style.cssText =
+        'color:var(--green);background:transparent;' +
+        'border:1px solid var(--green);' +
+        'border-radius:10px;font-size:13px;' +
+        'white-space:nowrap;flex-shrink:0';
+
+      button.onclick = () => {
+
+        if(!setHiddenExercise082(name,false))return;
+
+        options();
+        render();
+        refreshHidden082();
+
+      };
+
+      row.append(info,button);
+      list.append(row);
+
+    });
+
+  }
+
+  new MutationObserver(() => {
+    if(!$('settings').hidden){
+      refreshHidden082();
+    }
+  }).observe($('settings'),{
+    attributes:true,
+    attributeFilter:['hidden']
+  });
+
+  refreshHidden082();
+
+})();
+</script>
 </body>
 </html>
