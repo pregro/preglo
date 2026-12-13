@@ -10954,5 +10954,141 @@ article.before(button);
   font-weight: 600;
 }
 </style>
+  
+<style>
+/* PROGRE Ver.0.8.2 MANAGEMENT DESIGN */
+.partMenu {
+  background: var(--panel) !important;
+}
+
+.partMenu button:nth-of-type(1) {
+  color: var(--green) !important;
+}
+
+.partMenu button:nth-of-type(2) {
+  color: #ff7777 !important;
+}
+
+.partMenu button:nth-of-type(3) {
+  color: #ffffff !important;
+}
+</style>
+
+<script>
+// PROGRE Ver.0.8.2 EXERCISE MANAGEMENT
+(function(){
+
+  const select = $('exercise');
+
+  if(!select)return;
+
+  const wrapper = document.createElement('div');
+
+  select.before(wrapper);
+  wrapper.append(select);
+
+  wrapper.style.touchAction = 'pan-y';
+
+  let timer = null;
+  let held = false;
+  let x = 0;
+  let y = 0;
+
+  function clear(){
+    clearTimeout(timer);
+    timer = null;
+  }
+
+  function isCustom(name){
+    return name &&
+      !Object.values(groups).flat().includes(name);
+  }
+
+  function openMenu(name){
+
+    if(document.querySelector('.partOverlay'))return;
+
+    const overlay = document.createElement('div');
+    overlay.className = 'partOverlay';
+
+    const menu = document.createElement('div');
+    menu.className = 'partMenu';
+
+    const title = document.createElement('h2');
+    title.textContent = name;
+
+    const rename = document.createElement('button');
+    rename.textContent = '名前を変更';
+    rename.onclick = () => {
+      alert('名前変更機能は次の工程で追加します');
+    };
+
+    const del = document.createElement('button');
+    del.textContent = '種目を削除';
+    del.onclick = () => {
+      alert('削除機能は次の工程で追加します');
+    };
+
+    const cancel = document.createElement('button');
+    cancel.textContent = 'キャンセル';
+    cancel.onclick = () => overlay.remove();
+
+    overlay.onclick = e => {
+      if(e.target === overlay)overlay.remove();
+    };
+
+    menu.append(title,rename,del,cancel);
+    overlay.append(menu);
+    document.body.append(overlay);
+  }
+
+  wrapper.addEventListener('pointerdown',e=>{
+
+    clear();
+    held = false;
+
+    const name = select.value;
+
+    if(!isCustom(name))return;
+
+    x = e.clientX;
+    y = e.clientY;
+
+    timer = setTimeout(()=>{
+
+      held = true;
+      select.blur();
+      openMenu(name);
+
+    },600);
+
+  });
+
+  wrapper.addEventListener('pointermove',e=>{
+    if(
+      Math.abs(e.clientX-x)>10 ||
+      Math.abs(e.clientY-y)>10
+    )clear();
+  });
+
+  wrapper.addEventListener('pointerup',clear);
+  wrapper.addEventListener('pointercancel',clear);
+  wrapper.addEventListener('pointerleave',clear);
+
+  wrapper.addEventListener('contextmenu',e=>{
+    if(isCustom(select.value))e.preventDefault();
+  });
+
+  wrapper.addEventListener('click',e=>{
+    if(held){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      held = false;
+    }
+  },true);
+
+})();
+</script>
+
 </body>
 </html>
