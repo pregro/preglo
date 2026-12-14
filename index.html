@@ -11586,5 +11586,48 @@ if(location.hostname === 'preglo.pages.dev'){
   document.body.appendChild(beacon);
 }
 </script>
+  <!-- PROGRE SUPPORT EMAIL -->
+<script>
+(() => {
+  const card = document.getElementById('support057');
+  if (!card || document.getElementById('supportEmail')) return;
+
+  const box = document.createElement('div');
+  box.id = 'supportEmail';
+
+  box.innerHTML = `
+    <div style="
+      border-top:1px solid rgba(255,255,255,.12);
+      margin-top:18px;
+      padding-top:18px;
+    ">
+      <div class="premiumCaption">SUPPORT EMAIL</div>
+
+      <strong>メールでお問い合わせ</strong>
+
+      <p style="font-size:12px;opacity:.8;">
+        不具合報告・ご意見・ご質問など
+      </p>
+
+      <a href="mailto:progresupport@gmail.com?subject=PROGRE"
+         style="
+           display:block;
+           padding:14px 8px;
+           border:1px solid var(--green);
+           border-radius:12px;
+           color:var(--green);
+           text-align:center;
+           text-decoration:none;
+           font-size:13px;
+           overflow-wrap:anywhere;
+         ">
+        progresupport@gmail.com
+      </a>
+    </div>
+  `;
+
+  card.appendChild(box);
+})();
+</script>
 </body>
 </html>
