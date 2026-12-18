@@ -11743,5 +11743,148 @@ if(location.hostname === 'preglo.pages.dev'){
 
 })();
 </script>
+  
+<style>
+/* PROGRE Ver.0.8.4 Quick Set */
+#quickSet084 {
+  background: var(--bg);
+  border: 1px solid var(--green);
+  border-radius: 14px;
+  padding: 12px;
+  margin-top: 14px;
+}
+
+#quickSet084 h3 {
+  font-size: 15px;
+  color: var(--green);
+  margin: 0 0 14px;
+}
+
+#quickSet084 .primary {
+  margin-top: 14px;
+}
+</style>
+
+<script>
+// PROGRE Ver.0.8.4 Quick Set
+(function(){
+
+  const panel = document.createElement('div');
+  panel.id = 'quickSet084';
+
+  panel.innerHTML = `
+    <h3 id="quickTitle084">次のセット</h3>
+    <small id="quickMode084"></small>
+
+    <div class="row" style="margin-top:10px">
+
+      <div id="quickWeightBox084">
+        <label>重量（kg）</label>
+        <div class="stepper">
+          <button type="button" data-id="quickWeight084" data-n="-1.25">−</button>
+          <input id="quickWeight084"
+            type="number" min="0"
+            step="any" inputmode="decimal">
+          <button type="button" data-id="quickWeight084" data-n="1.25">＋</button>
+        </div>
+      </div>
+
+      <div>
+        <label>レップ数</label>
+        <div class="stepper">
+          <button type="button" data-id="quickReps084" data-n="-1">−</button>
+          <input id="quickReps084"
+            type="number" min="1"
+            inputmode="numeric">
+          <button type="button" data-id="quickReps084" data-n="1">＋</button>
+        </div>
+      </div>
+
+    </div>
+
+    <button type="button"
+      class="primary"
+      id="quickSave084">
+      ✓ セットを記録する
+    </button>
+  `;
+
+  $('today').after(panel);
+
+  function updateQuick084(){
+
+    const name = $('exercise').value;
+
+    const sets = logs.filter(l =>
+      l.e === name && l.d === day()
+    );
+
+    panel.hidden = !name || !sets.length;
+
+    const mode = window.getWeightMode058();
+
+    const names = {
+      normal: '通常重量',
+      bodyweight: '自重（BW）',
+      weighted: '自重＋加重',
+      assisted: 'アシスト'
+    };
+
+    $('quickMode084').textContent = names[mode];
+
+    $('quickWeightBox084').hidden =
+      mode === 'bodyweight';
+
+    $('quickTitle084').textContent =
+      '次のセット：SET ' + (sets.length + 1);
+
+    $('quickSave084').textContent =
+      '✓ SET ' + (sets.length + 1) + ' を記録する';
+
+    $('quickWeight084').value = $('weight').value;
+    $('quickReps084').value = $('reps').value;
+  }
+
+  panel.querySelectorAll('[data-n]')
+    .forEach(b => {
+      b.onclick = () => {
+        adjust(b.dataset.id, Number(b.dataset.n));
+
+        if(b.dataset.id === 'quickReps084'){
+          $('quickReps084').value = Math.max(
+            1, Math.round(Number($('quickReps084').value))
+          );
+        }
+      };
+    });
+
+  $('quickSave084').onclick = () => {
+
+    $('weight').value = $('quickWeight084').value;
+    $('reps').value = $('quickReps084').value;
+
+    save();
+  };
+
+  const beforeQuickRender084 = render;
+
+  render = function(...args){
+    const result =
+      beforeQuickRender084.apply(this,args);
+
+    updateQuick084();
+
+    return result;
+  };
+
+  $('weightTypes058').addEventListener(
+    'click', updateQuick084
+  );
+
+  updateQuick084();
+
+})();
+</script>
+
 </body>
 </html>
