@@ -12075,6 +12075,183 @@ if(location.hostname === 'preglo.pages.dev'){
 
 })();
 </script>
+<style>
+/* PROGRE Ver.0.8.4 Timer Switch */
 
+.timerHeader084 {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+
+.timerHeader084 h2 {
+  margin:8px 0 12px;
+}
+
+#timerSwitch084 {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 0;
+  min-height:44px;
+  background:transparent;
+  font-size:12px;
+  font-weight:bold;
+  color:var(--green);
+}
+
+#timerTrack084 {
+  position:relative;
+  width:44px;
+  height:26px;
+  border-radius:20px;
+  background:#666;
+  transition:background .2s;
+}
+
+#timerTrack084::after {
+  content:'';
+  position:absolute;
+  top:3px;
+  left:3px;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:#fff;
+  transition:transform .2s;
+}
+
+#timerSwitch084[aria-checked="true"]
+#timerTrack084 {
+  background:var(--green);
+}
+
+#timerSwitch084[aria-checked="true"]
+#timerTrack084::after {
+  transform:translateX(18px);
+  background:var(--bg);
+}
+
+.timerDisabled084 #clock {
+  opacity:.4;
+}
+
+.timerDisabled084 .row {
+  opacity:.4;
+}
+
+</style>
+
+<script>
+// PROGRE Ver.0.8.4 Timer Switch
+(function(){
+
+  const clock = $('clock');
+  if(!clock)return;
+
+  const panel = clock.closest('article');
+  const title = panel.querySelector('h2');
+  const hint = panel.querySelector('small');
+
+  let enabled = read(
+    'pregloTimerEnabled084',true
+  ) !== false;
+
+  const header = document.createElement('div');
+  header.className = 'timerHeader084';
+
+  title.before(header);
+  header.append(title);
+
+  const toggle = document.createElement('button');
+  toggle.id = 'timerSwitch084';
+  toggle.type = 'button';
+
+  toggle.setAttribute('role','switch');
+  toggle.setAttribute(
+    'aria-label','インターバルタイマー'
+  );
+
+  toggle.innerHTML = `
+    <span id="timerState084"></span>
+    <span id="timerTrack084"></span>
+  `;
+
+  header.append(toggle);
+
+  const originalStart = startTimer;
+
+  startTimer = function(...args){
+    if(!enabled)return;
+    return originalStart.apply(this,args);
+  };
+
+  function updateTimer084(){
+
+    toggle.setAttribute(
+      'aria-checked',String(enabled)
+    );
+
+    $('timerState084').textContent =
+      enabled ? 'ON' : 'OFF';
+
+    panel.classList.toggle(
+      'timerDisabled084',!enabled
+    );
+
+    panel.querySelectorAll(
+      '.row input,.row button'
+    ).forEach(el=>{
+      el.disabled = !enabled;
+    });
+
+    if(!enabled){
+
+      stopTimer();
+
+      clock.textContent = 'OFF';
+
+      if($('wolfMini062')){
+        $('wolfMini062').hidden = true;
+      }
+
+    }else if(!deadline){
+
+      const n = Number($('seconds').value);
+
+      clock.textContent =
+        String(Math.floor(n/60)).padStart(2,'0')
+        + ':' +
+        String(n%60).padStart(2,'0');
+    }
+
+    if(hint){
+      hint.textContent = enabled
+        ? '秒数を設定・セット記録後に自動開始'
+        : 'タイマーは無効になっています';
+    }
+  }
+
+  toggle.onclick = function(){
+
+    enabled = !enabled;
+
+    try{
+      localStorage.setItem(
+        'pregloTimerEnabled084',
+        JSON.stringify(enabled)
+      );
+    }catch(e){
+      console.warn(e);
+    }
+
+    updateTimer084();
+  };
+
+  updateTimer084();
+
+})();
+</script>
 </body>
 </html>
