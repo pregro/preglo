@@ -11650,7 +11650,7 @@ if(location.hostname === 'preglo.pages.dev'){
     }, true);
 
     input.addEventListener('focus', () => {
-      input.select();
+      // input.select();
     });
 
     input.addEventListener('keydown', e => {
@@ -11665,5 +11665,16 @@ if(location.hostname === 'preglo.pages.dev'){
 
 })();
 </script>
+  <style>
+/* PROGRE Ver.0.8.4 Input Design */
+
+#weight:focus,
+#reps:focus {
+  outline: 2px solid var(--green) !important;
+  outline-offset: 0;
+  box-shadow: none !important;
+  caret-color: var(--green);
+}
+</style>
 </body>
 </html>
