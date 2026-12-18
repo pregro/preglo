@@ -11885,6 +11885,111 @@ if(location.hostname === 'preglo.pages.dev'){
 
 })();
 </script>
+<style>
+/* PROGRE Ver.0.8.4 Quick Copy */
 
+#today .copyButton084 {
+  display: block;
+  color: var(--green);
+  border: 1px solid var(--green);
+  background: transparent;
+  font-size: 12px;
+  padding: 6px 12px;
+  margin-top: 8px;
+  border-radius: 8px;
+}
+
+#quickCopyStatus084 {
+  color: var(--green);
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+</style>
+
+<script>
+// PROGRE Ver.0.8.4 Quick Copy
+(function(){
+
+  const status = document.createElement('div');
+
+  status.id = 'quickCopyStatus084';
+  status.hidden = true;
+
+  $('quickTitle084').after(status);
+
+  const beforeCopyList084 = list;
+
+  list = function(el,a,editable=true){
+
+    beforeCopyList084(el,a,editable);
+
+    if(el !== $('today'))return;
+
+    status.hidden = true;
+
+    const rows = el.querySelectorAll('.line');
+
+    if(rows.length !== a.length)return;
+
+    rows.forEach((row,i)=>{
+
+      const log = a[i];
+
+      const copy = document.createElement('button');
+
+      copy.type = 'button';
+      copy.className = 'copyButton084';
+      copy.textContent = '⎘ コピー';
+
+      copy.onclick = ()=>{
+
+        const mode = weightMode058(log);
+
+        const modeButton = document.querySelector(
+          '#weightTypes058 [data-mode="'+mode+'"]'
+        );
+
+        if(modeButton)modeButton.click();
+
+        const w = mode === 'bodyweight'
+          ? 0 : log.w;
+
+        $('weight').value = w;
+        $('reps').value = log.r;
+
+        $('quickWeight084').value = w;
+        $('quickReps084').value = log.r;
+
+        status.textContent =
+          '✓ SET '+(i+1)+' からコピーしました';
+
+        status.hidden = false;
+
+        $('quickSet084').scrollIntoView({
+          behavior:'smooth',
+          block:'center'
+        });
+
+      };
+
+      row.firstElementChild.append(copy);
+
+      const valueButton =
+        row.firstElementChild.querySelector(
+          'button:not(.copyButton084)'
+        );
+
+      if(valueButton){
+        valueButton.onclick = ()=>copy.click();
+      }
+
+    });
+
+  };
+
+  render();
+
+})();
+</script>
 </body>
 </html>
