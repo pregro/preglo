@@ -11676,5 +11676,21 @@ if(location.hostname === 'preglo.pages.dev'){
   caret-color: var(--green);
 }
 </style>
+  <script>
+// PROGRE Ver.0.8.4 Set Layout
+(function(){
+
+  const todayCard =
+    document.getElementById('today')?.closest('article');
+
+  const recordCard =
+    document.getElementById('weight')?.closest('article');
+
+  if(todayCard && recordCard){
+    recordCard.after(todayCard);
+  }
+
+})();
+</script>
 </body>
 </html>
