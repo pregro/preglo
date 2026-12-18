@@ -11991,5 +11991,90 @@ if(location.hostname === 'preglo.pages.dev'){
 
 })();
 </script>
+  
+<style>
+/* PROGRE Ver.0.8.4 Compact Set */
+
+#today .line {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 0;
+}
+
+#today .setActions084 {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 6px;
+}
+
+#today .setActions084 button {
+  width: 100%;
+  margin: 0;
+  padding: 8px 4px;
+  min-height: 36px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+#today .latestSet084 {
+  padding: 10px !important;
+}
+</style>
+
+<script>
+// PROGRE Ver.0.8.4 Compact Set
+(function(){
+
+  const beforeCompact084 = list;
+
+  list = function(el,a,editable=true){
+
+    beforeCompact084(el,a,editable);
+
+    if(el !== $('today'))return;
+
+    el.querySelectorAll('.line').forEach(row=>{
+
+      row.querySelectorAll('.pr').forEach(p=>{
+        if(p.textContent.trim()==='セット記録完了！'){
+          p.remove();
+        }
+      });
+
+      const copy = row.querySelector('.copyButton084');
+
+      const buttons = [...row.children].filter(
+        x=>x.tagName==='BUTTON'
+      );
+
+      const edit = buttons.find(
+        b=>b.textContent.trim()==='編集'
+      );
+
+      const del = buttons.find(
+        b=>b.textContent.trim()==='削除'
+      );
+
+      if(!copy || !edit || !del)return;
+
+      const actions = document.createElement('div');
+
+      actions.className = 'setActions084';
+
+      actions.append(copy,edit,del);
+
+      row.append(actions);
+
+    });
+
+  };
+
+  render();
+
+})();
+</script>
+
 </body>
 </html>
