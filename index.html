@@ -11692,5 +11692,56 @@ if(location.hostname === 'preglo.pages.dev'){
 
 })();
 </script>
+  <style>
+/* PROGRE Ver.0.8.4 Latest Set */
+
+#today .latestSet084 {
+  border: 1px solid var(--green) !important;
+  border-radius: 12px;
+  padding: 12px 8px !important;
+  margin: 6px 0;
+}
+
+#today .latestLabel084 {
+  display: block;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+</style>
+
+<script>
+// PROGRE Ver.0.8.4 Latest Set
+(function(){
+
+  const beforeList084 = list;
+
+  list = function(el,a,editable=true){
+
+    beforeList084(el,a,editable);
+
+    if(el !== $('today'))return;
+
+    const rows = el.querySelectorAll('.line');
+    const latest = rows[rows.length-1];
+
+    if(!latest)return;
+
+    latest.classList.add('latestSet084');
+
+    const label = document.createElement('small');
+
+    label.className = 'latestLabel084';
+    label.textContent = '✓ 最新の記録';
+
+    latest.firstElementChild.prepend(label);
+
+  };
+
+  render();
+
+})();
+</script>
 </body>
 </html>
