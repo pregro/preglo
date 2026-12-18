@@ -8543,7 +8543,7 @@ document.querySelectorAll(
 
     el.textContent = el.textContent.replace(
       /Ver\.0\.6\.7/g,
-            'Ver.0.8.3'
+            'Ver.0.9.1'
     );
   });
 
@@ -12815,5 +12815,483 @@ if(location.hostname === 'preglo.pages.dev'){
 
 })();
 </script>
+  
+<style>
+/* PROGRE 0.9.1 SMART COMPARE */
+
+.compareHeader091 {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:12px;
+}
+
+.compareHeader091 h2 {
+  margin:0;
+}
+
+#compareButton091 {
+  padding:9px 12px;
+  border-radius:9px;
+  font-size:12px;
+  font-weight:bold;
+  color:var(--green);
+  background:var(--bg);
+  border:1px solid var(--green);
+  white-space:nowrap;
+}
+
+#compareButton091.active {
+  background:var(--green);
+  color:var(--bg);
+}
+
+.compareHead091,
+.compareRow091 {
+  display:grid;
+  grid-template-columns:.65fr 1fr 1fr 1.1fr;
+  align-items:center;
+  gap:4px;
+  text-align:center;
+}
+
+.compareHead091 {
+  font-size:11px;
+  color:#94a3b8;
+  padding:8px 2px;
+}
+
+.compareRow091 {
+  background:var(--bg);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:10px;
+  padding:14px 4px;
+  margin-bottom:6px;
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+}
+
+.compareRow091 > * {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+.compareLatest091 {
+  border-color:var(--green);
+}
+
+.compareOld091 {
+  color:#94a3b8;
+}
+
+.comparePlus091 {
+  color:var(--green);
+}
+
+.compareMinus091 {
+  color:#ff7676;
+}
+
+.compareNeutral091 {
+  color:#94a3b8;
+}
+
+#compareSummary091 {
+  border-top:1px solid rgba(255,255,255,.12);
+  padding-top:14px;
+  margin-top:14px;
+}
+
+.compareTotals091 {
+  display:grid;
+  grid-template-columns:1fr auto 1fr auto;
+  align-items:center;
+  gap:8px;
+  margin-top:10px;
+}
+
+.compareTotals091 strong {
+  display:block;
+  font-size:16px;
+  overflow-wrap:anywhere;
+}
+
+.compareTotals091 small {
+  font-size:11px;
+}
+
+#compareRate091 {
+  font-size:19px;
+  font-weight:bold;
+}
+
+#compareNote091 {
+  display:block;
+  margin-top:10px;
+  font-size:11px;
+  line-height:1.6;
+  color:#94a3b8;
+}
+</style>
+
+<script>
+// PROGRE 0.9.1 SMART COMPARE
+
+(function(){
+
+  const today = $('today');
+  const card = $('smartToday090');
+
+  if(!today || !card ||
+     $('compareButton091'))return;
+
+  const heading = card.querySelector('h2');
+
+  if(!heading)return;
+
+  let comparing = false;
+
+  const header = document.createElement('div');
+  header.className = 'compareHeader091';
+
+  heading.before(header);
+  header.append(heading);
+
+  const button = document.createElement('button');
+
+  button.id = 'compareButton091';
+  button.type = 'button';
+  button.textContent = '⇄ 前回比較';
+  button.setAttribute('aria-pressed','false');
+
+  header.append(button);
+
+  const panel = document.createElement('div');
+
+  panel.id = 'comparePanel091';
+  panel.hidden = true;
+
+  today.after(panel);
+
+  const volume = $('volume');
+  const totalVolume = $('totalVolume');
+
+  function number091(n){
+
+    return Number(
+      n.toFixed(2)
+    ).toLocaleString('ja-JP');
+
+  }
+
+  function signed091(n,suffix){
+
+    return (n>0?'+':'')+
+      number091(n)+suffix;
+
+  }
+
+  function color091(n){
+
+    return n>0?'comparePlus091':
+      n<0?'compareMinus091':
+      'compareNeutral091';
+
+  }
+
+  function cell091(text,className=''){
+
+    const el = document.createElement('span');
+
+    el.textContent = text;
+    el.className = className;
+
+    return el;
+
+  }
+
+  function setText091(log){
+
+    if(!log)return '―';
+
+    const mode = weightMode058(log);
+
+    if(mode==='bodyweight'){
+      return 'BW×'+log.r;
+    }
+
+    if(mode==='weighted'){
+      return 'BW+'+log.w+'×'+log.r;
+    }
+
+    if(mode==='assisted'){
+      return '補助'+log.w+'×'+log.r;
+    }
+
+    return log.w+'×'+log.r;
+
+  }
+
+  // 通常重量のみ総負荷量を比較
+
+  function comparable091(a,b){
+
+    return !!a && !!b &&
+      weightMode058(a)==='normal' &&
+      weightMode058(b)==='normal';
+
+  }
+
+  function load091(log){
+
+    return Number(log.w)*Number(log.r);
+
+  }
+
+  function drawCompare091(){
+
+    button.classList.toggle(
+      'active',comparing
+    );
+
+    button.textContent = comparing
+      ? '⇄ 比較中'
+      : '⇄ 前回比較';
+
+    button.setAttribute(
+      'aria-pressed',String(comparing)
+    );
+
+    today.hidden = comparing;
+    panel.hidden = !comparing;
+
+    if(volume)volume.hidden = comparing;
+
+    if(totalVolume){
+      totalVolume.hidden = comparing;
+    }
+
+    if(!comparing)return;
+
+    panel.replaceChildren();
+
+    const exercise = $('exercise').value;
+    const date = day();
+
+    const all = logs.filter(l=>
+      l.e===exercise
+    );
+
+    const current = all.filter(l=>
+      l.d===date
+    );
+
+    const past = all.filter(l=>
+      dateNumber(l.d)<dateNumber(date)
+    );
+
+    const previousDate = [...new Set(
+      past.map(l=>l.d)
+    )].sort((a,b)=>
+      dateNumber(b)-dateNumber(a)
+    )[0];
+
+    const previous = past.filter(l=>
+      l.d===previousDate
+    );
+
+    const count = Math.max(
+      current.length,previous.length
+    );
+
+    if(!count){
+
+      panel.append(
+        cell091(
+          '比較できる記録がありません',
+          'compareNeutral091'
+        )
+      );
+
+      return;
+    }
+
+    const dateLabel = document.createElement('small');
+
+    dateLabel.textContent = previousDate
+      ? '前回：'+previousDate
+      : '前回の記録なし';
+
+    panel.append(dateLabel);
+
+    const head = document.createElement('div');
+
+    head.className = 'compareHead091';
+
+    ['SET','前回','今回','増減']
+      .forEach(t=>head.append(cell091(t)));
+
+    panel.append(head);
+
+    let oldTotal = 0;
+    let newTotal = 0;
+    let matched = 0;
+
+    for(let i=0;i<count;i++){
+
+      const a = previous[i];
+      const b = current[i];
+
+      const row = document.createElement('div');
+
+      row.className = 'compareRow091';
+
+      if(b && i===current.length-1){
+
+        row.classList.add(
+          'compareLatest091'
+        );
+      }
+
+      let difference = '―';
+      let color = 'compareNeutral091';
+
+      if(comparable091(a,b)){
+
+        const oldLoad = load091(a);
+        const newLoad = load091(b);
+
+        const delta = newLoad-oldLoad;
+
+        difference = signed091(delta,'kg');
+        color = color091(delta);
+
+        oldTotal += oldLoad;
+        newTotal += newLoad;
+        matched++;
+
+      }
+
+      row.append(
+
+        cell091(
+          String(i+1).padStart(2,'0')
+        ),
+
+        cell091(
+          setText091(a),
+          'compareOld091'
+        ),
+
+        cell091(setText091(b)),
+
+        cell091(difference,color)
+
+      );
+
+      panel.append(row);
+
+    }
+
+    const summary = document.createElement('div');
+
+    summary.id = 'compareSummary091';
+
+    if(matched){
+
+      const delta = newTotal-oldTotal;
+
+      const rate = oldTotal>0
+        ? delta/oldTotal*100
+        : null;
+
+      summary.innerHTML = `
+        <small>
+          同じ${matched}セットでの総負荷量比較
+        </small>
+
+        <div class="compareTotals091">
+
+          <div>
+            <small>前回</small>
+            <strong>
+              ${number091(oldTotal)}kg
+            </strong>
+          </div>
+
+          <span>→</span>
+
+          <div>
+            <small>今回</small>
+            <strong>
+              ${number091(newTotal)}kg
+            </strong>
+          </div>
+
+          <span id="compareRate091"
+            class="${color091(delta)}">
+            ${rate===null
+              ? '―'
+              : signed091(
+                  Math.round(rate*10)/10,
+                  '%'
+                )}
+          </span>
+
+        </div>
+      `;
+
+    }else{
+
+      summary.append(
+        cell091(
+          '総負荷量を比較できるセットがありません',
+          'compareNeutral091'
+        )
+      );
+
+    }
+
+    const note = document.createElement('small');
+
+    note.id = 'compareNote091';
+
+    note.textContent =
+      '増減は通常重量の総負荷量（重量×回数）を比較。未記録・自重・加重・アシストは増減計算の対象外です。';
+
+    summary.append(note);
+    panel.append(summary);
+
+  }
+
+  button.onclick = function(){
+
+    comparing = !comparing;
+
+    drawCompare091();
+
+  };
+
+  // 既存の表示更新処理を維持
+
+  const oldRender091 = render;
+
+  render = function(...args){
+
+    const result =
+      oldRender091.apply(this,args);
+
+    drawCompare091();
+
+    return result;
+
+  };
+
+  drawCompare091();
+
+})();
+</script>
+
 </body>
 </html>
