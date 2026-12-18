@@ -11629,5 +11629,41 @@ if(location.hostname === 'preglo.pages.dev'){
   card.appendChild(box);
 })();
 </script>
+  <script>
+// PROGRE Ver.0.8.4 - Direct Input
+(function(){
+
+  ['weight','reps'].forEach(id => {
+
+    const input = document.getElementById(id);
+    if(!input) return;
+
+    input.readOnly = false;
+
+    input.inputMode = id === 'weight'
+      ? 'decimal'
+      : 'numeric';
+
+    input.addEventListener('click', e => {
+      e.stopImmediatePropagation();
+      input.focus();
+    }, true);
+
+    input.addEventListener('focus', () => {
+      input.select();
+    });
+
+    input.addEventListener('keydown', e => {
+      if(e.key === 'Enter'){
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        input.blur();
+      }
+    }, true);
+
+  });
+
+})();
+</script>
 </body>
 </html>
