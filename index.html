@@ -12253,5 +12253,567 @@ if(location.hostname === 'preglo.pages.dev'){
 
 })();
 </script>
+  <style>
+/* PROGRE 0.9.0 SMART TRAINING UI */
+
+#quickSet084 {
+  display:none !important;
+}
+
+#smartStats090 {
+  border:1px solid rgba(128,128,128,.18);
+  border-radius:18px;
+  padding:14px;
+  background:var(--panel);
+  margin:12px 0;
+}
+
+#smartStats090 h2 {
+  font-size:22px;
+  margin:8px 0 16px;
+  overflow-wrap:anywhere;
+}
+
+.smartStatsGrid090 {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+}
+
+.smartStat090 {
+  background:var(--bg);
+  border-radius:12px;
+  padding:12px 7px;
+  min-width:0;
+}
+
+.smartStat090 small {
+  font-size:10px;
+}
+
+.smartStat090 .stat {
+  font-size:clamp(14px,4.5vw,22px) !important;
+  margin-top:6px;
+  overflow-wrap:anywhere;
+}
+
+#smartPrevious090 summary {
+  cursor:pointer;
+  font-weight:bold;
+  padding:6px 0;
+}
+
+#smartToday090 {
+  border-radius:18px;
+  padding:14px;
+}
+
+.smartHead090,
+.smartSet090 {
+  display:grid;
+  grid-template-columns:40px minmax(0,1fr) 45px 84px;
+  gap:4px;
+  align-items:center;
+  text-align:center;
+}
+
+.smartHead090 {
+  font-size:11px;
+  opacity:.7;
+  padding:8px 0;
+}
+
+.smartSet090 {
+  background:var(--bg);
+  border:1px solid transparent;
+  border-radius:10px;
+  margin:5px 0;
+  padding:5px 3px;
+  min-height:48px;
+}
+
+.smartLatest090 {
+  border-color:var(--green);
+}
+
+.smartSet090 strong {
+  font-size:17px;
+  overflow-wrap:anywhere;
+}
+
+.smartActions090 {
+  display:flex;
+  gap:4px;
+}
+
+.smartActions090 button {
+  flex:1;
+  min-width:0;
+  padding:8px 2px;
+  min-height:38px;
+  font-size:17px;
+}
+
+.smartMenu090 {
+  grid-column:1/-1;
+  display:flex;
+  gap:6px;
+  padding:6px;
+}
+
+.smartMenu090 button {
+  flex:1;
+  font-size:13px;
+}
+
+.smartPR090 {
+  grid-column:1/-1;
+  color:var(--green);
+  font-size:11px;
+  text-align:left;
+  padding:4px;
+}
+
+#smartInput090 {
+  border:1px solid var(--green);
+  border-radius:14px;
+  background:var(--bg);
+  padding:12px;
+  margin-top:16px;
+}
+
+#smartInput090 .stepper {
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+}
+
+#smartInput090 .stepper input {
+  grid-column:1/-1;
+  grid-row:1;
+  min-height:60px;
+  font-size:30px !important;
+  font-weight:bold;
+  color:var(--green);
+  text-align:center;
+}
+
+#smartInput090 .stepper button {
+  min-height:44px;
+  font-size:22px;
+}
+
+#smartInput090 label {
+  font-size:12px;
+}
+
+#smartInput090 .primary {
+  min-height:54px;
+  border-radius:12px;
+  font-size:16px;
+}
+
+#smartMode090 {
+  width:auto;
+  max-width:145px;
+  font-size:13px !important;
+  padding:10px 6px;
+}
+
+#smartTitle090 {
+  color:var(--green);
+  font-size:17px;
+  margin:0;
+}
+
+#smartInput090 #message {
+  font-size:12px;
+  text-align:center;
+}
+
+#smartInput090 #message:empty {
+  display:none;
+}
+</style>
+
+<script>
+// PROGRE 0.9.0 SMART TRAINING UI
+(function(){
+
+  if($('smartInput090'))return;
+
+  const today = $('today');
+  const previous = $('previous');
+  const weight = $('weight');
+  const reps = $('reps');
+  const best = $('best');
+  const max = $('max');
+
+  const todayCard = today.closest('article');
+  const previousCard = previous.closest('article');
+  const inputCard = weight.closest('article');
+  const statsRow = best.closest('article').parentElement;
+
+  const saveButton = inputCard.querySelector(
+    'button[onclick="save()"]'
+  );
+
+  const modeButtons = $('weightTypes058');
+
+  if(!saveButton || !modeButtons)return;
+
+  const modes = {
+    normal:'通常重量',
+    bodyweight:'自重（BW）',
+    weighted:'自重＋加重',
+    assisted:'アシスト'
+  };
+
+  // 種目・成長指標カード
+
+  const stats = document.createElement('div');
+
+  stats.id = 'smartStats090';
+
+  stats.innerHTML = `
+    <small id="smartPart090"
+      style="color:var(--green)"></small>
+
+    <h2 id="smartExercise090"></h2>
+
+    <div class="smartStatsGrid090">
+      <div class="smartStat090" id="smartBest090">
+        <small>最高重量</small>
+      </div>
+
+      <div class="smartStat090" id="smartMax090">
+        <small>推定MAX</small>
+      </div>
+
+      <div class="smartStat090">
+        <small>今日のセット</small>
+        <div class="stat" id="smartCount090">0</div>
+      </div>
+    </div>
+  `;
+
+  statsRow.before(stats);
+
+  $('smartBest090').append(best);
+  $('smartMax090').append(max);
+
+  statsRow.hidden = true;
+
+  // 前回のセットを折りたたむ
+
+  const details = document.createElement('details');
+
+  details.id = 'smartPrevious090';
+
+  const summary = document.createElement('summary');
+
+  summary.textContent = '前回のトレーニング';
+
+  details.append(summary,previous);
+
+  previousCard.append(details);
+
+  const oldHeading = previousCard.querySelector('h2');
+
+  if(oldHeading)oldHeading.hidden = true;
+
+  // 既存入力欄を一本化
+
+  todayCard.id = 'smartToday090';
+
+  inputCard.id = 'smartInput090';
+
+  todayCard.after(inputCard);
+
+  const modeHeader = document.createElement('div');
+
+  modeHeader.style.cssText =
+    'display:flex;align-items:center;'+
+    'justify-content:space-between;'+
+    'gap:6px;margin-bottom:14px';
+
+  modeHeader.innerHTML = `
+    <h3 id="smartTitle090">NEXT SET 01</h3>
+    <select id="smartMode090"
+      aria-label="重量タイプ"></select>
+  `;
+
+  inputCard.prepend(modeHeader);
+
+  const select = $('smartMode090');
+
+  Object.entries(modes).forEach(([key,name])=>{
+    select.add(new Option(name,key));
+  });
+
+  modeButtons.parentElement.hidden = true;
+
+  select.onchange = ()=>{
+
+    const b = modeButtons.querySelector(
+      '[data-mode="'+select.value+'"]'
+    );
+
+    if(b)b.click();
+
+    weight.dispatchEvent(
+      new Event('input',{bubbles:true})
+    );
+
+    sync090();
+  };
+
+  // セットのコピー
+
+  function copy090(log,index,old){
+
+    const mode = weightMode058(log);
+
+    const b = modeButtons.querySelector(
+      '[data-mode="'+mode+'"]'
+    );
+
+    if(b && window.getWeightMode058()!==mode){
+      b.click();
+    }
+
+    weight.value =
+      mode==='bodyweight'?0:log.w;
+
+    reps.value = log.r;
+
+    [weight,reps].forEach(el=>{
+      el.dispatchEvent(
+        new Event('input',{bubbles:true})
+      );
+    });
+
+    sync090();
+
+    $('message').textContent =
+      '✓ '+(old?'前回の':'')+
+      'SET '+(index+1)+' からコピー';
+
+    inputCard.scrollIntoView({
+      behavior:'smooth',
+      block:'center'
+    });
+  }
+
+  function button090(text,label,action){
+
+    const b = document.createElement('button');
+
+    b.type = 'button';
+    b.textContent = text;
+    b.setAttribute('aria-label',label);
+    b.onclick = action;
+
+    return b;
+  }
+
+  // コンパクトなセット一覧
+
+  function draw090(el,a,editable){
+
+    el.replaceChildren();
+
+    if(!a.length){
+
+      const empty = document.createElement('small');
+
+      empty.textContent = 'まだ記録がありません';
+
+      el.append(empty);
+
+      return;
+    }
+
+    if(el===previous){
+
+      const date = document.createElement('small');
+
+      date.textContent = a[0].d;
+
+      el.append(date);
+    }
+
+    const head = document.createElement('div');
+
+    head.className = 'smartHead090';
+
+    head.innerHTML = `
+      <span>SET</span>
+      <span>重量</span>
+      <span>REPS</span>
+      <span>操作</span>
+    `;
+
+    el.append(head);
+
+    a.forEach((log,i)=>{
+
+      const row = document.createElement('div');
+
+      row.className = 'smartSet090';
+
+      if(el===today && i===a.length-1){
+        row.classList.add('smartLatest090');
+      }
+
+      const number = document.createElement('small');
+
+      number.textContent =
+        String(i+1).padStart(2,'0');
+
+      const w = document.createElement('strong');
+
+      w.textContent = weightText058(log);
+
+      const r = document.createElement('strong');
+
+      r.textContent = log.r;
+
+      const actions = document.createElement('div');
+
+      actions.className = 'smartActions090';
+
+      actions.append(
+        button090('⎘','コピー',()=>{
+          copy090(log,i,el===previous);
+        })
+      );
+
+      row.append(number,w,r,actions);
+
+      if(editable){
+
+        const menu = document.createElement('div');
+
+        menu.className = 'smartMenu090';
+
+        menu.hidden = true;
+
+        actions.append(
+          button090('⋯','セット管理',()=>{
+
+            const open = menu.hidden;
+
+            el.querySelectorAll('.smartMenu090')
+              .forEach(m=>m.hidden=true);
+
+            menu.hidden = !open;
+          })
+        );
+
+        menu.append(
+          button090('編集','セットを編集',()=>{
+            menu.hidden = true;
+            edit(log);
+          }),
+
+          button090('削除','セットを削除',()=>{
+
+            if(!confirm(
+              'このセットを削除しますか？'
+            ))return;
+
+            const old = logs;
+
+            logs = logs.filter(x=>x!==log);
+
+            if(!persist()){
+              logs = old;
+              return;
+            }
+
+            render();
+          })
+        );
+
+        row.append(menu);
+      }
+
+      if(log.msg && log.msg.includes('🏆')){
+
+        const pr = document.createElement('small');
+
+        pr.className = 'smartPR090';
+
+        pr.textContent = log.msg;
+
+        row.append(pr);
+      }
+
+      el.append(row);
+    });
+  }
+
+  // 履歴の表示処理は維持
+
+  const oldList090 = list;
+
+  list = function(el,a,editable=true){
+
+    if(el===today || el===previous){
+      draw090(el,a,editable);
+      return;
+    }
+
+    return oldList090(el,a,editable);
+  };
+
+  // 表示内容の同期
+
+  function sync090(){
+
+    const name = $('exercise').value;
+
+    const sets = logs.filter(l=>
+      l.e===name && l.d===day()
+    );
+
+    const next = sets.length+1;
+
+    $('smartPart090').textContent =
+      'TRAINING / '+part;
+
+    $('smartExercise090').textContent =
+      name || '種目を選択';
+
+    $('smartCount090').textContent =
+      sets.length+' SET';
+
+    $('smartTitle090').textContent =
+      'NEXT SET '+String(next).padStart(2,'0');
+
+    saveButton.textContent =
+      '✓ SET '+next+' を記録する';
+
+    saveButton.disabled = !name;
+
+    select.value = window.getWeightMode058();
+  }
+
+  const oldRender090 = render;
+
+  render = function(...args){
+
+    const result =
+      oldRender090.apply(this,args);
+
+    sync090();
+
+    return result;
+  };
+
+  render();
+
+})();
+</script>
 </body>
 </html>
