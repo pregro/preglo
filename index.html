@@ -13484,5 +13484,96 @@ if(location.hostname === 'preglo.pages.dev'){
 
 </style>
 
+<style>
+/* PROGRE UI CLEANUP & WIDTH FIX */
+
+html, body {
+  width:100%;
+  max-width:100%;
+  overflow-x:hidden !important;
+  overscroll-behavior-x:none;
+}
+
+main {
+  width:100%;
+  max-width:550px;
+  min-width:0;
+  margin-left:auto;
+  margin-right:auto;
+}
+
+main > section {
+  width:100%;
+  max-width:100%;
+  min-width:0;
+}
+
+main article {
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+
+#record .row,
+#record .row > *,
+#record .stepper {
+  min-width:0;
+  max-width:100%;
+}
+
+#smartInput090 .stepper {
+  grid-template-columns:
+    repeat(2,minmax(0,1fr));
+}
+
+#smartInput090 .stepper > * {
+  min-width:0;
+  max-width:100%;
+}
+
+#smartInput090 input {
+  width:100%;
+  min-width:0;
+}
+
+#smartTitle090 {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+#smartMode090 {
+  min-width:0;
+  max-width:45%;
+}
+
+#liveCompare071,
+#liveCompare071 .compareRow,
+#liveCompare071 .compareRow > * {
+  min-width:0;
+  max-width:100%;
+}
+
+#smartToday090,
+#smartInput090,
+#premiumExercise092 {
+  width:100%;
+  max-width:100%;
+  min-width:0;
+}
+
+.compareHeader091 {
+  flex-wrap:wrap;
+}
+
+#record #todaySummary059 {
+  display:none !important;
+}
+
+#growth article:has(#growthExercise) {
+  display:none !important;
+}
+
+</style>
+
 </body>
 </html>
