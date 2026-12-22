@@ -8543,7 +8543,7 @@ document.querySelectorAll(
 
     el.textContent = el.textContent.replace(
       /Ver\.0\.6\.7/g,
-            'Ver.0.9.4'
+            'Ver.0.9.5'
     );
   });
 
@@ -15243,6 +15243,474 @@ main article {
 
 })();
 
+</script>
+
+<!-- PROGRE PREMIUM THEME STORE -->
+<style>
+#themeGrid095 {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+
+#themeGrid095 .themeItem095 {
+  padding:0 !important;
+  overflow:hidden;
+  border-radius:14px;
+  border:1px solid rgba(128,128,128,.35);
+  text-align:left;
+  min-width:0;
+}
+
+.themeItem095 img {
+  display:block;
+  width:100%;
+  aspect-ratio:3/4;
+  object-fit:cover;
+  object-position:center top;
+}
+
+.themeInfo095 {
+  display:block;
+  padding:10px;
+}
+
+.themeInfo095 strong {
+  display:block;
+  font-size:12px;
+  letter-spacing:.6px;
+}
+
+.themeInfo095 small {
+  display:block;
+  margin-top:6px;
+  font-size:11px;
+}
+
+#themeGrid095 .selected095 {
+  border:2px solid var(--green);
+}
+
+#themeNotice095 {
+  font-size:12px;
+  line-height:1.7;
+  margin:0 0 14px;
+}
+
+#themeReset095 {
+  width:100%;
+  margin-top:12px;
+}
+
+#themeCollection095 {
+  border:1px solid var(--green);
+  border-radius:14px;
+  padding:14px;
+  margin-top:14px;
+}
+
+html body[data-premium095] {
+  --green:var(--premiumAccent095) !important;
+  --bg:#080b12 !important;
+  --panel:rgba(12,16,25,.88) !important;
+  background:#080b12 !important;
+  color:#fff !important;
+}
+
+#premiumBackground095 {
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background-position:center;
+  background-size:cover;
+  background-repeat:no-repeat;
+}
+
+body[data-premium095] main {
+  position:relative;
+  z-index:1;
+}
+
+html body[data-premium095] main article,
+html body[data-premium095] #home070 .homeTile070 {
+  background:rgba(10,14,22,.82) !important;
+  border:1px solid var(--premiumAccent095) !important;
+  color:#fff !important;
+  box-shadow:0 4px 16px rgba(0,0,0,.25);
+}
+
+html body[data-premium095] nav {
+  z-index:100;
+  background:rgba(8,11,18,.96) !important;
+  border-top:1px solid var(--premiumAccent095);
+}
+
+html body[data-premium095] nav button.active {
+  background:var(--premiumAccent095) !important;
+  color:#080b12 !important;
+  box-shadow:0 0 12px var(--premiumAccent095);
+}
+
+html body[data-premium095] main small,
+html body[data-premium095] main label {
+  color:#d5dce8 !important;
+}
+
+html body[data-premium095] input,
+html body[data-premium095] select,
+html body[data-premium095] textarea {
+  background:#17202e !important;
+  color:#fff !important;
+}
+
+html body[data-premium095] .stat,
+html body[data-premium095] .homeValue070 {
+  color:var(--premiumAccent095) !important;
+}
+
+html body[data-premium095] main header {
+  color:#fff !important;
+  text-shadow:0 2px 8px #000;
+}
+
+html body[data-premium095] main header > svg {
+  filter:drop-shadow(
+    0 0 10px var(--premiumAccent095)
+  ) !important;
+}
+
+html body[data-premium095] main button.primary,
+html body[data-premium095] main button.active {
+  background:var(--premiumAccent095) !important;
+  color:#080b12 !important;
+}
+
+#themePreviewBar095 {
+  position:fixed;
+  top:calc(8px + env(safe-area-inset-top));
+  left:50%;
+  transform:translateX(-50%);
+  z-index:8000;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  max-width:94%;
+  padding:7px 10px;
+  border-radius:12px;
+  background:#111827;
+  color:#fff;
+  border:1px solid #64748b;
+  font-size:11px;
+  white-space:nowrap;
+}
+
+#themePreviewBar095 button {
+  padding:7px 10px;
+  font-size:11px;
+  background:#334155 !important;
+  color:#fff !important;
+}
+</style>
+
+<script>
+(function(){
+
+  const settings = document.getElementById('settings');
+
+  if(!settings ||
+     document.getElementById('themeStore095'))return;
+
+  const themes = [
+    {
+      id:'moon',
+      name:'MOONLIGHT',
+      color:'#65baff',
+      file:'moon-background.webp'
+    },
+    {
+      id:'iron',
+      name:'IRON GYM',
+      color:'#c5cbd3',
+      file:'iron-background.webp'
+    },
+    {
+      id:'inferno',
+      name:'INFERNO',
+      color:'#ff6545',
+      file:'inferno-background.webp'
+    },
+    {
+      id:'frost',
+      name:'FROST',
+      color:'#8ce7ff',
+      file:'frost-background.webp'
+    },
+    {
+      id:'gold',
+      name:'BLACK GOLD',
+      color:'#e9bd64',
+      file:'gold-background.webp'
+    },
+    {
+      id:'thunder',
+      name:'THUNDER',
+      color:'#c18aff',
+      file:'thunder-background.webp'
+    }
+  ];
+
+  let current = '';
+
+  const background = document.createElement('div');
+
+  background.id = 'premiumBackground095';
+  background.hidden = true;
+  background.setAttribute('aria-hidden','true');
+
+  document.body.prepend(background);
+
+  const card = document.createElement('article');
+
+  card.id = 'themeStore095';
+  card.className = 'settingCompact093';
+
+  card.innerHTML = `
+    <button type="button"
+      class="settingToggle093"
+      aria-expanded="false">
+
+      <span class="settingIcon093">
+        <svg viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round">
+          <path d="M12 3l2.5 5.5L20 11
+          l-5.5 2.5L12 19
+          l-2.5-5.5L4 11l5.5-2.5Z"/>
+          <path d="M20 2v5M17.5 4.5h5"/>
+        </svg>
+      </span>
+
+      <span class="settingLabel093">
+        <span class="settingTitle093">
+          プレミアムテーマストア
+        </span>
+        <span class="settingSub093"
+          id="themeStatus095">
+          PREMIUM / 6 THEMES
+        </span>
+      </span>
+
+      <svg class="settingArrow093"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2">
+        <path d="m6 9 6 6 6-6"/>
+      </svg>
+
+    </button>
+
+    <div class="settingBody093" hidden>
+
+      <div class="premiumCaption">
+        PROGRE PREMIUM COLLECTION
+      </div>
+
+      <h2>自分だけのPROGREを。</h2>
+
+      <p id="themeNotice095">
+        開発用プレビュー<br>
+        現在は全テーマを無料で試せます。
+        購入機能は準備中です。
+      </p>
+
+      <div id="themeGrid095"></div>
+
+      <div id="themeCollection095">
+        <div class="premiumCaption">
+          PREMIUM COLLECTION
+        </div>
+        <strong>全6種類のテーマ</strong>
+        <p>予定価格：600円 / 買い切り</p>
+        <small>販売準備中</small>
+      </div>
+
+      <button type="button" id="themeReset095">
+        標準デザインに戻す
+      </button>
+
+    </div>
+  `;
+
+  settings.prepend(card);
+
+  const toggle =
+    card.querySelector('.settingToggle093');
+
+  const content =
+    card.querySelector('.settingBody093');
+
+  toggle.onclick = function(){
+
+    content.hidden = !content.hidden;
+
+    card.classList.toggle(
+      'isOpen093',!content.hidden
+    );
+
+    toggle.setAttribute(
+      'aria-expanded',String(!content.hidden)
+    );
+
+  };
+
+  const grid =
+    document.getElementById('themeGrid095');
+
+  const status =
+    document.getElementById('themeStatus095');
+
+  const previewBar = document.createElement('div');
+
+  previewBar.id = 'themePreviewBar095';
+  previewBar.hidden = true;
+
+  const previewText = document.createElement('span');
+
+  const endButton = document.createElement('button');
+
+  endButton.type = 'button';
+  endButton.textContent = '終了';
+
+  previewBar.append(previewText,endButton);
+
+  document.body.append(previewBar);
+
+  function refreshSelection(){
+
+    grid.querySelectorAll('button')
+      .forEach(b => {
+
+        const active =
+          b.dataset.theme === current;
+
+        b.classList.toggle(
+          'selected095',active
+        );
+
+        b.setAttribute(
+          'aria-pressed',String(active)
+        );
+
+      });
+
+  }
+
+  function applyTheme(theme){
+
+    current = theme.id;
+
+    document.body.dataset.premium095 =
+      theme.id;
+
+    document.body.style.setProperty(
+      '--premiumAccent095',
+      theme.color
+    );
+
+    background.style.backgroundImage =
+      'linear-gradient(' +
+      'rgba(0,0,0,.32),' +
+      'rgba(0,0,0,.45)),' +
+      'url("' + theme.file + '")';
+
+    background.hidden = false;
+
+    status.textContent =
+      theme.name + ' / PREVIEW';
+
+    previewText.textContent =
+      theme.name + ' プレビュー中';
+
+    previewBar.hidden = false;
+
+    refreshSelection();
+
+  }
+
+  function resetTheme(){
+
+    current = '';
+
+    delete document.body.dataset.premium095;
+
+    document.body.style.removeProperty(
+      '--premiumAccent095'
+    );
+
+    background.hidden = true;
+
+    background.style.backgroundImage = '';
+
+    previewBar.hidden = true;
+
+    status.textContent =
+      'PREMIUM / 6 THEMES';
+
+    refreshSelection();
+
+  }
+
+  themes.forEach(theme => {
+
+    const button = document.createElement('button');
+
+    button.type = 'button';
+    button.className = 'themeItem095';
+    button.dataset.theme = theme.id;
+
+    button.setAttribute(
+      'aria-pressed','false'
+    );
+
+    button.innerHTML = `
+      <img
+        src="${theme.file}"
+        alt="${theme.name}"
+        loading="lazy">
+
+      <span class="themeInfo095">
+        <strong>${theme.name}</strong>
+        <small>予定価格 ¥150</small>
+        <small>プレビュー</small>
+      </span>
+    `;
+
+    button.onclick = () => applyTheme(theme);
+
+    grid.append(button);
+
+  });
+
+  endButton.onclick = resetTheme;
+
+  document.getElementById(
+    'themeReset095'
+  ).onclick = resetTheme;
+
+  document.addEventListener(
+    'keydown',
+    function(e){
+      if(e.key === 'Escape' && current){
+        resetTheme();
+      }
+    }
+  );
+
+})();
 </script>
 
 </body>
