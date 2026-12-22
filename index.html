@@ -13724,5 +13724,300 @@ main article {
 })();
 </script>
 
+<style>
+/* PROGRE PREMIUM SETTINGS UI */
+
+#settings > article.settingCompact093 {
+  padding:14px !important;
+  margin:9px 0 !important;
+  border-radius:16px;
+  min-width:0;
+}
+
+.settingToggle093 {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-height:40px;
+  padding:4px 0 !important;
+  background:transparent !important;
+  color:inherit !important;
+  text-align:left;
+  border:0 !important;
+  box-shadow:none !important;
+}
+
+.settingIcon093 {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:34px;
+  height:34px;
+  flex-shrink:0;
+  color:var(--green);
+}
+
+.settingIcon093 svg {
+  width:23px;
+  height:23px;
+}
+
+.settingLabel093 {
+  flex:1;
+  min-width:0;
+}
+
+.settingTitle093 {
+  display:block;
+  font-size:15px;
+  font-weight:700;
+  overflow-wrap:anywhere;
+}
+
+.settingSub093 {
+  display:block;
+  font-size:11px;
+  opacity:.65;
+  margin-top:4px;
+  font-weight:400;
+}
+
+.settingArrow093 {
+  width:18px;
+  height:18px;
+  flex-shrink:0;
+  opacity:.7;
+  transition:transform .2s ease;
+}
+
+.settingCompact093.isOpen093
+.settingArrow093 {
+  transform:rotate(180deg);
+}
+
+.settingBody093 {
+  margin-top:12px;
+  padding-top:14px;
+  border-top:1px solid rgba(128,128,128,.25);
+  min-width:0;
+}
+
+.settingBody093[hidden] {
+  display:none !important;
+}
+</style>
+
+<script>
+/* PROGRE PREMIUM SETTINGS UI */
+(function(){
+
+  const settings = document.getElementById('settings');
+
+  if(!settings)return;
+
+  const icons = {
+    hidden:'M4 6h16 M4 12h10 M4 18h6 M18 10v8 M14 14h8',
+    body:'M20 21v-2a7 7 0 0 0-14 0v2 M16 7a4 4 0 1 1-8 0a4 4 0 0 1 8 0',
+    theme:'M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 0-4a2 2 0 0 1 0-4h3a4 4 0 0 0 0-8 M7 10h.1 M10 6h.1 M16 7h.1',
+    backup:'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5',
+    privacy:'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z M8 12l3 3 5-6',
+    shop:'M5 8h14l2 13H3z M8 8V6a4 4 0 0 1 8 0v2',
+    share:'M12 16V3 M7 8l5-5 5 5 M5 12v9h14v-9',
+    support:'M4 4h16v13H9l-5 4z M8 9h8 M8 13h5',
+    info:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18 M12 11v6 M12 7h.1'
+  };
+
+  function svg093(path){
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+  }
+
+  const entries = [];
+
+  Array.from(settings.children).forEach((card,i)=>{
+
+    if(card.tagName !== 'ARTICLE')return;
+    if(card.classList.contains('settingCompact093'))return;
+
+    const heading = card.querySelector('h2,.premiumTitle');
+
+    if(!heading)return;
+
+    let title = heading.textContent.trim();
+    let type = 'info';
+    let subtitle = '';
+
+    if(card.id === 'hiddenExerciseManager082'){
+      type = 'hidden';
+    }else if(title.includes('人体タイプ')){
+      type = 'body';
+    }else if(title.includes('外観設定')){
+      type = 'theme';
+      subtitle = 'テーマカラー';
+    }else if(title.includes('バックアップ')){
+      type = 'backup';
+      subtitle = '保存・復元';
+    }else if(title.includes('プライバシー')){
+      type = 'privacy';
+      subtitle = 'アクセス解析';
+    }else if(title.includes('ショップ')){
+      type = 'shop';
+    }else if(title.includes('広めよう')){
+      type = 'share';
+    }else if(title.includes('お問い合わせ')){
+      type = 'support';
+    }else if(title.includes('PROGRE')){
+      type = 'info';
+      title = 'PROGREについて';
+      subtitle = 'Ver.0.9.3';
+    }
+
+    const body = document.createElement('div');
+    body.className = 'settingBody093';
+    body.id = 'settingBody093_' + i;
+
+    while(card.firstChild){
+      body.append(card.firstChild);
+    }
+
+    heading.hidden = true;
+
+    if(type === 'hidden'){
+      body.querySelectorAll(
+        '.premiumCaption,.premiumLine'
+      ).forEach(el=>el.hidden = true);
+    }
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'settingToggle093';
+
+    button.setAttribute('aria-expanded','false');
+    button.setAttribute('aria-controls',body.id);
+
+    const icon = document.createElement('span');
+    icon.className = 'settingIcon093';
+    icon.innerHTML = svg093(icons[type]);
+
+    const label = document.createElement('span');
+    label.className = 'settingLabel093';
+
+    const name = document.createElement('span');
+    name.className = 'settingTitle093';
+    name.textContent = title;
+
+    const sub = document.createElement('span');
+    sub.className = 'settingSub093';
+    sub.textContent = subtitle;
+    sub.hidden = !subtitle;
+
+    label.append(name,sub);
+
+    const arrow = document.createElement('span');
+    arrow.className = 'settingArrow093';
+    arrow.innerHTML = svg093('M6 9l6 6 6-6');
+
+    button.append(icon,label,arrow);
+
+    body.hidden = true;
+
+    card.classList.add('settingCompact093');
+    card.append(button,body);
+
+    button.addEventListener('click',()=>{
+
+      const open = body.hidden;
+
+      body.hidden = !open;
+
+      card.classList.toggle('isOpen093',open);
+
+      button.setAttribute(
+        'aria-expanded',String(open)
+      );
+
+      if(open && type === 'theme'){
+        const details = body.querySelector('details');
+        if(details)details.open = true;
+      }
+
+    });
+
+    entries.push({type,body,sub});
+
+  });
+
+  function refreshSettings093(){
+
+    entries.forEach(({type,body,sub})=>{
+
+      let value = sub.textContent;
+
+      if(type === 'hidden'){
+        const count = document.getElementById(
+          'hiddenExerciseCount082'
+        );
+
+        if(count){
+          value = count.textContent.replace(
+            '非表示種目：',''
+          ).trim();
+        }
+      }
+
+      if(type === 'body'){
+        const select = body.querySelector('select');
+
+        if(select){
+          value = select.selectedOptions[0]
+            ?.textContent.trim() || '';
+        }
+      }
+
+      if(type === 'privacy'){
+        const status = document.getElementById('status054');
+
+        if(status && status.textContent.trim()){
+          value = status.textContent.trim();
+        }
+      }
+
+      if(sub.textContent !== value){
+        sub.textContent = value;
+      }
+
+      sub.hidden = !value;
+
+    });
+
+  }
+
+  entries.forEach(({type,body})=>{
+
+    if(type === 'body'){
+      body.addEventListener(
+        'change',refreshSettings093
+      );
+    }
+
+    if(type === 'hidden' || type === 'privacy'){
+      const observer = new MutationObserver(
+        refreshSettings093
+      );
+
+      observer.observe(body,{
+        childList:true,
+        characterData:true,
+        subtree:true
+      });
+    }
+
+  });
+
+  refreshSettings093();
+
+})();
+</script>
+
 </body>
 </html>
