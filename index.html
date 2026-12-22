@@ -16530,5 +16530,310 @@ body.liveOff096 #liveCanvas097 {
 })();
 </script>
 
+<!-- PROGRE CINEMATIC LIVE EFFECTS 097 -->
+<style>
+#cinematic097 {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+}
+
+#cinematic097 > div {
+  display:none;
+  position:absolute;
+  pointer-events:none;
+}
+
+/* MOONLIGHT */
+
+body[data-premium095="moon"] .moonCloud097 {
+  display:block !important;
+  width:85%;
+  height:90px;
+  left:-90%;
+  background:
+    radial-gradient(ellipse at 25% 60%,
+      rgba(185,210,240,.32),transparent 60%),
+    radial-gradient(ellipse at 65% 40%,
+      rgba(210,230,255,.38),transparent 65%);
+  filter:blur(9px);
+  animation:moonCloudMove097
+    22s linear infinite;
+}
+
+@keyframes moonCloudMove097 {
+  from {
+    transform:translateX(0);
+  }
+  to {
+    transform:translateX(230vw);
+  }
+}
+
+body[data-premium095="moon"] .shootingStar097 {
+  display:block !important;
+  width:115px;
+  height:2px;
+  border-radius:100%;
+  background:linear-gradient(
+    90deg,transparent,#a6d9ff,#fff
+  );
+  box-shadow:0 0 8px #a6d9ff;
+  opacity:0;
+  animation:shootingStarMove097
+    8s linear infinite;
+}
+
+@keyframes shootingStarMove097 {
+  0%,65% {
+    opacity:0;
+    transform:translate(0,0) rotate(145deg);
+  }
+  68% {
+    opacity:1;
+  }
+  82%,100% {
+    opacity:0;
+    transform:
+      translate(-65vw,42vh)
+      rotate(145deg);
+  }
+}
+
+body[data-premium095="moon"] .moonSpark097 {
+  display:block !important;
+  width:3px;
+  height:3px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 0 9px 2px #90cfff;
+  animation:moonSparkLight097
+    3s ease-in-out infinite;
+}
+
+@keyframes moonSparkLight097 {
+  0%,100% {
+    opacity:.15;
+    transform:scale(.6);
+  }
+  50% {
+    opacity:1;
+    transform:scale(1.5);
+  }
+}
+
+/* IRON GYM */
+
+body[data-premium095="iron"] .ironBeam097 {
+  display:block !important;
+  top:0;
+  width:65%;
+  height:68%;
+  transform-origin:top center;
+  background:linear-gradient(
+    180deg,
+    rgba(235,245,255,.32),
+    rgba(200,220,245,.12) 45%,
+    transparent 100%
+  );
+  clip-path:polygon(
+    46% 0,54% 0,100% 100%,0 100%
+  );
+  filter:blur(5px);
+  animation:ironBeamLight097
+    7s ease-in-out infinite alternate;
+}
+
+@keyframes ironBeamLight097 {
+  from {
+    opacity:.35;
+    transform:rotate(-4deg);
+  }
+  to {
+    opacity:.85;
+    transform:rotate(4deg);
+  }
+}
+
+body[data-premium095="iron"] .ironSmoke097 {
+  display:block !important;
+  width:95%;
+  height:150px;
+  left:-100%;
+  background:
+    radial-gradient(ellipse at 30% 50%,
+      rgba(200,215,230,.32),transparent 65%),
+    radial-gradient(ellipse at 70% 60%,
+      rgba(180,195,210,.28),transparent 65%);
+  filter:blur(13px);
+  animation:ironSmokeMove097
+    19s linear infinite;
+}
+
+@keyframes ironSmokeMove097 {
+  from {
+    transform:translate(0,15px);
+  }
+  to {
+    transform:translate(240vw,-30px);
+  }
+}
+
+body[data-premium095="iron"] .ironDust097 {
+  display:block !important;
+  width:3px;
+  height:3px;
+  border-radius:50%;
+  background:#e4e9ef;
+  box-shadow:0 0 6px #fff;
+  animation:ironDustMove097
+    9s linear infinite;
+}
+
+@keyframes ironDustMove097 {
+  0% {
+    opacity:0;
+    transform:translate(0,50px);
+  }
+  30% {
+    opacity:.75;
+  }
+  75% {
+    opacity:.5;
+  }
+  100% {
+    opacity:0;
+    transform:translate(35px,-100px);
+  }
+}
+
+/* LIVE ON/OFF */
+
+body.liveOff096 #cinematic097 {
+  display:none !important;
+}
+
+body.liveOff096 #cinematic097 > div {
+  animation:none !important;
+}
+
+body.livePaused096 #cinematic097 > div {
+  animation-play-state:paused !important;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  #cinematic097 {
+    display:none !important;
+  }
+
+  #cinematic097 > div {
+    animation:none !important;
+  }
+}
+</style>
+
+<script>
+(function(){
+
+  const bg = document.getElementById(
+    'premiumBackground095'
+  );
+
+  if(!bg || document.getElementById(
+    'cinematic097'
+  ))return;
+
+  const layer = document.createElement('div');
+
+  layer.id = 'cinematic097';
+  layer.setAttribute('aria-hidden','true');
+
+  bg.append(layer);
+
+  function add(name,styles){
+
+    const el = document.createElement('div');
+
+    el.className = name;
+
+    Object.assign(el.style,styles);
+
+    layer.append(el);
+
+  }
+
+  /* MOONLIGHT */
+
+  for(let i=0;i<4;i++){
+
+    add('moonCloud097',{
+      top:(12+i*17)+'%',
+      animationDelay:(-i*6)+'s',
+      animationDuration:(22+i*3)+'s'
+    });
+
+  }
+
+  for(let i=0;i<3;i++){
+
+    add('shootingStar097',{
+      top:(5+i*13)+'%',
+      left:(70+i*8)+'%',
+      animationDelay:(-i*3)+'s'
+    });
+
+  }
+
+  for(let i=0;i<20;i++){
+
+    add('moonSpark097',{
+      left:(Math.random()*100)+'%',
+      top:(Math.random()*55)+'%',
+      animationDelay:
+        (-Math.random()*5)+'s',
+      animationDuration:
+        (2+Math.random()*3)+'s'
+    });
+
+  }
+
+  /* IRON GYM */
+
+  for(let i=0;i<3;i++){
+
+    add('ironBeam097',{
+      left:(-15+i*33)+'%',
+      animationDelay:(-i*2)+'s'
+    });
+
+  }
+
+  for(let i=0;i<3;i++){
+
+    add('ironSmoke097',{
+      bottom:(5+i*14)+'%',
+      animationDelay:(-i*7)+'s',
+      animationDuration:(19+i*4)+'s'
+    });
+
+  }
+
+  for(let i=0;i<28;i++){
+
+    add('ironDust097',{
+      left:(Math.random()*100)+'%',
+      top:(Math.random()*100)+'%',
+      animationDelay:
+        (-Math.random()*9)+'s',
+      animationDuration:
+        (7+Math.random()*5)+'s'
+    });
+
+  }
+
+})();
+</script>
+
 </body>
 </html>
