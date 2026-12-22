@@ -13575,5 +13575,46 @@ main article {
 
 </style>
 
+<script>
+// PROGRE AUTO WEIGHT MODE RESET
+
+(function(){
+
+  const exercise = $('exercise');
+  const modeSelect = $('smartMode090');
+
+  if(!exercise || !modeSelect)return;
+
+  let lastExercise = exercise.value;
+
+  const renderBeforeModeReset = render;
+
+  render = function(...args){
+
+    const currentExercise = exercise.value;
+
+    if(currentExercise !== lastExercise){
+
+      lastExercise = currentExercise;
+
+      if(window.getWeightMode058() !== 'normal'){
+
+        modeSelect.value = 'normal';
+
+        modeSelect.dispatchEvent(
+          new Event('change',{bubbles:true})
+        );
+
+      }
+
+    }
+
+    return renderBeforeModeReset.apply(this,args);
+
+  };
+
+})();
+</script>
+
 </body>
 </html>
