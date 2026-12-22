@@ -8543,7 +8543,7 @@ document.querySelectorAll(
 
     el.textContent = el.textContent.replace(
       /Ver\.0\.6\.7/g,
-            'Ver.0.9.5'
+            'Ver.0.9.6'
     );
   });
 
@@ -15712,6 +15712,294 @@ html body[data-premium095] main button.active {
 
 })();
 </script>
+
+<!-- PROGRE PREMIUM LIVE THEMES 096 -->
+<style>
+#premiumBackground095 {
+  overflow:hidden;
+  transform-origin:center;
+}
+
+body[data-premium095] #premiumBackground095 {
+  animation:liveDrift096 24s ease-in-out infinite alternate;
+}
+
+@keyframes liveDrift096 {
+  from {transform:scale(1.02)}
+  to {transform:scale(1.09) translateY(-.8%)}
+}
+
+#premiumBackground095::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:0;
+}
+
+body[data-premium095="moon"] #premiumBackground095 {
+  animation-duration:32s;
+}
+
+body[data-premium095="iron"] #premiumBackground095::after {
+  background:radial-gradient(
+    ellipse at 50% 12%,
+    rgba(255,255,255,.18),
+    transparent 55%
+  );
+  animation:liveGlow096 9s ease-in-out infinite;
+}
+
+body[data-premium095="inferno"] #premiumBackground095::after {
+  background:radial-gradient(
+    ellipse at bottom,
+    rgba(255,65,0,.28),
+    transparent 70%
+  );
+  animation:liveGlow096 6s ease-in-out infinite;
+}
+
+body[data-premium095="frost"] #premiumBackground095::after {
+  background:linear-gradient(
+    120deg,
+    transparent 15%,
+    rgba(80,240,220,.15),
+    transparent 75%
+  );
+  animation:liveSweep096 16s ease-in-out infinite;
+}
+
+body[data-premium095="gold"] #premiumBackground095::after {
+  background:linear-gradient(
+    125deg,
+    transparent 25%,
+    rgba(255,210,100,.16) 50%,
+    transparent 75%
+  );
+  animation:liveSweep096 14s ease-in-out infinite;
+}
+
+body[data-premium095="thunder"] #premiumBackground095::after {
+  background:radial-gradient(
+    ellipse at 80% 15%,
+    rgba(170,90,255,.22),
+    transparent 65%
+  );
+  animation:liveGlow096 7s ease-in-out infinite;
+}
+
+@keyframes liveGlow096 {
+  0%,100% {opacity:.1}
+  50% {opacity:.85}
+}
+
+@keyframes liveSweep096 {
+  0%,100% {
+    opacity:.1;
+    transform:translateX(-20%);
+  }
+  50% {
+    opacity:.8;
+    transform:translateX(20%);
+  }
+}
+
+/* 背景に描かれたロゴとの重複防止 */
+
+body[data-premium095="inferno"] main header > svg,
+body[data-premium095="frost"] main header > svg,
+body[data-premium095="gold"] main header > svg,
+body[data-premium095="thunder"] main header > svg,
+body[data-premium095="inferno"] main header > h1,
+body[data-premium095="frost"] main header > h1,
+body[data-premium095="gold"] main header > h1,
+body[data-premium095="thunder"] main header > h1 {
+  visibility:hidden !important;
+}
+
+/* 狼ロゴのカラー連動 */
+
+html body[data-premium095="moon"] main header > svg {
+  filter:
+    hue-rotate(15deg)
+    drop-shadow(0 0 12px #65baff)
+    !important;
+}
+
+html body[data-premium095="iron"] main header > svg {
+  filter:
+    grayscale(1)
+    drop-shadow(0 0 12px #c5cbd3)
+    !important;
+}
+
+/* 未選択ボタンのデザイン */
+
+html body[data-premium095] nav button:not(.active),
+html body[data-premium095] #parts button:not(.active) {
+  background:rgba(12,16,25,.78) !important;
+  color:#fff !important;
+  border:1px solid rgba(255,255,255,.13);
+}
+
+/* コンパクトプレビュー */
+
+#themePreviewBar095 {
+  gap:8px;
+  padding:4px 8px;
+  border-radius:20px;
+  font-size:10px;
+  background:rgba(8,12,20,.94);
+}
+
+#themePreviewBar095 button {
+  padding:5px 9px;
+  border-radius:14px;
+  font-size:10px;
+}
+
+/* LIVE設定 */
+
+#liveSetting096 {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px;
+  margin:12px 0;
+  border:1px solid rgba(128,128,128,.3);
+  border-radius:12px;
+}
+
+#liveSetting096 small {
+  display:block;
+  margin-top:4px;
+  font-size:11px;
+}
+
+#liveToggle096 {
+  min-width:64px;
+  padding:8px 12px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+#liveToggle096[aria-pressed="true"] {
+  background:var(--green) !important;
+  color:#080b12 !important;
+}
+
+/* アニメーション停止 */
+
+body.liveOff096 #premiumBackground095,
+body.liveOff096 #premiumBackground095::after {
+  animation:none !important;
+}
+
+body.livePaused096 #premiumBackground095,
+body.livePaused096 #premiumBackground095::after {
+  animation-play-state:paused !important;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  #premiumBackground095,
+  #premiumBackground095::after {
+    animation:none !important;
+  }
+}
+</style>
+
+<script>
+(function(){
+
+  const grid =
+    document.getElementById('themeGrid095');
+
+  if(!grid ||
+     document.getElementById('liveSetting096'))return;
+
+  const key = 'progreLiveThemes096';
+
+  let enabled = true;
+
+  try {
+    enabled = localStorage.getItem(key) !== 'off';
+  } catch(e){}
+
+  const setting = document.createElement('div');
+
+  setting.id = 'liveSetting096';
+
+  const label = document.createElement('div');
+
+  label.innerHTML =
+    '<strong>LIVE BACKGROUND</strong>' +
+    '<small>背景アニメーション</small>';
+
+  const button = document.createElement('button');
+
+  button.id = 'liveToggle096';
+  button.type = 'button';
+
+  button.setAttribute(
+    'aria-label',
+    '背景アニメーション'
+  );
+
+  setting.append(label,button);
+
+  grid.before(setting);
+
+  function sync(){
+
+    document.body.classList.toggle(
+      'liveOff096',!enabled
+    );
+
+    button.textContent =
+      enabled ? 'ON' : 'OFF';
+
+    button.setAttribute(
+      'aria-pressed',String(enabled)
+    );
+
+  }
+
+  button.onclick = function(){
+
+    enabled = !enabled;
+
+    try {
+      localStorage.setItem(
+        key,enabled ? 'on' : 'off'
+      );
+    } catch(e){}
+
+    sync();
+
+  };
+
+  function syncVisibility(){
+
+    document.body.classList.toggle(
+      'livePaused096',
+      document.hidden
+    );
+
+  }
+
+  document.addEventListener(
+    'visibilitychange',
+    syncVisibility
+  );
+
+  sync();
+  syncVisibility();
+
+})();
+</script>
+
 
 </body>
 </html>
