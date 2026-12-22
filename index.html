@@ -8543,7 +8543,7 @@ document.querySelectorAll(
 
     el.textContent = el.textContent.replace(
       /Ver\.0\.6\.7/g,
-            'Ver.0.9.3'
+            'Ver.0.9.4'
     );
   });
 
@@ -14436,6 +14436,810 @@ main article {
   };
 
   changeMode('date');
+
+})();
+
+</script>
+
+<style>
+/* PROGRE HISTORY EDITOR 094 */
+
+#historyHeader095 {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:16px 0;
+}
+
+#historyHeader095 h2 {
+  margin:0;
+  font-size:16px;
+}
+
+#historyAdd095 {
+  border:1px solid var(--green);
+  color:var(--green);
+  background:transparent;
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+  padding:10px;
+}
+
+#historyEditor095 {
+  background:var(--bg);
+  border:1px solid var(--green);
+  border-radius:16px;
+  padding:14px;
+  margin:12px 0;
+}
+
+#historyEditor095 label {
+  display:block;
+  font-size:12px;
+  margin:12px 0 6px;
+}
+
+#historyEditor095 select,
+#historyEditor095 input {
+  width:100%;
+  min-height:46px;
+}
+
+.historyInputs095 {
+  display:grid;
+  grid-template-columns:
+    repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+
+.historyInputs095 input {
+  text-align:center;
+  font-size:25px !important;
+  font-weight:800;
+}
+
+.historySteps095 {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+  margin-top:6px;
+}
+
+.historySteps095 button {
+  font-size:20px;
+  padding:8px;
+}
+
+.historyBlock095 {
+  background:var(--bg);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:14px;
+  padding:14px;
+  margin:12px 0;
+}
+
+.historyName095 {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  overflow-wrap:anywhere;
+}
+
+.historyName095 small {
+  white-space:nowrap;
+  color:var(--green);
+}
+
+.historySet095 {
+  display:grid;
+  grid-template-columns:
+    minmax(0,.8fr)
+    minmax(0,1.5fr)
+    minmax(0,1fr)
+    34px;
+  align-items:center;
+  gap:6px;
+  padding:12px 0;
+  border-bottom:
+    1px solid rgba(255,255,255,.09);
+}
+
+.historySet095 strong {
+  font-size:19px;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+
+.historySet095 small {
+  font-size:11px;
+}
+
+.historyMenu095 {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  padding:8px 0;
+}
+
+.historyMenu095 button {
+  font-size:13px;
+}
+
+.historyDelete095 {
+  color:#ff7777;
+}
+
+#historyNotice095 {
+  color:var(--green);
+  font-size:12px;
+  margin:8px 0;
+}
+
+#historySave095 {
+  margin-top:16px;
+  min-height:48px;
+}
+
+</style>
+
+<script>
+/* PROGRE HISTORY EDITOR 094 */
+
+(() => {
+
+  const history = $('history');
+  const listBox = $('historyList');
+  const title = $('dayTitle');
+
+  if(!history || !listBox || !title)return;
+  if($('historyEditor095'))return;
+
+  let target = null;
+  let targetDate = null;
+  let saving = false;
+
+  const modes = {
+    normal:'通常重量',
+    bodyweight:'自重',
+    weighted:'加重',
+    assisted:'アシスト'
+  };
+
+  const header =
+    document.createElement('div');
+
+  header.id = 'historyHeader095';
+
+  const add =
+    document.createElement('button');
+
+  add.id = 'historyAdd095';
+  add.textContent = '＋ 記録追加';
+
+  title.before(header);
+  header.append(title,add);
+
+  const editor =
+    document.createElement('div');
+
+  editor.id = 'historyEditor095';
+  editor.hidden = true;
+
+  editor.innerHTML = `
+    <div class="premiumCaption">
+      HISTORY EDITOR
+    </div>
+
+    <div class="row">
+      <strong id="historyEditTitle095">
+        記録を追加
+      </strong>
+      <button id="historyCancel095"
+        aria-label="閉じる">×</button>
+    </div>
+
+    <small id="historyDate095"></small>
+
+    <label for="historyPart095">部位</label>
+    <select id="historyPart095"></select>
+
+    <label for="historyName095">種目</label>
+    <select id="historyName095"></select>
+
+    <label for="historyMode095">
+      重量タイプ
+    </label>
+
+    <select id="historyMode095">
+      <option value="normal">通常重量</option>
+      <option value="bodyweight">自重</option>
+      <option value="weighted">加重</option>
+      <option value="assisted">アシスト</option>
+    </select>
+
+    <div class="historyInputs095">
+
+      <div id="historyWeightBox095">
+        <label id="historyWeightLabel095"
+          for="historyWeight095">
+          重量（kg）
+        </label>
+
+        <input id="historyWeight095"
+          type="number"
+          inputmode="decimal"
+          min="0" step="any" value="60">
+
+        <div class="historySteps095">
+          <button id="historyWMinus095">−</button>
+          <button id="historyWPlus095">＋</button>
+        </div>
+      </div>
+
+      <div>
+        <label for="historyReps095">
+          回数（REP）
+        </label>
+
+        <input id="historyReps095"
+          type="number"
+          inputmode="numeric"
+          min="1" step="1" value="10">
+
+        <div class="historySteps095">
+          <button id="historyRMinus095">−</button>
+          <button id="historyRPlus095">＋</button>
+        </div>
+      </div>
+
+    </div>
+
+    <button id="historySave095"
+      class="primary">
+      この日付に保存
+    </button>
+  `;
+
+  const notice =
+    document.createElement('div');
+
+  notice.id = 'historyNotice095';
+  notice.setAttribute('role','status');
+
+  header.after(editor);
+  editor.after(notice);
+
+  const partSelect = $('historyPart095');
+  const nameSelect = $('historyName095');
+  const modeSelect = $('historyMode095');
+  const weight = $('historyWeight095');
+  const reps = $('historyReps095');
+
+  function closeEditor(){
+
+    editor.hidden = true;
+    target = null;
+    targetDate = null;
+
+  }
+
+  function allowedDate(date){
+
+    return dateNumber(date)
+      <= dateNumber(day());
+
+  }
+
+  function availableNames(){
+
+    const names = exercises.filter(e =>
+      !isHiddenExercise082(e) &&
+      !hiddenParts.includes(
+        parts[e] || 'その他'
+      )
+    );
+
+    if(target && !names.includes(target.e)){
+      names.push(target.e);
+    }
+
+    return [...new Set(names)];
+
+  }
+
+  function fillNames(preferred){
+
+    const names = availableNames().filter(e =>
+      (parts[e] || 'その他')
+        === partSelect.value
+    );
+
+    nameSelect.replaceChildren();
+
+    names.forEach(e=>{
+      nameSelect.add(new Option(e,e));
+    });
+
+    if(names.includes(preferred)){
+      nameSelect.value = preferred;
+    }
+
+    $('historySave095').disabled =
+      !names.length;
+
+  }
+
+  function fillParts(preferredPart,preferredName){
+
+    const names = availableNames();
+
+    const allParts = [...new Set(
+      names.map(e=>parts[e] || 'その他')
+    )];
+
+    partSelect.replaceChildren();
+
+    allParts.forEach(p=>{
+      partSelect.add(new Option(p,p));
+    });
+
+    if(allParts.includes(preferredPart)){
+      partSelect.value = preferredPart;
+    }
+
+    fillNames(preferredName);
+
+  }
+
+  function updateMode(){
+
+    const mode = modeSelect.value;
+
+    $('historyWeightBox095').hidden =
+      mode==='bodyweight';
+
+    $('historyWeightLabel095').textContent =
+      mode==='weighted'
+        ? '加重（kg）'
+        : mode==='assisted'
+        ? '補助重量（kg）'
+        : '重量（kg）';
+
+  }
+
+  function openEditor(log=null){
+
+    if(!allowedDate(selected)){
+      alert('未来の日付には記録できません');
+      return;
+    }
+
+    target = log;
+    targetDate = selected;
+
+    notice.textContent = '';
+
+    $('historyEditTitle095').textContent =
+      log ? 'セットを編集' : '記録を追加';
+
+    $('historyDate095').textContent =
+      '記録日：'+targetDate;
+
+    fillParts(
+      log ? parts[log.e] || 'その他' : part,
+      log ? log.e : $('exercise').value
+    );
+
+    modeSelect.value =
+      log ? weightMode058(log) : 'normal';
+
+    weight.value = log ? log.w : 60;
+    reps.value = log ? log.r : 10;
+
+    $('historySave095').textContent =
+      log ? '変更を保存' : 'この日付に保存';
+
+    updateMode();
+
+    editor.hidden = false;
+
+    editor.scrollIntoView({
+      behavior:'smooth',
+      block:'center'
+    });
+
+  }
+
+  function adjustValue(input,n,min){
+
+    input.value = Number(
+      Math.max(
+        min,
+        (Number(input.value)||0)+n
+      ).toFixed(4)
+    );
+
+  }
+
+  $('historyWMinus095').onclick =
+    ()=>adjustValue(weight,-1.25,0);
+
+  $('historyWPlus095').onclick =
+    ()=>adjustValue(weight,1.25,0);
+
+  $('historyRMinus095').onclick =
+    ()=>adjustValue(reps,-1,1);
+
+  $('historyRPlus095').onclick =
+    ()=>adjustValue(reps,1,1);
+
+  partSelect.onchange = ()=>{
+
+    fillNames('');
+    modeSelect.value = 'normal';
+    updateMode();
+
+  };
+
+  nameSelect.onchange = ()=>{
+
+    modeSelect.value = 'normal';
+    updateMode();
+
+  };
+
+  modeSelect.onchange = updateMode;
+
+  add.onclick = ()=>{
+
+    if(editor.hidden){
+      openEditor();
+    }else{
+      closeEditor();
+    }
+
+  };
+
+  $('historyCancel095').onclick =
+    closeEditor;
+
+  $('historySave095').onclick = ()=>{
+
+    if(saving || !targetDate)return;
+
+    if(targetDate!==selected ||
+       !allowedDate(targetDate)){
+
+      closeEditor();
+      alert('記録日を選択し直してください');
+      return;
+
+    }
+
+    const e = nameSelect.value;
+    const mode = modeSelect.value;
+
+    const w = mode==='bodyweight'
+      ? 0 : Number(weight.value);
+
+    const r = Number(reps.value);
+
+    if(!e ||
+       !availableNames().includes(e) ||
+       !Object.keys(modes).includes(mode) ||
+       (mode!=='bodyweight' &&
+        !weight.value.trim()) ||
+       !valid(w,r)){
+
+      alert('種目・重量・回数を確認してください');
+      return;
+
+    }
+
+    if(target && !logs.includes(target)){
+
+      closeEditor();
+      alert('記録を選択し直してください');
+      return;
+
+    }
+
+    saving = true;
+
+    const before = logs;
+    const editing = Boolean(target);
+
+    let id = Date.now();
+
+    while(logs.some(l=>l.id===id)){
+      id++;
+    }
+
+    if(target){
+
+      logs = logs.map(l=>
+        l===target
+          ? {
+              ...l,
+              e,w,r,mode,
+              msg:'編集済み'
+            }
+          : l
+      );
+
+    }else{
+
+      logs = [...logs,{
+        id,e,w,r,mode,
+        d:targetDate,
+        msg:'追加記録'
+      }];
+
+    }
+
+    try{
+
+      if(!persist()){
+        logs = before;
+        return;
+      }
+
+      closeEditor();
+
+      render();
+
+      notice.textContent = editing
+        ? '✓ 記録を変更しました'
+        : '✓ 記録を追加しました';
+
+    }finally{
+
+      saving = false;
+
+    }
+
+  };
+
+  function removeLog(log){
+
+    if(!logs.includes(log))return;
+
+    if(!confirm(
+      log.d+'\n'+
+      log.e+'\n'+
+      weightText058(log)+' × '+log.r+'回\n\n'+
+      'このセットを削除しますか？'
+    ))return;
+
+    const before = logs;
+
+    logs = logs.filter(l=>l!==log);
+
+    if(!persist()){
+
+      logs = before;
+      return;
+
+    }
+
+    closeEditor();
+
+    render();
+
+    notice.textContent =
+      '✓ セットを削除しました';
+
+  }
+
+  function makeButton(text,action){
+
+    const b =
+      document.createElement('button');
+
+    b.type = 'button';
+    b.textContent = text;
+    b.onclick = action;
+
+    return b;
+
+  }
+
+  function drawHistory(a){
+
+    listBox.replaceChildren();
+
+    if(!a.length){
+
+      const empty =
+        document.createElement('small');
+
+      empty.textContent =
+        'この日の記録はありません';
+
+      listBox.append(empty);
+
+      return;
+
+    }
+
+    const grouped = new Map();
+
+    a.forEach(l=>{
+
+      if(!grouped.has(l.e)){
+        grouped.set(l.e,[]);
+      }
+
+      grouped.get(l.e).push(l);
+
+    });
+
+    grouped.forEach((sets,name)=>{
+
+      const block =
+        document.createElement('div');
+
+      block.className = 'historyBlock095';
+
+      const heading =
+        document.createElement('div');
+
+      heading.className = 'historyName095';
+
+      const nameText =
+        document.createElement('strong');
+
+      nameText.textContent = name;
+
+      const count =
+        document.createElement('small');
+
+      count.textContent =
+        sets.length+' SET';
+
+      heading.append(nameText,count);
+      block.append(heading);
+
+      sets.forEach((log,i)=>{
+
+        const row =
+          document.createElement('div');
+
+        row.className = 'historySet095';
+
+        const number =
+          document.createElement('small');
+
+        number.textContent = 'SET '+(i+1);
+
+        const w =
+          document.createElement('strong');
+
+        w.textContent = weightText058(log);
+
+        const r =
+          document.createElement('strong');
+
+        r.textContent = log.r+'回';
+
+        const menu =
+          document.createElement('div');
+
+        menu.className = 'historyMenu095';
+        menu.hidden = true;
+
+        const more = makeButton('⋯',()=>{
+
+          const opening = menu.hidden;
+
+          listBox.querySelectorAll(
+            '.historyMenu095'
+          ).forEach(m=>m.hidden=true);
+
+          menu.hidden = !opening;
+
+        });
+
+        more.style.padding = '8px 0';
+        more.setAttribute(
+          'aria-label',
+          'セット'+(i+1)+'の操作'
+        );
+
+        const editButton =
+          makeButton('編集',()=>{
+
+            menu.hidden = true;
+            openEditor(log);
+
+          });
+
+        const deleteButton =
+          makeButton('削除',()=>removeLog(log));
+
+        deleteButton.className =
+          'historyDelete095';
+
+        menu.append(
+          editButton,
+          deleteButton
+        );
+
+        row.append(number,w,r,more);
+
+        block.append(row,menu);
+
+      });
+
+      listBox.append(block);
+
+    });
+
+  }
+
+  const oldList095 = list;
+
+  list = function(el,a,editable=true){
+
+    if(el===listBox){
+
+      drawHistory(a);
+      return;
+
+    }
+
+    return oldList095(el,a,editable);
+
+  };
+
+  let lastDate = selected;
+
+  const oldCalendar095 = calendar;
+
+  calendar = function(){
+
+    if(lastDate!==selected){
+
+      closeEditor();
+      notice.textContent = '';
+      lastDate = selected;
+
+    }
+
+    oldCalendar095();
+
+    add.disabled = !allowedDate(selected);
+
+    add.style.opacity =
+      add.disabled ? '.35' : '1';
+
+  };
+
+  const oldShow095 = show;
+
+  show = function(id,b){
+
+    closeEditor();
+    notice.textContent = '';
+
+    return oldShow095(id,b);
+
+  };
+
+  const switcher = $('historySwitch094');
+
+  if(switcher){
+
+    switcher.addEventListener(
+      'click',closeEditor
+    );
+
+  }
+
+  render();
 
 })();
 
