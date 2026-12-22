@@ -16001,5 +16001,534 @@ body.livePaused096 #premiumBackground095::after {
 </script>
 
 
+<!-- PROGRE PREMIUM LIVE EFFECTS 097 -->
+<style>
+body[data-premium095] #premiumBackground095 {
+  animation:none !important;
+  transform:none !important;
+}
+
+#premiumBackground095::after {
+  animation:none !important;
+  opacity:0 !important;
+}
+
+#liveCanvas097 {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+
+html body[data-premium095] main header > svg,
+html body[data-premium095] main header > h1 {
+  visibility:visible !important;
+  opacity:1 !important;
+}
+
+html body[data-premium095] main header > svg {
+  filter:drop-shadow(
+    0 0 14px var(--premiumAccent095)
+  ) !important;
+}
+
+html body[data-premium095] main header > h1 {
+  color:var(--premiumAccent095) !important;
+  text-shadow:0 0 18px var(--premiumAccent095);
+}
+
+body.liveOff096 #liveCanvas097 {
+  display:none !important;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  #liveCanvas097 {
+    display:none !important;
+  }
+}
+</style>
+
+<script>
+(function(){
+
+  const bg = document.getElementById(
+    'premiumBackground095'
+  );
+
+  if(!bg || document.getElementById(
+    'liveCanvas097'
+  ))return;
+
+  const canvas = document.createElement('canvas');
+
+  canvas.id = 'liveCanvas097';
+  canvas.setAttribute('aria-hidden','true');
+
+  bg.append(canvas);
+
+  const ctx = canvas.getContext('2d');
+
+  if(!ctx)return;
+
+  const motion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  );
+
+  let W = 0;
+  let H = 0;
+  let theme = '';
+  let particles = [];
+  let frame = 0;
+  let last = 0;
+  let time = 0;
+
+  function rand(a,b){
+    return a + Math.random() * (b-a);
+  }
+
+  function resize(){
+
+    W = window.innerWidth;
+    H = window.innerHeight;
+
+    canvas.width = W;
+    canvas.height = H;
+
+  }
+
+  function createParticles(){
+
+    particles = [];
+
+    const count = {
+      moon:42,
+      iron:8,
+      inferno:48,
+      frost:65,
+      gold:38,
+      thunder:12
+    }[theme] || 0;
+
+    for(let i=0;i<count;i++){
+
+      particles.push({
+        x:rand(0,W),
+        y:rand(0,H),
+        r:rand(.7,2.6),
+        speed:rand(.3,1.5),
+        phase:rand(0,Math.PI*2)
+      });
+
+    }
+
+  }
+
+  function glow(x,y,r,color,alpha){
+
+    ctx.globalAlpha = alpha;
+
+    const g = ctx.createRadialGradient(
+      x,y,0,x,y,r
+    );
+
+    g.addColorStop(0,color);
+    g.addColorStop(1,'transparent');
+
+    ctx.fillStyle = g;
+
+    ctx.fillRect(
+      x-r,y-r,r*2,r*2
+    );
+
+    ctx.globalAlpha = 1;
+
+  }
+
+  function cloud(x,y,w,h,alpha){
+
+    ctx.save();
+
+    ctx.translate(x,y);
+    ctx.scale(w,h);
+
+    const g = ctx.createRadialGradient(
+      0,0,0,0,0,1
+    );
+
+    g.addColorStop(
+      0,'rgba(205,220,240,'+alpha+')'
+    );
+
+    g.addColorStop(
+      1,'rgba(205,220,240,0)'
+    );
+
+    ctx.fillStyle = g;
+
+    ctx.fillRect(-1,-1,2,2);
+
+    ctx.restore();
+
+  }
+
+  function dot(p,color,alpha){
+
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+
+    ctx.beginPath();
+
+    ctx.arc(
+      p.x,p.y,p.r,0,Math.PI*2
+    );
+
+    ctx.fill();
+
+    ctx.globalAlpha = 1;
+
+  }
+
+  function drawMoon(){
+
+    for(let i=0;i<5;i++){
+
+      const x =
+        (time*9+i*W*.37)%(W+300)-150;
+
+      cloud(
+        x,
+        H*(.12+i*.17),
+        150,32,.16
+      );
+
+    }
+
+    particles.forEach(p=>{
+
+      const a =
+        .25+.65*Math.pow(
+          Math.sin(time*1.3+p.phase),2
+        );
+
+      dot(p,'#dceeff',a);
+
+    });
+
+  }
+
+  function drawIron(){
+
+    particles.forEach(p=>{
+
+      p.y -= p.speed*.45;
+      p.x += Math.sin(time+p.phase)*.25;
+
+      if(p.y < -100){
+        p.y = H+100;
+        p.x = rand(0,W);
+      }
+
+      cloud(
+        p.x,p.y,95,65,.12
+      );
+
+    });
+
+    glow(
+      W*.5,H*.08,W*.65,
+      '#dbeaff',
+      .08+.06*Math.sin(time*.8)
+    );
+
+  }
+
+  function drawInferno(){
+
+    particles.forEach(p=>{
+
+      p.y -= p.speed*1.6;
+      p.x += Math.sin(time+p.phase)*.7;
+
+      if(p.y < -10){
+        p.y = H+10;
+        p.x = rand(0,W);
+      }
+
+      glow(
+        p.x,p.y,p.r*3,
+        '#ff641c',.48
+      );
+
+      dot(p,'#ffd28a',.9);
+
+    });
+
+    glow(
+      W*.6,H*.95,W*.7,
+      '#ff3600',
+      .12+.08*Math.sin(time*1.6)
+    );
+
+  }
+
+  function drawFrost(){
+
+    particles.forEach(p=>{
+
+      p.y += p.speed*.9;
+      p.x += Math.sin(time+p.phase)*.5;
+
+      if(p.y > H+10){
+        p.y = -10;
+        p.x = rand(0,W);
+      }
+
+      dot(p,'#e8faff',.75);
+
+    });
+
+    for(let i=0;i<3;i++){
+
+      glow(
+        W*(.25+i*.25)
+        +Math.sin(time*.5+i)*55,
+        H*.12,
+        W*.45,
+        '#35e6bd',
+        .10+.05*Math.sin(time+i)
+      );
+
+    }
+
+  }
+
+  function drawGold(){
+
+    particles.forEach(p=>{
+
+      p.y -= p.speed*.45;
+      p.x += Math.sin(time+p.phase)*.35;
+
+      if(p.y < -10){
+        p.y = H+10;
+        p.x = rand(0,W);
+      }
+
+      const a =
+        .35+.55*Math.pow(
+          Math.sin(time+p.phase),2
+        );
+
+      glow(
+        p.x,p.y,p.r*4,
+        '#e9bd64',a*.5
+      );
+
+      dot(p,'#ffe5a0',a);
+
+    });
+
+  }
+
+  function drawThunder(){
+
+    const cycle = time%12;
+
+    const pulse =
+      Math.max(
+        0,1-Math.abs(cycle-6)/.65
+      );
+
+    glow(
+      W*.75,H*.2,W*.8,
+      '#a66bff',
+      .08+pulse*.16
+    );
+
+    if(pulse>0){
+
+      ctx.save();
+
+      ctx.globalAlpha = pulse*.7;
+      ctx.strokeStyle = '#d9baff';
+      ctx.lineWidth = 1.6;
+
+      ctx.shadowColor = '#a855ff';
+      ctx.shadowBlur = 15;
+
+      ctx.beginPath();
+
+      ctx.moveTo(W*.78,0);
+      ctx.lineTo(W*.62,H*.08);
+      ctx.lineTo(W*.73,H*.12);
+      ctx.lineTo(W*.49,H*.23);
+      ctx.lineTo(W*.57,H*.26);
+      ctx.lineTo(W*.38,H*.39);
+
+      ctx.stroke();
+      ctx.restore();
+
+    }
+
+    particles.forEach(p=>{
+
+      dot(
+        p,'#d9baff',
+        .15+.3*Math.pow(
+          Math.sin(time+p.phase),2
+        )
+      );
+
+    });
+
+  }
+
+  function allowed(){
+
+    return Boolean(
+      document.body.dataset.premium095
+    ) &&
+    !document.body.classList.contains(
+      'liveOff096'
+    ) &&
+    !document.hidden &&
+    !motion.matches;
+
+  }
+
+  function animate(now){
+
+    frame = 0;
+
+    if(!allowed())return;
+
+    frame = requestAnimationFrame(animate);
+
+    if(now-last < 33)return;
+
+    time += last
+      ? Math.min((now-last)/1000,.1)
+      : .033;
+
+    last = now;
+
+    ctx.clearRect(0,0,W,H);
+
+    switch(theme){
+
+      case 'moon':
+        drawMoon();
+        break;
+
+      case 'iron':
+        drawIron();
+        break;
+
+      case 'inferno':
+        drawInferno();
+        break;
+
+      case 'frost':
+        drawFrost();
+        break;
+
+      case 'gold':
+        drawGold();
+        break;
+
+      case 'thunder':
+        drawThunder();
+        break;
+
+    }
+
+  }
+
+  function sync(){
+
+    const next =
+      document.body.dataset.premium095 || '';
+
+    if(next !== theme){
+
+      theme = next;
+      time = 0;
+
+      resize();
+      createParticles();
+
+      ctx.clearRect(0,0,W,H);
+
+    }
+
+    if(!allowed()){
+
+      if(frame){
+        cancelAnimationFrame(frame);
+      }
+
+      frame = 0;
+      last = 0;
+
+      ctx.clearRect(0,0,W,H);
+
+      return;
+
+    }
+
+    if(!frame){
+
+      last = 0;
+
+      frame =
+        requestAnimationFrame(animate);
+
+    }
+
+  }
+
+  new MutationObserver(sync).observe(
+    document.body,{
+      attributes:true,
+      attributeFilter:[
+        'data-premium095',
+        'class'
+      ]
+    }
+  );
+
+  document.addEventListener(
+    'visibilitychange',sync
+  );
+
+  window.addEventListener(
+    'resize',function(){
+
+      resize();
+      createParticles();
+      sync();
+
+    }
+  );
+
+  if(motion.addEventListener){
+
+    motion.addEventListener(
+      'change',sync
+    );
+
+  }else if(motion.addListener){
+
+    motion.addListener(sync);
+
+  }
+
+  resize();
+  sync();
+
+})();
+</script>
+
 </body>
 </html>
