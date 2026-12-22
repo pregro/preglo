@@ -14019,5 +14019,427 @@ main article {
 })();
 </script>
 
+<style>
+/* PROGRE EXERCISE HISTORY */
+
+#historySwitch094 {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  padding:6px;
+  background:var(--panel);
+  border-radius:16px;
+  margin:12px 0;
+}
+
+#historySwitch094 button {
+  min-height:44px;
+  border-radius:12px;
+  font-weight:700;
+}
+
+#exerciseHistory094 select {
+  width:100%;
+  min-height:48px;
+  margin:12px 0;
+  border-radius:12px;
+  font-weight:700;
+}
+
+.historyDay094 {
+  background:var(--bg);
+  border-radius:14px;
+  padding:14px;
+  margin-top:10px;
+}
+
+.historyDay094 summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  cursor:pointer;
+  list-style:none;
+}
+
+.historyDay094 summary::-webkit-details-marker {
+  display:none;
+}
+
+.historyDay094 summary::after {
+  content:'⌄';
+  color:var(--green);
+  font-size:20px;
+}
+
+.historyDay094[open] summary::after {
+  content:'⌃';
+}
+
+.historyDay094 small {
+  display:block;
+  margin-top:6px;
+  font-size:12px;
+}
+
+.historyRow094 {
+  display:grid;
+  grid-template-columns:
+    minmax(0,.7fr)
+    minmax(0,1.5fr)
+    minmax(0,1fr);
+  align-items:center;
+  gap:6px;
+  text-align:center;
+  padding:12px 0;
+  border-bottom:
+    1px solid rgba(255,255,255,.08);
+  font-size:14px;
+  overflow-wrap:anywhere;
+}
+
+.historyHead094 {
+  color:var(--green);
+  font-size:11px;
+  font-weight:700;
+  margin-top:12px;
+}
+
+#historyMore094 {
+  width:100%;
+  margin-top:12px;
+}
+
+</style>
+
+<script>
+/* PROGRE EXERCISE HISTORY */
+
+(() => {
+
+  const history = $('history');
+  const calendarBox = $('calendar');
+
+  if(!history || !calendarBox)return;
+
+  const dateCard =
+    calendarBox.closest('article');
+
+  if(!dateCard)return;
+
+  let mode = 'date';
+  let limit = 20;
+  let opened = new Set();
+
+  const switcher =
+    document.createElement('div');
+
+  switcher.id = 'historySwitch094';
+
+  const dateButton =
+    document.createElement('button');
+
+  dateButton.textContent = '日付別';
+
+  const exerciseButton =
+    document.createElement('button');
+
+  exerciseButton.textContent = '種目別';
+
+  switcher.append(
+    dateButton,
+    exerciseButton
+  );
+
+  dateCard.before(switcher);
+
+  const card =
+    document.createElement('article');
+
+  card.id = 'exerciseHistory094';
+
+  card.hidden = true;
+
+  card.innerHTML = `
+    <div class="premiumCaption">
+      EXERCISE HISTORY
+    </div>
+
+    <h2>種目別トレーニング履歴</h2>
+
+    <div class="premiumLine"></div>
+
+    <label>トレーニング種目</label>
+
+    <select id="historyExercise094"
+      aria-label="履歴の種目">
+    </select>
+
+    <small id="historyCount094"></small>
+
+    <div id="historyResults094"></div>
+
+    <button id="historyMore094" hidden>
+      さらに表示
+    </button>
+  `;
+
+  dateCard.after(card);
+
+  const select = $('historyExercise094');
+  const results = $('historyResults094');
+  const more = $('historyMore094');
+
+  function makeRow(values,head=false){
+
+    const row =
+      document.createElement('div');
+
+    row.className = 'historyRow094';
+
+    if(head){
+      row.classList.add('historyHead094');
+    }
+
+    values.forEach(value => {
+
+      const cell =
+        document.createElement(
+          head ? 'span' : 'strong'
+        );
+
+      cell.textContent = value;
+
+      row.append(cell);
+
+    });
+
+    return row;
+
+  }
+
+  function formatDate(value){
+
+    const [y,m,d] = value.split('/');
+
+    return y+'年'+m+'月'+d+'日';
+
+  }
+
+  function draw(){
+
+    if(mode !== 'exercise')return;
+
+    const names = [...new Set(
+      logs.map(l=>l.e)
+    )].filter(Boolean);
+
+    const old =
+      select.value || $('exercise').value;
+
+    select.replaceChildren();
+
+    names.forEach(name=>{
+
+      select.add(
+        new Option(name,name)
+      );
+
+    });
+
+    if(names.includes(old)){
+      select.value = old;
+    }
+
+    select.disabled = !names.length;
+
+    results.replaceChildren();
+
+    more.hidden = true;
+
+    const grouped = new Map();
+
+    logs.filter(
+      l=>l.e===select.value
+    ).forEach(l=>{
+
+      if(!grouped.has(l.d)){
+        grouped.set(l.d,[]);
+      }
+
+      grouped.get(l.d).push(l);
+
+    });
+
+    const dates =
+      [...grouped.keys()].sort(
+        (a,b)=>dateNumber(b)-dateNumber(a)
+      );
+
+    $('historyCount094').textContent =
+      'トレーニング履歴：'+dates.length+'日';
+
+    if(!dates.length){
+
+      results.textContent =
+        'まだ記録がありません';
+
+      return;
+
+    }
+
+    dates.slice(0,limit).forEach(date=>{
+
+      const sets = grouped.get(date);
+
+      const details =
+        document.createElement('details');
+
+      details.className = 'historyDay094';
+
+      details.open = opened.has(date);
+
+      const summary =
+        document.createElement('summary');
+
+      const heading =
+        document.createElement('div');
+
+      const title =
+        document.createElement('strong');
+
+      title.textContent = formatDate(date);
+
+      const info =
+        document.createElement('small');
+
+      const normal = sets.filter(
+        l=>weightMode058(l)==='normal'
+      );
+
+      info.textContent =
+        sets.length+' SET';
+
+      if(normal.length){
+
+        info.textContent +=
+          ' ・ 最高重量 '+
+          Math.max(...normal.map(l=>l.w))+
+          ' kg';
+
+      }
+
+      heading.append(title,info);
+
+      summary.append(heading);
+
+      details.append(summary);
+
+      details.append(
+        makeRow(['SET','重量','回数'],true)
+      );
+
+      sets.forEach((l,i)=>{
+
+        details.append(
+          makeRow([
+            String(i+1),
+            weightText058(l),
+            l.r+' 回'
+          ])
+        );
+
+      });
+
+      details.addEventListener(
+        'toggle',()=>{
+
+          if(details.open){
+            opened.add(date);
+          }else{
+            opened.delete(date);
+          }
+
+        }
+      );
+
+      results.append(details);
+
+    });
+
+    more.hidden = dates.length <= limit;
+
+  }
+
+  function changeMode(next){
+
+    mode = next;
+
+    dateButton.classList.toggle(
+      'active',mode==='date'
+    );
+
+    exerciseButton.classList.toggle(
+      'active',mode==='exercise'
+    );
+
+    dateButton.setAttribute(
+      'aria-pressed',mode==='date'
+    );
+
+    exerciseButton.setAttribute(
+      'aria-pressed',mode==='exercise'
+    );
+
+    dateCard.hidden = mode==='exercise';
+
+    card.hidden = mode==='date';
+
+    draw();
+
+  }
+
+  dateButton.onclick =
+    ()=>changeMode('date');
+
+  exerciseButton.onclick =
+    ()=>changeMode('exercise');
+
+  select.onchange = ()=>{
+
+    opened.clear();
+
+    limit = 20;
+
+    draw();
+
+  };
+
+  more.onclick = ()=>{
+
+    limit += 20;
+
+    draw();
+
+  };
+
+  const before094 = render;
+
+  render = function(){
+
+    before094();
+
+    if(!history.hidden){
+      draw();
+    }
+
+  };
+
+  changeMode('date');
+
+})();
+
+</script>
+
 </body>
 </html>
