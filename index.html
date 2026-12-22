@@ -16835,5 +16835,468 @@ body.livePaused096 #cinematic097 > div {
 })();
 </script>
 
+<!-- PROGRE PREMIUM STORE 098 -->
+<style>
+
+#themeStore095 .storeHero098 {
+  padding:24px 12px;
+  margin:12px 0;
+  text-align:center;
+  border:1px solid #33465d;
+  border-radius:18px;
+  background:linear-gradient(
+    145deg,#17283e,#080d17
+  );
+}
+
+.storeBrand098 {
+  color:#8dcaff;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:5px;
+}
+
+.storeTitle098 {
+  color:#fff;
+  font-size:24px;
+  font-weight:900;
+  letter-spacing:1px;
+  margin:10px 0;
+}
+
+.storeSub098 {
+  color:#b4c4d8;
+  font-size:12px;
+  line-height:1.7;
+}
+
+#themeGrid095 {
+  display:grid !important;
+  grid-template-columns:
+    repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+
+.storeItem098 {
+  min-width:0;
+  overflow:hidden;
+  border-radius:16px;
+  border:1px solid #344052;
+  background:#101925;
+}
+
+#themeGrid095 .themeItem095 {
+  width:100%;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:#fff;
+}
+
+#themeGrid095 .themeItem095 img {
+  width:100%;
+  height:120px;
+  display:block;
+  object-fit:cover;
+}
+
+.storeInfo098 {
+  padding:12px 9px 8px;
+  text-align:left;
+}
+
+.storeName098 {
+  color:#fff;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.3px;
+}
+
+.storeDesc098 {
+  color:#a8b6c8;
+  font-size:11px;
+  margin:6px 0;
+  min-height:32px;
+  line-height:1.5;
+}
+
+.storePrice098 {
+  color:#fff;
+  font-size:22px;
+  font-weight:800;
+}
+
+.storePrice098 small {
+  color:#a8b6c8;
+  font-size:10px;
+  font-weight:400;
+}
+
+.storePreview098 {
+  margin-top:10px;
+  padding:9px 3px;
+  text-align:center;
+  color:#9ed7ff;
+  border:1px solid #456581;
+  border-radius:9px;
+  font-size:12px;
+  font-weight:700;
+}
+
+.storeBuy098 {
+  display:block;
+  width:calc(100% - 18px);
+  margin:0 9px 10px;
+  min-height:42px;
+  border-radius:10px;
+  color:#fff !important;
+  background:linear-gradient(
+    135deg,#1675c5,#2256a5
+  ) !important;
+  font-size:12px;
+  font-weight:800;
+}
+
+#themeGrid095 .selected095 {
+  box-shadow:inset 0 0 0 2px #8dcaff;
+}
+
+#themeCollection095 {
+  margin:18px 0 12px;
+  padding:20px 14px;
+  border:1px solid #8a7040;
+  border-radius:18px;
+  background:linear-gradient(
+    145deg,#302719,#10141c
+  );
+  color:#fff;
+}
+
+.storePackTitle098 {
+  color:#e9c77f;
+  font-size:17px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.storePackPrice098 {
+  display:flex;
+  align-items:baseline;
+  gap:12px;
+  margin:14px 0 4px;
+}
+
+.storePackPrice098 strong {
+  color:#fff;
+  font-size:36px;
+}
+
+.storePackPrice098 del {
+  color:#a4a4a4;
+  font-size:15px;
+}
+
+.storeSaving098 {
+  color:#e9c77f;
+  font-size:12px;
+  font-weight:700;
+}
+
+#storePackBuy098 {
+  width:100%;
+  margin-top:16px;
+  min-height:46px;
+  background:linear-gradient(
+    135deg,#f1d698,#b38a42
+  ) !important;
+  color:#17120a !important;
+  font-weight:800;
+  border-radius:12px;
+}
+
+#storeRestore098 {
+  width:100%;
+  margin-top:12px;
+  background:transparent !important;
+  color:var(--green);
+  border:1px solid var(--green);
+  border-radius:10px;
+  font-size:13px;
+}
+
+#storeTerms098 {
+  display:block;
+  margin:12px 0;
+  text-align:center;
+  font-size:11px;
+  line-height:1.7;
+}
+
+#themeNotice095 {
+  font-size:12px;
+  line-height:1.7;
+}
+
+</style>
+
+<script>
+(function(){
+
+  const store =
+    document.getElementById('themeStore095');
+
+  const grid =
+    document.getElementById('themeGrid095');
+
+  const collection =
+    document.getElementById('themeCollection095');
+
+  const notice =
+    document.getElementById('themeNotice095');
+
+  const reset =
+    document.getElementById('themeReset095');
+
+  if(!store || !grid || !collection ||
+     !notice || !reset)return;
+
+  if(document.getElementById(
+    'storeHero098'
+  ))return;
+
+  const products = {
+    moon:{
+      name:'MOONLIGHT',
+      desc:'幻想的な月夜と流れ星'
+    },
+    iron:{
+      name:'IRON GYM',
+      desc:'重厚な照明と煙の演出'
+    },
+    inferno:{
+      name:'INFERNO',
+      desc:'燃え上がる闘志と火の粉'
+    },
+    frost:{
+      name:'FROST',
+      desc:'雪と幻想的な光'
+    },
+    gold:{
+      name:'BLACK GOLD',
+      desc:'洗練された金色の輝き'
+    },
+    thunder:{
+      name:'THUNDER',
+      desc:'稲妻が走るエネルギー'
+    }
+  };
+
+  const hero = document.createElement('div');
+
+  hero.id = 'storeHero098';
+  hero.className = 'storeHero098';
+
+  hero.innerHTML = `
+    <div class="storeBrand098">
+      PROGRE
+    </div>
+
+    <div class="storeTitle098">
+      PREMIUM STORE
+    </div>
+
+    <div class="storeSub098">
+      トレーニングに、<br>
+      あなただけの世界を。
+    </div>
+
+    <div class="storeSub098"
+      style="margin-top:12px">
+      6 PREMIUM LIVE THEMES
+    </div>
+  `;
+
+  const content =
+    store.querySelector('.settingBody093');
+
+  content.prepend(hero);
+
+  Array.from(content.children)
+    .forEach(el => {
+
+      if(el.matches(
+        'h2,.premiumCaption'
+      )){
+        el.hidden = true;
+      }
+
+    });
+
+  notice.textContent =
+    '販売準備中：現在は全テーマを' +
+    '無料でプレビューできます。' +
+    '購入ボタンから料金は発生しません。';
+
+  function purchaseNotice(name,price){
+
+    alert(
+      name + '\n' +
+      '予定価格：¥' + price + '\n\n' +
+      '買い切り・月額料金なし\n\n' +
+      '現在は販売準備中です。' +
+      '料金は発生しません。'
+    );
+
+  }
+
+  const buttons = Array.from(
+    grid.querySelectorAll('.themeItem095')
+  );
+
+  buttons.forEach(button => {
+
+    const id = button.dataset.theme;
+
+    const product = products[id];
+
+    if(!product)return;
+
+    const wrapper =
+      document.createElement('div');
+
+    wrapper.className = 'storeItem098';
+
+    button.before(wrapper);
+
+    wrapper.append(button);
+
+    const image =
+      button.querySelector('img');
+
+    if(!image)return;
+
+    button.replaceChildren(image);
+
+    const info =
+      document.createElement('div');
+
+    info.className = 'storeInfo098';
+
+    info.innerHTML = `
+      <div class="storeName098">
+        ${product.name}
+      </div>
+
+      <div class="storeDesc098">
+        ${product.desc}
+      </div>
+
+      <div class="storePrice098">
+        ¥150 <small>買い切り</small>
+      </div>
+
+      <div class="storePreview098">
+        ▶ ライブプレビュー
+      </div>
+    `;
+
+    button.append(info);
+
+    const buy =
+      document.createElement('button');
+
+    buy.type = 'button';
+    buy.className = 'storeBuy098';
+    buy.textContent = '購入する ¥150';
+
+    buy.dataset.productId =
+      'progre.theme.' + id;
+
+    buy.onclick = function(){
+
+      purchaseNotice(
+        product.name,150
+      );
+
+    };
+
+    wrapper.append(buy);
+
+  });
+
+  collection.innerHTML = `
+    <div class="storePackTitle098">
+      ALL PREMIUM PACK
+    </div>
+
+    <p style="font-size:13px">
+      全6種類のライブテーマを解放
+    </p>
+
+    <div class="storePackPrice098">
+      <strong>¥600</strong>
+      <del>¥900</del>
+    </div>
+
+    <div class="storeSaving098">
+      単品購入より300円お得
+    </div>
+
+    <small style="display:block;
+      margin-top:8px">
+      買い切り / 月額料金なし
+    </small>
+
+    <button type="button"
+      id="storePackBuy098"
+      data-product-id="progre.theme.all">
+      全テーマを購入する
+    </button>
+  `;
+
+  document.getElementById(
+    'storePackBuy098'
+  ).onclick = function(){
+
+    purchaseNotice(
+      'ALL PREMIUM PACK',600
+    );
+
+  };
+
+  const restore =
+    document.createElement('button');
+
+  restore.id = 'storeRestore098';
+  restore.type = 'button';
+  restore.textContent = '購入を復元する';
+
+  restore.onclick = function(){
+
+    alert(
+      '購入復元機能は準備中です。\n' +
+      '現在は決済サービスに' +
+      '接続されていません。'
+    );
+
+  };
+
+  reset.after(restore);
+
+  const terms =
+    document.createElement('small');
+
+  terms.id = 'storeTerms098';
+
+  terms.textContent =
+    '基本機能は引き続き無料です。' +
+    '表示価格は販売予定価格です。';
+
+  restore.after(terms);
+
+})();
+</script>
+
 </body>
 </html>
