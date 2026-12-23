@@ -17377,5 +17377,114 @@ body.livePaused096 #cinematic097 > div {
 })();
 </script>
 
+<!-- PROGRE CONSENT AND SETTINGS SCROLL FIX -->
+<style>
+#consent054 {
+  position:fixed !important;
+  top:50% !important;
+  bottom:auto !important;
+  left:50% !important;
+  right:auto !important;
+  transform:translate(-50%,-50%) !important;
+  width:calc(100% - 32px) !important;
+  max-width:420px !important;
+  max-height:calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin:0 !important;
+  padding:22px !important;
+  box-sizing:border-box !important;
+  overflow-y:auto;
+  background:var(--panel) !important;
+  border:1px solid var(--green) !important;
+  border-radius:20px !important;
+  box-shadow:0 0 0 100vmax rgba(0,0,0,.65) !important;
+  z-index:99999 !important;
+}
+
+#consent054 > strong,
+#consent054 > a {
+  color:var(--green) !important;
+}
+
+#consent054 > strong {
+  display:block;
+  text-align:center;
+  font-size:18px;
+}
+
+#consent054 p {
+  line-height:1.8 !important;
+  overflow-wrap:anywhere;
+}
+
+#consent054 button {
+  min-height:48px;
+  min-width:0;
+  border-radius:12px;
+}
+
+#consent054 [data-consent054="yes"] {
+  background:var(--green) !important;
+  color:var(--bg) !important;
+}
+
+#settings .settingCompact093 {
+  scroll-margin-top:calc(16px + env(safe-area-inset-top));
+}
+</style>
+
+<script>
+(function(){
+
+  const settings =
+    document.getElementById('settings');
+
+  if(!settings)return;
+
+  let scrollTask = 0;
+
+  settings.addEventListener('click',function(e){
+
+    const toggle =
+      e.target.closest('.settingToggle093');
+
+    if(!toggle)return;
+
+    const card =
+      toggle.closest('.settingCompact093');
+
+    if(!card)return;
+
+    const body =
+      card.querySelector('.settingBody093');
+
+    const task = ++scrollTask;
+
+    if(!body || body.hidden)return;
+
+    requestAnimationFrame(()=>{
+
+      requestAnimationFrame(()=>{
+
+        if(task !== scrollTask ||
+           settings.hidden ||
+           body.hidden)return;
+
+        card.scrollIntoView({
+          behavior:window.matchMedia(
+            '(prefers-reduced-motion: reduce)'
+          ).matches ? 'auto' : 'smooth',
+          block:'start',
+          inline:'nearest'
+        });
+
+      });
+
+    });
+
+  });
+
+})();
+</script>
+
 </body>
 </html>
