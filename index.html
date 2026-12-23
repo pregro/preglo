@@ -17298,5 +17298,84 @@ body.livePaused096 #cinematic097 > div {
 })();
 </script>
 
+<!-- PROGRE SETTINGS FIX -->
+<script>
+(function(){
+
+  const settings =
+    document.getElementById('settings');
+
+  if(!settings)return;
+
+  // 設定項目の自動開閉
+  settings.addEventListener('click',function(e){
+
+    const toggle =
+      e.target.closest('.settingToggle093');
+
+    if(!toggle)return;
+
+    const current =
+      toggle.closest('article');
+
+    settings.querySelectorAll(
+      'article.settingCompact093'
+    ).forEach(card=>{
+
+      if(card === current)return;
+
+      const body =
+        card.querySelector('.settingBody093');
+
+      const button =
+        card.querySelector('.settingToggle093');
+
+      if(body)body.hidden = true;
+
+      card.classList.remove('isOpen093');
+
+      if(button){
+        button.setAttribute(
+          'aria-expanded','false'
+        );
+      }
+
+    });
+
+  });
+
+  // バージョン表記の自動統一
+  const version = Array.from(
+    document.querySelectorAll('main header small')
+  ).map(el=>el.textContent.trim())
+   .find(text=>/^Ver\.\d/.test(text));
+
+  if(version){
+
+    settings.querySelectorAll(
+      '.settingCompact093'
+    ).forEach(card=>{
+
+      const title =
+        card.querySelector('.settingTitle093');
+
+      const sub =
+        card.querySelector('.settingSub093');
+
+      if(title && sub &&
+         title.textContent.trim() === 'PROGREについて'){
+
+        sub.textContent = version;
+        sub.hidden = false;
+
+      }
+
+    });
+
+  }
+
+})();
+</script>
+
 </body>
 </html>
