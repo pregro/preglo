@@ -1,3 +1,4 @@
+
 workflows:
   ios-build:
     name: PROGRE iOS Build
@@ -8,6 +9,9 @@ workflows:
       node: 22
       xcode: latest
       cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.pregro.progre
 
     scripts:
       - name: Install dependencies
@@ -24,17 +28,16 @@ workflows:
           npx cap add ios
           npx cap sync ios
 
-      - name: Build iOS app
+      - name: Configure code signing
         script: |
-          xcodebuild \
-            -workspace ios/App/App.xcworkspace \
-            -scheme App \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
-            build
+          xcode-project use-profiles
+
+      - name: Build signed IPA
+        script: |
+          xcode-project build-ipa \
+            --workspace "ios/App/App.xcworkspace" \
+            --scheme "App"
 
     artifacts:
-      - build/Build/Products/Release-iphoneos/*.app
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
