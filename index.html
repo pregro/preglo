@@ -17507,6 +17507,255 @@ body.livePaused096 #cinematic097 > div {
 
 })();
 </script>
+<!-- PROGRE NATIVE HAPTICS -->
+<script>
+(function(){
 
+  const key = 'progreHapticsEnabled';
+  let enabled = true;
+
+  try{
+    enabled = localStorage.getItem(key) !== 'false';
+  }catch(e){}
+
+  async function haptic(type='LIGHT'){
+
+    if(!enabled)return;
+
+    try{
+      const cap = window.Capacitor;
+
+      if(!cap || !cap.isNativePlatform())return;
+
+      const h = cap.Plugins?.Haptics;
+
+      if(!h)return;
+
+      if(type === 'SUCCESS'){
+        await h.notification({type:'SUCCESS'});
+      }else if(type === 'WARNING'){
+        await h.notification({type:'WARNING'});
+      }else{
+        await h.impact({style:type});
+      }
+
+    }catch(e){}
+  }
+
+  // セット記録・自己ベスト
+  const oldSave = save;
+
+  save = function(...args){
+
+    const before = logs.length;
+    const result = oldSave.apply(this,args);
+
+    if(logs.length > before){
+
+      const log = logs[logs.length-1];
+
+      haptic(
+        String(log.msg || '').includes('🏆')
+          ? 'SUCCESS' : 'MEDIUM'
+      );
+
+    }
+
+    return result;
+  };
+
+  // 重量・回数
+  const oldAdjust = adjust;
+
+  adjust = function(id,n){
+
+    const input = document.getElementById(id);
+    const before = input?.value;
+
+    const result = oldAdjust.apply(this,arguments);
+
+    if(
+      ['weight','reps',
+       'quickWeight084','quickReps084'].includes(id)
+      && input && input.value !== before
+    ){
+      haptic();
+    }
+
+    return result;
+  };
+
+  // タブ・ルーティン
+  document.addEventListener('click',e=>{
+
+    const b = e.target.closest('button');
+
+    if(!b || b.disabled)return;
+
+    if(b.closest('nav')){
+
+      const active = b.classList.contains('active');
+
+      requestAnimationFrame(()=>{
+        if(!active && b.classList.contains('active')){
+          haptic();
+        }
+      });
+
+    }
+
+    const panel = b.closest('#routineProgress072');
+
+    if(panel && /前の種目へ|次の種目へ/.test(b.textContent)){
+
+      const before = panel.querySelector('p')?.textContent;
+
+      requestAnimationFrame(()=>{
+
+        if(panel.isConnected &&
+           panel.querySelector('p')?.textContent !== before){
+          haptic();
+        }
+
+      });
+
+    }
+
+  },true);
+
+  // インターバル終了
+  const clock = document.getElementById('clock');
+
+  if(clock){
+
+    let finished = false;
+
+    new MutationObserver(()=>{
+
+      const end = clock.textContent === '休憩終了！';
+
+      if(end && !finished){
+        haptic('WARNING');
+      }
+
+      finished = end;
+
+    }).observe(clock,{
+      childList:true,
+      characterData:true,
+      subtree:true
+    });
+
+  }
+
+  // 振動設定
+  const settings = document.getElementById('settings');
+
+  if(!settings)return;
+
+  const card = document.createElement('article');
+
+  card.id = 'hapticSettings';
+  card.className = 'settingCompact093';
+
+  card.innerHTML = `
+    <button type="button"
+      class="settingToggle093"
+      aria-expanded="false">
+
+      <span class="settingIcon093">
+        <svg viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7">
+          <rect x="8" y="3" width="8"
+            height="18" rx="2"/>
+          <path d="M4 6v12M20 6v12M1 9v6M23 9v6"/>
+        </svg>
+      </span>
+
+      <span class="settingLabel093">
+        <span class="settingTitle093">
+          振動フィードバック
+        </span>
+        <span class="settingSub093"></span>
+      </span>
+
+      <svg class="settingArrow093"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2">
+        <path d="m6 9 6 6 6-6"/>
+      </svg>
+
+    </button>
+
+    <div class="settingBody093" hidden>
+      <p>操作や記録完了時に振動します。</p>
+
+      <button type="button"
+        id="hapticSwitch"
+        style="width:100%">
+      </button>
+
+      <small style="display:block;margin-top:10px">
+        対応するiOSアプリで利用できます。
+      </small>
+    </div>
+  `;
+
+  settings.prepend(card);
+
+  const toggle = card.querySelector('.settingToggle093');
+  const body = card.querySelector('.settingBody093');
+  const button = card.querySelector('#hapticSwitch');
+  const status = card.querySelector('.settingSub093');
+
+  toggle.onclick = ()=>{
+
+    body.hidden = !body.hidden;
+
+    card.classList.toggle('isOpen093',!body.hidden);
+
+    toggle.setAttribute(
+      'aria-expanded',String(!body.hidden)
+    );
+
+  };
+
+  function refresh(){
+
+    status.textContent = enabled ? 'ON' : 'OFF';
+
+    button.textContent = enabled
+      ? '振動：ON' : '振動：OFF';
+
+    button.classList.toggle('primary',enabled);
+
+    button.setAttribute(
+      'aria-pressed',String(enabled)
+    );
+
+  }
+
+  button.onclick = ()=>{
+
+    enabled = !enabled;
+
+    try{
+      localStorage.setItem(key,String(enabled));
+    }catch(e){}
+
+    refresh();
+
+    if(enabled)haptic('MEDIUM');
+
+  };
+
+  refresh();
+
+})();
+</script>
 </body>
 </html>
