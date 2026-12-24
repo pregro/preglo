@@ -9874,7 +9874,29 @@ article.before(button);
       }
     };
 
-    panel.append(next,end);
+    
+    const prev = make(
+      'button',
+      '← 前の種目へ',
+      'width:100%;margin-bottom:8px'
+    );
+
+    prev.disabled = current === 0;
+
+    prev.style.opacity =
+      current === 0 ? '.35' : '1';
+
+    prev.onclick = ()=>{
+      if(current <= 0)return;
+
+      if(selectItem(current-1)){
+        current--;
+        drawProgress();
+      }
+    };
+
+    panel.append(prev,next,end);
+
   }
 
   drawProgress();
