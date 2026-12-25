@@ -29,7 +29,7 @@ workflows:
           npx cap add ios
           npx cap sync ios
           find ios -name project.pbxproj -exec sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 14.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' {} +
-                    sed -i '' 's/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = 2;/g' ios/App/App.xcodeproj/project.pbxproj
+                    sed -i '' 's/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = 3;/g' ios/App/App.xcodeproj/project.pbxproj
       - name: Configure code signing
         script: |
           xcode-project use-profiles
