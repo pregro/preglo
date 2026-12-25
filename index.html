@@ -17757,5 +17757,390 @@ body.livePaused096 #cinematic097 > div {
 
 })();
 </script>
+  <!-- PROGRE SET MEMO -->
+<style>
+#setNote106 {
+  margin-top:12px;
+}
+
+#setNoteToggle106 {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  width:100%;
+  min-height:40px;
+  padding:10px 12px;
+  border:1px solid #8885;
+  border-radius:10px;
+  background:transparent;
+  color:inherit;
+  font-size:13px;
+  text-align:left;
+}
+
+#setNoteLabel106 {
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+#setNoteInput106 {
+  width:100%;
+  box-sizing:border-box;
+  font-size:16px !important;
+  margin-top:8px;
+}
+
+#setNoteInput106[hidden] {
+  display:none !important;
+}
+
+.setNoteLine106 {
+  grid-column:1/-1;
+  display:block;
+  text-align:left;
+  font-size:12px !important;
+  opacity:.8;
+  padding:4px 6px;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+
+.historyMenu095.setNoteMenu106 {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+</style>
+
+<script>
+(function(){
+
+  const card = $('smartInput090');
+  const exercise = $('exercise');
+  const saveButton = card?.querySelector('button[onclick="save()"]');
+
+  if(!saveButton || !exercise || $('setNote106'))return;
+
+  const box = document.createElement('div');
+  box.id = 'setNote106';
+
+  box.innerHTML = `
+    <button type="button" id="setNoteToggle106"
+      aria-expanded="false" aria-controls="setNoteInput106">
+      <span id="setNoteLabel106">＋ 一言メモ（任意）</span>
+      <span id="setNoteArrow106">⌄</span>
+    </button>
+    <input id="setNoteInput106" type="text" maxlength="100"
+      placeholder="例：フォーム重視、余力2回"
+      aria-label="一言メモ" autocomplete="off" hidden>
+  `;
+
+  saveButton.before(box);
+
+  const toggle = $('setNoteToggle106');
+  const input = $('setNoteInput106');
+  const label = $('setNoteLabel106');
+  const arrow = $('setNoteArrow106');
+
+  function clean(value){
+    return typeof value==='string'
+      ? value.trim().slice(0,100) : '';
+  }
+
+  function syncNote(){
+    label.textContent = clean(input.value)
+      ? 'メモ：'+clean(input.value)
+      : '＋ 一言メモ（任意）';
+
+    arrow.textContent = input.hidden ? '⌄' : '⌃';
+
+    toggle.setAttribute(
+      'aria-expanded',String(!input.hidden)
+    );
+  }
+
+  function resetNote(){
+    input.value = '';
+    input.hidden = true;
+    syncNote();
+  }
+
+  toggle.onclick = ()=>{
+    input.hidden = !input.hidden;
+    syncNote();
+
+    if(!input.hidden)input.focus();
+  };
+
+  input.addEventListener('input',syncNote);
+
+  // 記録とメモを同時に保存
+  let pending = null;
+  const oldPersist = persist;
+
+  persist = function(...args){
+
+    if(pending && logs.length > pending.count){
+
+      const log = logs[logs.length-1];
+
+      if(log.e === pending.name){
+
+        if(pending.text){
+          log.setMemo106 = pending.text;
+        }
+
+        pending.log = log;
+      }
+    }
+
+    const ok = oldPersist.apply(this,args);
+
+    if(pending && pending.log && ok){
+      pending.saved = true;
+    }
+
+    return ok;
+  };
+
+  const oldSave = save;
+
+  save = function(...args){
+
+    const task = {
+      count:logs.length,
+      name:exercise.value,
+      text:clean(input.value),
+      log:null,
+      saved:false
+    };
+
+    pending = task;
+
+    try{
+      return oldSave.apply(this,args);
+
+    }finally{
+
+      pending = null;
+
+      if(task.saved && logs.includes(task.log)){
+        resetNote();
+      }
+
+    }
+  };
+
+  // メモの編集・削除
+  function editNote(log){
+
+    if(!logs.includes(log))return;
+
+    const value = prompt(
+      '一言メモ（100文字まで）\n空欄で保存するとメモを削除します。',
+      clean(log.setMemo106)
+    );
+
+    if(value===null)return;
+
+    const old = log.setMemo106;
+    const next = clean(value);
+
+    if(next){
+      log.setMemo106 = next;
+    }else{
+      delete log.setMemo106;
+    }
+
+    if(!persist()){
+
+      if(old===undefined){
+        delete log.setMemo106;
+      }else{
+        log.setMemo106 = old;
+      }
+
+      return;
+    }
+
+    render();
+  }
+
+  function addNote(row,log){
+
+    const value = clean(log.setMemo106);
+
+    if(!value ||
+       row.querySelector('.setNoteLine106'))return;
+
+    const note = document.createElement('small');
+
+    note.className = 'setNoteLine106';
+    note.textContent = '✎ '+value;
+
+    row.append(note);
+  }
+
+  function addEdit(menu,log){
+
+    if(!menu ||
+       menu.querySelector('.setNoteEdit106'))return;
+
+    const b = document.createElement('button');
+
+    b.type = 'button';
+    b.className = 'setNoteEdit106';
+    b.textContent = 'メモ';
+
+    b.onclick = ()=>{
+      menu.hidden = true;
+      editNote(log);
+    };
+
+    menu.classList.add('setNoteMenu106');
+    menu.append(b);
+  }
+
+  // 今日・前回・日付別履歴
+  const oldList = list;
+
+  list = function(el,a,editable=true){
+
+    const result = oldList.apply(this,arguments);
+
+    if(el===$('today') || el===$('previous')){
+
+      const rows = el.querySelectorAll('.smartSet090');
+
+      if(rows.length===a.length){
+
+        rows.forEach((row,i)=>{
+
+          addNote(row,a[i]);
+
+          if(editable){
+            addEdit(
+              row.querySelector('.smartMenu090'),a[i]
+            );
+          }
+
+        });
+
+      }
+
+    }
+
+    if(el===$('historyList')){
+
+      const grouped = new Map();
+
+      a.forEach(log=>{
+
+        if(!grouped.has(log.e)){
+          grouped.set(log.e,[]);
+        }
+
+        grouped.get(log.e).push(log);
+      });
+
+      const ordered = [...grouped.values()].flat();
+
+      const rows = el.querySelectorAll('.historySet095');
+
+      if(rows.length===ordered.length){
+
+        rows.forEach((row,i)=>{
+
+          addNote(row,ordered[i]);
+
+          const menu = row.nextElementSibling;
+
+          if(menu?.classList.contains('historyMenu095')){
+            addEdit(menu,ordered[i]);
+          }
+
+        });
+
+      }
+
+    }
+
+    return result;
+  };
+
+  // 種目別履歴
+  const results = $('historyResults094');
+
+  function exerciseNotes(){
+
+    if(!results)return;
+
+    const grouped = new Map();
+
+    logs.filter(
+      l=>l.e===$('historyExercise094').value
+    ).forEach(l=>{
+
+      if(!grouped.has(l.d)){
+        grouped.set(l.d,[]);
+      }
+
+      grouped.get(l.d).push(l);
+    });
+
+    const dates = [...grouped.keys()]
+      .sort((a,b)=>dateNumber(b)-dateNumber(a));
+
+    results.querySelectorAll('.historyDay094')
+      .forEach((detail,i)=>{
+
+        const records = grouped.get(dates[i]) || [];
+
+        const rows = detail.querySelectorAll(
+          '.historyRow094:not(.historyHead094)'
+        );
+
+        if(rows.length===records.length){
+          rows.forEach((row,j)=>addNote(row,records[j]));
+        }
+
+      });
+  }
+
+  if(results){
+
+    new MutationObserver(exerciseNotes)
+      .observe(results,{
+        childList:true,
+        subtree:true
+      });
+
+  }
+
+  // 種目変更時に未保存メモをリセット
+  let lastExercise = exercise.value;
+
+  const oldRender = render;
+
+  render = function(...args){
+
+    if(exercise.value!==lastExercise){
+
+      lastExercise = exercise.value;
+
+      resetNote();
+    }
+
+    return oldRender.apply(this,args);
+  };
+
+  syncNote();
+  render();
+  exerciseNotes();
+
+})();
+</script>
 </body>
 </html>
