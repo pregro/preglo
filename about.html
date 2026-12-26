@@ -285,6 +285,93 @@ footer{
 <script>
 // PROGRE Ver.0.5.5 Official Website
 (() => {
+    // PROGRE 1.0.0 Official Page Adjustment
+
+  const isIOS =
+    window.Capacitor?.getPlatform?.() === 'ios' ||
+    location.protocol === 'capacitor:';
+
+  const isWeb =
+    !isIOS &&
+    location.protocol === 'https:' &&
+    ['pregro.github.io', 'preglo.pages.dev']
+      .includes(location.hostname);
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+    :root {
+      --green: #ff5c5c;
+      --bg: #10090b;
+      --panel: #20151a;
+    }
+
+    header, footer, .card {
+      border-color: #40282e;
+    }
+
+    p {
+      color: #d0c5c8;
+    }
+
+    .small, footer {
+      color: #b5a5aa;
+    }
+
+    .button {
+      color: #10090b;
+    }
+
+    #privacy055 {
+      background: #20151a !important;
+    }
+
+    #privacy055 h2,
+    #privacy055 a,
+    #privacyStatus055 {
+      color: #ff5c5c !important;
+    }
+
+    #accept055 {
+      background: #ff5c5c !important;
+      border-color: #ff5c5c !important;
+      color: #10090b !important;
+    }
+
+    #reject055 {
+      background: #20151a !important;
+      border-color: #ff5c5c !important;
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const logo = document.querySelector('.hero .logo');
+  if (logo) logo.src = 'progre-wolf-red.png';
+
+  const favicon = document.querySelector('link[rel="icon"]');
+  if (favicon) favicon.href = 'progre-app-icon.png';
+
+  if (isIOS) {
+    document.querySelector('.shop')?.remove();
+
+    const button = document.querySelector('.hero .button');
+    if (button) button.textContent = 'PROGREに戻る';
+
+    const small = document.querySelector('.hero .small');
+    if (small) small.textContent = '登録不要・基本機能無料';
+  }
+
+  if (!isWeb) {
+    const panel = document.getElementById('privacy055');
+    const policy = panel?.querySelector('p:last-child');
+
+    if (panel && policy) {
+      panel.replaceChildren(policy);
+    }
+
+    return;
+  }
   const ID = 'G-Y3L93HZF22';
   const KEY = 'progreAnalyticsConsent';
 
