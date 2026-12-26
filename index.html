@@ -18152,5 +18152,52 @@ body.livePaused096 #cinematic097 > div {
 
 })();
 </script>
+  <!-- PROGRE iOS 1.0.0 STORE ADJUSTMENT -->
+<script>
+(function(){
+
+  const cap = window.Capacitor;
+
+  const isIOS =
+    cap?.getPlatform?.() === 'ios' ||
+    location.protocol === 'capacitor:';
+
+  if(!isIOS)return;
+
+  document.querySelectorAll(
+    '.storePrice098,' +
+    '.storeBuy098,' +
+    '#themeCollection095,' +
+    '#storeRestore098,' +
+    '#shop052'
+  ).forEach(el=>el.remove());
+
+  function changeText(selector,value){
+    const el = document.querySelector(selector);
+    if(el)el.textContent = value;
+  }
+
+  changeText(
+    '#themeStore095 .settingTitle093',
+    'ライブテーマ'
+  );
+
+  changeText(
+    '.storeTitle098',
+    'LIVE THEMES'
+  );
+
+  changeText(
+    '#themeNotice095',
+    '全6種類のテーマを無料でプレビューできます。'
+  );
+
+  changeText(
+    '#storeTerms098',
+    'PROGREの基本機能は無料でご利用いただけます。'
+  );
+
+})();
+</script>
 </body>
 </html>
