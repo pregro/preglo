@@ -2623,7 +2623,16 @@ document.querySelectorAll('header small, #settings h2').forEach(el => {
 (() => {
   const ID = 'G-Y3L93HZF22';
   const KEY = 'progreAnalyticsConsent';
-
+  if (!['pregro.github.io', 'preglo.pages.dev'].includes(location.hostname)) {
+    document.querySelectorAll('header small, #settings h2')
+      .forEach(el => {
+        el.textContent = el.textContent.replace(
+          /Ver\.0\.5\.3/g,
+          'Ver.0.5.4'
+        );
+      });
+    return;
+  }
   function getConsent() {
     try {
       return localStorage.getItem(KEY);
