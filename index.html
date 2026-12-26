@@ -18199,5 +18199,41 @@ body.livePaused096 #cinematic097 > div {
 
 })();
 </script>
+  <!-- PROGRE iOS 1.0.0 BACKUP ADJUSTMENT -->
+<script>
+(function(){
+
+  const isIOS =
+    window.Capacitor?.getPlatform?.() === 'ios' ||
+    location.protocol === 'capacitor:';
+
+  if(!isIOS)return;
+
+  const restore = document.getElementById('restore');
+  const card = restore?.closest('article');
+
+  if(!card)return;
+
+  card.querySelector('button[onclick="backup()"]')
+    ?.remove();
+
+  const title = card.querySelector('.settingTitle093');
+  if(title)title.textContent = 'データの復元';
+
+  const sub = card.querySelector('.settingSub093');
+  if(sub)sub.textContent = '記録の引き継ぎ';
+
+  const heading = card.querySelector('h2');
+  if(heading)heading.textContent = 'データの復元';
+
+  card.querySelectorAll('p small').forEach(el=>{
+    if(el.textContent.includes('バックアップ')){
+      el.textContent =
+        'Web版のバックアップファイルから復元できます。現在のiOS版では書き出しに対応していません。アプリの削除や機種変更で記録が失われる場合があります。';
+    }
+  });
+
+})();
+</script>
 </body>
 </html>
