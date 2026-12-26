@@ -2633,6 +2633,7 @@ document.querySelectorAll('header small, #settings h2').forEach(el => {
   }
 
   function startAnalytics() {
+        if (!['pregro.github.io', 'preglo.pages.dev'].includes(location.hostname)) return;
     if (getConsent() !== 'yes') return;
     if (document.getElementById('progreGA')) return;
 
