@@ -146,6 +146,22 @@ footer{
 </main>
 
 <footer>© 2026 PROGRE FITNESS</footer>
+<script>
+(function(){
 
+  const isIOS =
+    window.Capacitor?.getPlatform?.() === 'ios' ||
+    location.protocol === 'capacitor:';
+
+  if(!isIOS)return;
+
+  const shop = document.querySelector(
+    'a[href="https://progre-fitness.booth.pm/"]'
+  );
+
+  if(shop)shop.parentElement.remove();
+
+})();
+</script>
 </body>
 </html>
