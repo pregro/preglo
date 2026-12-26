@@ -32,7 +32,7 @@ workflows:
           cp progre-app-icon.png "$ICON_DIR/AppIcon-512@2x.png"
           printf '%s\n' '{"images":[{"filename":"AppIcon-512@2x.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > "$ICON_DIR/Contents.json"
           find ios -name project.pbxproj -exec sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 14.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' {} +
-                    sed -i '' 's/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = 6;/g' ios/App/App.xcodeproj/project.pbxproj
+                    sed -i '' 's/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = 7;/g' ios/App/App.xcodeproj/project.pbxproj
       - name: Configure code signing
         script: |
           xcode-project use-profiles
