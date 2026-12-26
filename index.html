@@ -18235,5 +18235,25 @@ body.livePaused096 #cinematic097 > div {
 
 })();
 </script>
+  <!-- PROGRE iOS Privacy Link Fix -->
+<script>
+(function(){
+
+  const isIOS =
+    window.Capacitor?.getPlatform?.() === 'ios' ||
+    location.protocol === 'capacitor:';
+
+  if(!isIOS)return;
+
+  const link = document.querySelector(
+    '#support057 a[href="privacy.html"]'
+  );
+
+  if(link){
+    link.target = '_self';
+  }
+
+})();
+</script>
 </body>
 </html>
